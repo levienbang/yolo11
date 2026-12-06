@@ -30,15 +30,17 @@ IMAGE_SUFFIXES = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(errors='replace')  # console Windows (cp1252) không in được chữ có dấu
+    p = argparse.ArgumentParser(description='Draw YOLO11-seg vehicles with their connected orthogonal hull (O-Quickhull) or O_beta hull.')
     p.add_argument('--input', type=Path, default=ROOT / 'datasets/vietnam-seg-review-100/images',
-                   help='Một ảnh hoặc một thư mục ảnh')
+                   help='One image or a folder of images')
     p.add_argument('--model', choices=MODELS, default='large')
-    p.add_argument('--algorithm', choices=['ograham', 'quickhull', 'obeta'], default='ograham')
-    p.add_argument('--beta', type=float, default=45.0, help='Góc beta (độ) cho obeta')
-    p.add_argument('--limit', type=int, default=5, help='Số ảnh tối đa; 0 = tất cả')
+    p.add_argument('--algorithm', choices=['oquickhull', 'obeta'], default='oquickhull')
+    p.add_argument('--beta', type=float, default=45.0, help='beta in degrees for obeta')
+    p.add_argument('--limit', type=int, default=5, help='Max number of images; 0 = all')
     p.add_argument('--conf', type=float, default=0.25)
-    p.add_argument('--device', default='auto', help='auto, cpu, mps hoặc chỉ số GPU CUDA')
+    p.add_argument('--device', default='auto', help='auto, cpu, mps or a CUDA index')
     p.add_argument('--output-dir', type=Path, default=ROOT / 'outputs/demo-images')
     args = p.parse_args()
     tag = f'obeta{args.beta:g}' if args.algorithm == 'obeta' else args.algorithm

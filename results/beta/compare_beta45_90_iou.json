@@ -1,0 +1,56 @@
+{
+  "method": "same labeled mask per vehicle; cv2.fillPoly of actual pipeline hull polygons",
+  "dataset": "datasets\\vietnam-seg-review-100",
+  "groups": {
+    "all": {
+      "n": 540,
+      "median_iou_90": 0.9769291387408988,
+      "median_iou_45": 0.9819848189290185,
+      "better_45": 247,
+      "better_90": 149,
+      "equal": 144,
+      "missing_mask_90": 0,
+      "missing_mask_45": 0
+    },
+    "bus": {
+      "n": 26,
+      "median_iou_90": 0.9807197777822774,
+      "median_iou_45": 0.9792806551650711,
+      "better_45": 12,
+      "better_90": 7,
+      "equal": 7,
+      "missing_mask_90": 0,
+      "missing_mask_45": 0
+    },
+    "car": {
+      "n": 179,
+      "median_iou_90": 0.9878765154355705,
+      "median_iou_45": 0.9847953216374269,
+      "better_45": 55,
+      "better_90": 54,
+      "equal": 70,
+      "missing_mask_90": 0,
+      "missing_mask_45": 0
+    },
+    "motorcycle": {
+      "n": 225,
+      "median_iou_90": 0.961456102783726,
+      "median_iou_45": 0.9791666666666666,
+      "better_45": 124,
+      "better_90": 51,
+      "equal": 50,
+      "missing_mask_90": 0,
+      "missing_mask_45": 0
+    },
+    "truck": {
+      "n": 110,
+      "median_iou_90": 0.97882938442194,
+      "median_iou_45": 0.9824132668499783,
+      "better_45": 56,
+      "better_90": 37,
+      "equal": 17,
+      "missing_mask_90": 0,
+      "missing_mask_45": 0
+    }
+  }
+}

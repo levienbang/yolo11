@@ -1,0 +1,112 @@
+{
+  "vehicles": 540,
+  "criterion1_median_pct": {
+    "Ô tô": {
+      "n": 179,
+      "hop": 24.18,
+      "bao_loi": 7.46,
+      "bao_truc_giao": 1.21
+    },
+    "Xe tải": {
+      "n": 110,
+      "hop": 24.09,
+      "bao_loi": 8.07,
+      "bao_truc_giao": 2.12
+    },
+    "Xe buýt": {
+      "n": 26,
+      "hop": 28.21,
+      "bao_loi": 9.66,
+      "bao_truc_giao": 1.93
+    },
+    "Xe máy": {
+      "n": 225,
+      "hop": 34.82,
+      "bao_loi": 14.03,
+      "bao_truc_giao": 3.85
+    },
+    "Tất cả": {
+      "n": 540,
+      "hop": 28.38,
+      "bao_loi": 8.8,
+      "bao_truc_giao": 2.3
+    }
+  },
+  "criterion1_mean_pct": {
+    "Ô tô": {
+      "hop": 25.78,
+      "bao_loi": 8.39,
+      "bao_truc_giao": 3.04
+    },
+    "Xe tải": {
+      "hop": 25.53,
+      "bao_loi": 10.58,
+      "bao_truc_giao": 4.23
+    },
+    "Xe buýt": {
+      "hop": 28.58,
+      "bao_loi": 12.47,
+      "bao_truc_giao": 5.5
+    },
+    "Xe máy": {
+      "hop": 35.42,
+      "bao_loi": 15.68,
+      "bao_truc_giao": 7.4
+    },
+    "Tất cả": {
+      "hop": 29.88,
+      "bao_loi": 12.07,
+      "bao_truc_giao": 5.21
+    }
+  },
+  "criterion1_hull_less_than_convex": {
+    "Ô tô": {
+      "it_hon": 177,
+      "bang": 2,
+      "nhieu_hon": 0
+    },
+    "Xe tải": {
+      "it_hon": 110,
+      "bang": 0,
+      "nhieu_hon": 0
+    },
+    "Xe buýt": {
+      "it_hon": 26,
+      "bang": 0,
+      "nhieu_hon": 0
+    },
+    "Xe máy": {
+      "it_hon": 224,
+      "bang": 1,
+      "nhieu_hon": 0
+    },
+    "Tất cả": {
+      "it_hon": 537,
+      "bang": 3,
+      "nhieu_hon": 0
+    }
+  },
+  "criterion2": {
+    "g=5": {
+      "cap_gan_nhau": 225,
+      "cap_mat_na_khong_giao": 157,
+      "hop": 116,
+      "bao_loi": 84,
+      "bao_truc_giao": 20
+    },
+    "g=10": {
+      "cap_gan_nhau": 275,
+      "cap_mat_na_khong_giao": 207,
+      "hop": 126,
+      "bao_loi": 85,
+      "bao_truc_giao": 20
+    },
+    "g=20": {
+      "cap_gan_nhau": 393,
+      "cap_mat_na_khong_giao": 325,
+      "hop": 137,
+      "bao_loi": 85,
+      "bao_truc_giao": 20
+    }
+  }
+}

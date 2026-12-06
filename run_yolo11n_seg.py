@@ -15,4 +15,4 @@ sys.path.insert(0, str(ROOT / 'src'))
 from vehicle_pipeline.inference_common import main
 
 if __name__ == '__main__':
-    main('both', ROOT / 'weights/yolo-nano/yolo11n-seg.pt', ROOT / 'outputs/traffic-night-nano')
+    main('oquickhull', ROOT / 'weights/yolo-nano/yolo11n-seg.pt', ROOT / 'outputs/traffic-night-nano')

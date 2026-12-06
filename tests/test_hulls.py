@@ -15,7 +15,9 @@ import unittest
 import cv2
 import numpy as np
 from check_hull_uniqueness import classical_region, hull_region
-from vehicle_pipeline.hull_common import compute_hull, extract_vector_features
+from vehicle_pipeline.hull_common import compute_hull, extract_vector_features, normalize_hull
+from vehicle_pipeline.o_quickhull import coch_extreme_points
+from reference_ograham import o_graham
 
 
 def maximal_points(points):
@@ -57,7 +59,9 @@ class HullTests(unittest.TestCase):
             np.testing.assert_array_equal(hull_region(hull, region_origin, region.shape), region)
 
     def check_geometry(self, points):
-        hulls = [compute_hull(points, a) for a in ('quickhull', 'ograham')]
+        # O-Quickhull (the pipeline) against an independent O-Graham scan kept only for testing.
+        unique_pts = np.unique(np.asarray(points, dtype=np.int32).reshape(-1, 2), axis=0)
+        hulls = [compute_hull(points, 'oquickhull'), normalize_hull(o_graham(unique_pts))]
         for h in hulls:
             if len(h) > 1:
                 np.testing.assert_array_equal(h[0], h[-1])
@@ -86,9 +90,8 @@ class HullTests(unittest.TestCase):
     def test_rectangle(self):
         points = [(0, 0), (10, 0), (10, 20), (0, 20), (3, 5), (8, 9)]
         self.check_geometry(points)
-        for a in ('quickhull', 'ograham'):
-            area, perimeter, _, count = extract_vector_features(compute_hull(points, a), [0, 0, 10, 20])
-            self.assertEqual((area, perimeter, count), (200, 60, 4))
+        area, perimeter, _, count = extract_vector_features(compute_hull(points), [0, 0, 10, 20])
+        self.assertEqual((area, perimeter, count), (200, 60, 4))
 
     def test_staircase(self):
         self.check_geometry([(0, 4), (1, 8), (3, 10), (8, 9), (10, 6),
@@ -106,6 +109,16 @@ class HullTests(unittest.TestCase):
         for p in [[], [(2, 2)], [(1, 1)]*6, [(0, 0), (1, 0), (2, 0), (3, 0)],
                   [(0, 0), (0, 1), (0, 2), (0, 3)], [(0, 0), (1, 1), (2, 2), (3, 3)]]:
             self.check_geometry(p)
+
+    def test_extreme_points_equal_maximal_points(self):
+        # Lemma 5: M(P) = ext(COCH(P)) under assumption (A).
+        r = random.Random(7)
+        for _ in range(300):
+            p = np.array([(r.randrange(30), r.randrange(30)) for _ in range(r.randrange(4, 80))])
+            region, _, _ = classical_region(p)
+            if cv2.connectedComponents(region.astype(np.uint8), connectivity=4)[0] != 2:
+                continue
+            self.assertEqual(set(coch_extreme_points(p.tolist())), maximal_points(np.unique(p, axis=0)))
 
     def test_random_ties_and_shuffled_points(self):
         r = random.Random(2026)

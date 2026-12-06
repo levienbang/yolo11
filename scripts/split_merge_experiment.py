@@ -52,9 +52,9 @@ def connected(points, deg):
 
 
 def hull_mask(points, deg, shape):
-    """Bao riêng của một xe, tô thành vùng pixel (beta=90 dùng O-Graham, khác dùng O_beta)."""
+    """Bao riêng của một xe, tô thành vùng pixel (beta=90 dùng O-Quickhull, khác dùng O_beta)."""
     from vehicle_pipeline.hull_common import compute_hull
-    poly = compute_hull(points, 'ograham') if deg == 90 else compute_hull(points, 'obeta', deg)
+    poly = compute_hull(points, 'oquickhull') if deg == 90 else compute_hull(points, 'obeta', deg)
     m = np.zeros(shape, np.uint8)
     cv2.fillPoly(m, [np.asarray(poly, np.int32).reshape(-1, 1, 2)], 1)
     return m

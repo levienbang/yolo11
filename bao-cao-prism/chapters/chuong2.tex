@@ -1,0 +1,299 @@
+\chapter{Cơ sở lý thuyết}
+\label{chap:theory}
+
+% =====================================================================
+\section{Tổng quan YOLO và phân đoạn thực thể với YOLO11-seg}
+\label{sec:yolo}
+
+\emph{Phát hiện đối tượng} (object detection) xác định vị trí (hình chữ nhật bao) và nhãn lớp của từng đối tượng trong ảnh.
+\emph{Phân đoạn thực thể} (instance segmentation) đi xa hơn: với mỗi đối tượng, mô hình trả về một mặt nạ nhị phân
+$M \in \{0, 1\}^{H \times W}$, tức một bảng có $H$ hàng và $W$ cột tương ứng với chiều cao và chiều rộng ảnh: giá trị 1 đánh dấu điểm ảnh thuộc đối tượng, giá trị 0 là không thuộc đối tượng đó. Mỗi xe có mặt nạ riêng nên hai xe cùng lớp đứng cạnh nhau vẫn được phân biệt.
+
+YOLO (You Only Look Once)~\cite{redmon2016yolo} xử lý toàn ảnh để dự đoán trực tiếp vị trí và lớp của các đối tượng:
+mạng dùng các bộ lọc để trích thông tin từ ảnh, rồi dự đoán đồng thời toạ độ hộp, độ tin cậy và điểm của từng lớp, nên phù hợp với yêu cầu xử lý nhanh; tốc độ thực tế còn phụ thuộc ảnh đầu vào, mô hình và phần cứng.
+YOLO11~\cite{yolo11} là phiên bản do Ultralytics phát hành năm 2024, hỗ trợ nhiều tác vụ; đồ án sử dụng phiên bản phân đoạn thực thể YOLO11-seg.
+
+\subsection{Kiến trúc YOLO11-seg}
+
+Kiến trúc gồm ba phần~\cite{khanam2024yolov11}, xử lý nối tiếp nhau:
+\begin{itemize}
+  \setlength{\itemsep}{0.35em}
+  \item \textbf{Backbone} (phần trích đặc trưng): thu nhỏ ảnh dần qua nhiều tầng. Tầng nông giữ chi tiết như cạnh, góc; tầng sâu nhìn được vùng rộng hơn và nhận ra đối tượng.
+  \item \textbf{Neck} (phần trộn đặc trưng): kết hợp thông tin giữa các tầng, để phát hiện được cả xe nhỏ ở xa lẫn xe lớn ở gần.
+  \item \textbf{Head} (phần dự đoán): từ đặc trưng đã trộn, đưa ra hộp bao, lớp xe và thông tin để dựng mặt nạ.
+\end{itemize}
+
+Hình~\ref{fig:yolo11-arch} mô tả kiến trúc ở mức khối, trong đó P3, P4, P5 là ba mức đặc trưng từ chi tiết đến khái quát.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{yolo11_seg_architecture.png}
+\caption[Kiến trúc YOLO11-seg]{Kiến trúc YOLO11-seg, trích từ Hình~1 trong~\cite{wang2026lggyoloseg}. Kích thước ảnh đầu vào minh hoạ là $640 \times 640$.}
+\label{fig:yolo11-arch}
+\end{figure}
+
+Trong hình, CBS gồm ba bước: Conv dùng bộ lọc để trích đặc trưng; BN điều chỉnh thang giá trị của các đặc trưng; SiLU biến đổi các giá trị qua hàm kích hoạt để mạng học được các quan hệ phức tạp. CBS tương ứng với khối Conv trong Bảng~\ref{tab:yolo_blocks}. Các ảnh đầu vào và đầu ra là ví dụ phân đoạn quặng của tài liệu nguồn. Bảng~\ref{tab:yolo_blocks} giải thích vai trò các khối chính của YOLO11-seg theo tài liệu của Ultralytics~\cite{ultralytics_arch}.
+
+\begin{table}[H]
+\centering
+\caption[Các khối của YOLO11-seg]{Vai trò của các khối trong YOLO11-seg}
+\label{tab:yolo_blocks}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{11.8cm}}
+\toprule
+\textbf{Khối} & \textbf{Vai trò} \\
+\midrule
+Conv & Đơn vị cơ bản, lọc ảnh để lấy đặc trưng. Khi đặt bước nhảy 2, khối này giảm một nửa chiều cao và chiều rộng. \\
+C3k2 & Khối lặp chính: cho một phần dữ liệu đi qua nhiều lớp xử lý, phần còn lại giữ nguyên rồi ghép lại, nhờ đó học được nhiều mà tốn ít phép tính. \\
+SPPF & Gom thông tin từ các vùng rộng dần quanh mỗi vị trí, để mô hình nắm được ngữ cảnh xung quanh. \\
+C2PSA & Dùng cơ chế chú ý (attention) để mỗi vị trí có thể tham khảo toàn ảnh và tập trung vào vùng có đối tượng. \\
+Upsample, Concat & Phóng to bản đồ đặc trưng rồi ghép với bản đồ cùng kích thước. Neck dùng cách này theo hai chiều: đưa thông tin nhận dạng từ tầng sâu xuống và đưa thông tin vị trí từ tầng nông lên. \\
+Segment & Tại mỗi vị trí trên ba mức đặc trưng, dự đoán hộp bao, điểm của từng lớp và 32 hệ số để dựng mặt nạ. \\
+Proto & Sinh 32 \emph{mặt nạ nguyên mẫu}, là các mẫu trung gian dùng chung để tạo mặt nạ riêng cho từng đối tượng, không phải các lớp xe. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sau khi mô hình dự đoán, Non-Maximum Suppression (NMS) loại bỏ các dự đoán trùng nhau trên cùng một xe.
+Mỗi xe còn lại có 32 hệ số riêng, cho biết mức đóng góp của từng mặt nạ nguyên mẫu. Mặt nạ của xe được tạo bằng cách cộng các nguyên mẫu theo những hệ số này, rồi cắt theo hộp bao, phóng về kích thước ảnh gốc và giữ các điểm ảnh có giá trị từ 0,5 trở lên.
+
+Đồ án so sánh sơ bộ hai mô hình huấn luyện sẵn là YOLO11n-seg (nano) và YOLO11l-seg (large), rồi chọn một mô hình cho các thí nghiệm (mục~\ref{sec:model_select}). Hai mô hình có cùng sơ đồ khối ở Hình~\ref{fig:yolo11-arch}, chỉ khác về độ lớn.
+Bản large có số tham số gấp gần 10 lần bản nano, nên nhận dạng tốt hơn nhưng chạy chậm hơn.
+
+COCO (Common Objects in Context)~\cite{lin2014coco} là bộ dữ liệu ảnh công khai gồm 80 lớp đối tượng thường gặp, được dùng rộng rãi để huấn luyện và so sánh các mô hình. Bộ này chứa sẵn các lớp \texttt{car}, \texttt{truck}, \texttt{bus}, \texttt{motorcycle}, nên đồ án có thể dùng mô hình huấn luyện sẵn và chỉ giữ bốn lớp này khi inference (chạy mô hình để dự đoán).
+
+Thư viện Ultralytics cung cấp tập điểm biên của từng mặt nạ qua thuộc tính \texttt{masks.xy}; đồ án sử dụng tập điểm này làm đầu vào cho thuật toán dựng bao lồi trực giao.
+
+% =====================================================================
+\section{Bao lồi trực giao liên thông}
+\label{sec:och}
+
+Mục này trình bày các khái niệm và thuật toán O-Quickhull theo bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull}.
+Định nghĩa, bổ đề và thuật toán được dịch sát nguyên văn và giữ đúng số hiệu trong bài báo để tiện đối chiếu; thuật ngữ gốc tiếng Anh được ghi trong ngoặc.
+Báo cáo không đưa thêm khái niệm riêng. Với $p,q\in\mathbb{R}^2$, ký hiệu $[p,q]$ là đoạn thẳng nối $p$ và $q$; $x_p$, $y_p$ là hoành độ và tung độ của $p$.
+
+\subsection{Các khái niệm}
+
+\begin{trichdan}{Định nghĩa 1 trong~\cite{nguyen2022quickhull}}
+Tập $S\subset\mathbb{R}^2$ là \emph{tập lồi trực giao} (orthogonal convex set, viết tắt o. convex) khi và chỉ khi với mọi $c\in\mathbb{R}$, các tập
+\[
+\{S\cap(x,c):x\in\mathbb{R}\}\quad\text{và}\quad\{S\cap(c,y):y\in\mathbb{R}\}
+\]
+là tập lồi. Tập $S$ được gọi là \emph{tập lồi trực giao liên thông} (connected orthogonal convex set, viết tắt c.o. convex) nếu $S$ vừa liên thông vừa lồi trực giao.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 2 trong~\cite{nguyen2022quickhull}}
+\emph{Bao lồi trực giao liên thông} (connected orthogonal convex hull, viết tắt c.o. convex hull) của $S$ là một tập lồi trực giao liên thông tối tiểu chứa $S$.
+\end{trichdan}
+
+Khác với bao lồi thông thường, bao lồi trực giao liên thông của một tập có thể không duy nhất; Hình~1 trong~\cite{nguyen2022quickhull} cho ba bao lồi trực giao liên thông khác nhau của cùng một tập hai điểm.
+
+Một đường thẳng (nửa đường thẳng, đoạn thẳng) song song với trục $x$ hoặc trục $y$ được gọi là đường thẳng (nửa đường thẳng, đoạn thẳng) \emph{trực giao} (rectilinear).
+Với $p,q\in\mathbb{R}^2$, $x_p\neq x_q$, $y_p\neq y_q$, \emph{đường trực giao} (orthogonal line, o. line) $\mathrm{l}(p,q)$ qua $p,q$ là hợp của hai nửa đường thẳng trực giao có cùng điểm gốc, một nửa đi qua $p$ và nửa kia đi qua $q$. Nếu $x_p=x_q$ hoặc $y_p=y_q$ thì $\mathrm{l}(p,q)$ chính là đường thẳng qua $p$ và $q$. Điểm gốc chung của hai nửa đường thẳng được gọi là \emph{đỉnh} (vertex) $v$ của $\mathrm{l}(p,q)$, và ký hiệu $\mathrm{l}^v(p,q)$.
+Mỗi đường trực giao $\mathrm{l}(p,q)$ ($x_p\neq x_q$, $y_p\neq y_q$) chia mặt phẳng thành hai miền; miền góc phần tư cùng với $\mathrm{l}(p,q)$ được gọi là \emph{góc phần tư trực giao} (orthogonal quadrant) xác định bởi $\mathrm{l}(p,q)$~\cite{nguyen2022quickhull}.
+
+\begin{trichdan}{Định nghĩa 3 trong~\cite{nguyen2022quickhull}}
+Đường trực giao $\mathrm{l}(p,q)$ được gọi là \emph{đường tựa trực giao} (orthogonal supporting line, o. support) của tập $S\subset\mathbb{R}^2$ ($S$ có thể không chứa $p$ và $q$) nếu giao của nó với $S$ khác rỗng và mọi điểm của $S\setminus(S\cap \mathrm{l}(p,q))$ hoặc không nằm trên góc phần tư trực giao của $\mathrm{l}(p,q)$ khi $x_p\neq x_q$, $y_p\neq y_q$, hoặc nằm trong một nửa mặt phẳng mở xác định bởi đường thẳng $\mathrm{l}(p,q)$ khi $x_p=x_q$ hoặc $y_p=y_q$.
+\end{trichdan}
+
+Hai đường tựa trực giao của $S$ cắt nhau tại đúng hai điểm phân biệt được gọi là \emph{đối nhau} (opposite).
+Gọi $\mathcal{F}(S)$ là tập mọi bao lồi trực giao liên thông của $S$. Nếu tồn tại hai đường tựa trực giao đối nhau của $S$ cắt nhau tại đúng hai điểm phân biệt $u$ và $v$, thì một điểm $s$ thuộc hình chữ nhật có đường chéo $[u,v]$ ($s\neq u$, $s\neq v$) được gọi là \emph{điểm nửa cô lập} (semi-isolated point) của các phần tử của $\mathcal{F}(S)$.
+Bài báo xét trường hợp $\mathcal{F}(S)$ chỉ có một phần tử và ký hiệu phần tử đó là $\operatorname{COCH}(S)$. Theo~\cite{an2021ograham}, $\operatorname{COCH}(S)$ không có điểm nửa cô lập; điều kiện này bảo đảm bao lồi trực giao liên thông của $S$ là duy nhất~\cite{an2021ograham}.
+
+Cho điểm $p(x_p,y_p)$. Bốn \emph{góc phần tư} (orthant) $o_1(p),o_2(p),o_3(p),o_4(p)$ của $p$ là các miền đóng (Hình~3 trong~\cite{nguyen2022quickhull}):
+\begin{align*}
+o_1(p) &:= [x_p,+\infty)\times[y_p,+\infty), & o_2(p) &:= (-\infty,x_p]\times[y_p,+\infty),\\
+o_3(p) &:= (-\infty,x_p]\times(-\infty,y_p], & o_4(p) &:= [x_p,+\infty)\times(-\infty,y_p].
+\end{align*}
+
+Từ đây, $P$ là tập gồm $n$ điểm trong $\mathbb{R}^2$, và bài báo giả thiết:
+\begin{itemize}
+  \item[(A)] $P$ gồm hữu hạn điểm trong $\mathbb{R}^2$ và bao lồi trực giao liên thông của $P$ không có điểm nửa cô lập.
+\end{itemize}
+Giả thiết (A) bảo đảm bao lồi trực giao liên thông của $P$ là duy nhất~\cite{an2021ograham}.
+
+\begin{trichdan}{Định nghĩa 4 trong~\cite{nguyen2022quickhull}}
+Điểm $p\in P$ được gọi là \emph{điểm tối đại} (maximal point) của $P$ nếu tồn tại một góc phần tư của $p$ không chứa điểm nào của $P\setminus\{p\}$. Tập các điểm tối đại của $P$ được ký hiệu là $\mathcal{M}(P)$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 5 trong~\cite{nguyen2022quickhull}}
+Điểm $e\in\operatorname{COCH}(P)$ được gọi là \emph{điểm cực biên} (extreme point) của $\operatorname{COCH}(P)$ nếu tồn tại một góc phần tư của $e$ không chứa điểm nào của $\operatorname{COCH}(P)\setminus\{e\}$. Tập các điểm cực biên của $\operatorname{COCH}(P)$ được ký hiệu là $\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 6 trong~\cite{nguyen2022quickhull}}
+Điểm $e\in\operatorname{ext}(\operatorname{COCH}(P))$ thuộc \emph{loại} $j$ (type $j$) nếu $o_j(e)$, $j=1,2,3,4$, không chứa điểm nào của $\operatorname{COCH}(P)\setminus\{e\}$. Tập các điểm $e\in\operatorname{ext}(\operatorname{COCH}(P))$ thuộc loại $j$ được ký hiệu là $\operatorname{ext}^j(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 1 trong~\cite{nguyen2022quickhull}, theo~\cite{an2021ograham}}
+(i) $\operatorname{ext}(\operatorname{COCH}(P))\subseteq P$; (ii) $P\subseteq\operatorname{COCH}(P)$; (iii) nếu $P_1,P_2\subseteq\mathbb{R}^2$ là hai tập hữu hạn và $P_1\subseteq P_2$ thì $\operatorname{COCH}(P_1)\subseteq\operatorname{COCH}(P_2)$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 3 trong~\cite{nguyen2022quickhull}, theo~\cite{an2021ograham}}
+$\operatorname{COCH}(P)$ là một đa giác lồi trực giao có biên là hợp của hữu hạn đường tựa trực giao, mỗi đường đi qua hai điểm phân biệt thuộc $\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 5 trong~\cite{nguyen2022quickhull}}
+Cho $P$ thoả giả thiết (A). Khi đó một điểm của $\mathcal{M}(P)$ là một điểm thuộc $\operatorname{ext}(\operatorname{COCH}(P))$ và ngược lại. Do đó $\mathcal{M}(P)=\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+Điểm tối đại là khái niệm trên tập điểm $P$, còn điểm cực biên là khái niệm trên bao $\operatorname{COCH}(P)$; dưới giả thiết (A) hai tập này trùng nhau (Bổ đề~5).
+Trong phần còn lại của báo cáo, các điểm của $P$ mà thuật toán giữ lại trên biên bao được gọi là \emph{điểm cực biên}.
+
+\begin{trichdan}{Định nghĩa 7 trong~\cite{nguyen2022quickhull}}
+Điểm có tung độ nhỏ nhất trong các điểm của $P$ có hoành độ lớn nhất được gọi là \emph{rightmost lowest point}. Tương tự, bài báo định nghĩa bảy điểm đặc biệt khác của $P$: highest leftmost, lowest leftmost, leftmost highest, rightmost highest, highest rightmost, leftmost lowest và lowest rightmost.
+\end{trichdan}
+
+Theo Hình~5 trong~\cite{nguyen2022quickhull}, tám điểm đặc biệt được đặt tên như sau: $q_1$ là điểm trái nhất trong các điểm cao nhất; $q'_1$ là điểm cao nhất trong các điểm trái nhất; $q_2$ là điểm thấp nhất trong các điểm trái nhất; $q'_2$ là điểm trái nhất trong các điểm thấp nhất; $q_3$ là điểm phải nhất trong các điểm thấp nhất; $q'_3$ là điểm thấp nhất trong các điểm phải nhất; $q_4$ là điểm cao nhất trong các điểm phải nhất; $q'_4$ là điểm phải nhất trong các điểm cao nhất. Tám điểm này đều thuộc $\operatorname{ext}(\operatorname{COCH}(P))$~\cite{nguyen2022quickhull}.
+
+\begin{figure}[H]
+\centering
+\input{figs/four_staircase_chains.tex}
+\caption[Tám điểm đặc biệt và bốn đường bậc thang]{Tám điểm đặc biệt $q_i,q'_i$ (Định nghĩa~7 trong~\cite{nguyen2022quickhull}) và bốn đường bậc thang $\mathcal{P}_{q_iq'_i}$ nối $q_i$ với $q'_i$, $i=1,2,3,4$ (mỗi màu một đường). Chấm đen là các điểm cực biên giữa hai đầu; các đoạn xám là các đoạn trực giao $[q'_i,q_{i+1}]$. Khung nét đứt là hình chữ nhật nhỏ nhất chứa $P$. Hình do nhóm vẽ lại theo mô tả ở Mục~5.2 của bài báo.}
+\label{fig:four_chains}
+\end{figure}
+
+\subsection{Đường trực giao phải và điểm xa nhất}
+
+Cho bộ ba điểm có thứ tự $(a,b,c)$ trong $\mathbb{R}^2$, đặt
+\begin{equation}
+\operatorname{orient}(a,b,c)=\begin{vmatrix}1&x_a&y_a\\1&x_b&y_b\\1&x_c&y_c\end{vmatrix}.
+\label{eq:orient}
+\end{equation}
+
+\begin{trichdan}{Định nghĩa 8 trong~\cite{nguyen2022quickhull}}
+(i) Bộ ba có thứ tự $(a,b,c)$ có \emph{hướng dương} (\emph{hướng âm}, \emph{hướng không}) nếu $\operatorname{orient}(a,b,c)>0$ ($<0$, $=0$).
+(ii) Điểm $c$ nằm \emph{bên trái} (\emph{bên phải}, \emph{trên}) đường thẳng có hướng $ab$ nếu $\operatorname{orient}(a,b,c)>0$ ($<0$, $=0$).
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 9 trong~\cite{nguyen2022quickhull}}
+Cho $\mathrm{l}^v(a,b)$ là đường trực giao qua hai điểm $a$ và $b$ ($x_a\neq x_b$, $y_a\neq y_b$) với đỉnh $v$. Nếu $b$ nằm bên phải $av$ thì $\mathrm{l}^v(a,b)$ được gọi là \emph{đường trực giao phải} (right o. line) từ $a$ đến $b$, ký hiệu $\mathcal{L}^v_R(a,b)$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 10 trong~\cite{nguyen2022quickhull}}
+Cho $\mathcal{L}^v_R(a,b)$ là đường trực giao phải từ $a$ đến $b$ với đỉnh $v$. Điểm $p$ được gọi là nằm \emph{bên phải} $\mathcal{L}^v_R(a,b)$ nếu $p$ nằm bên phải $av$ và bên phải $vb$. Điểm $p$ được gọi là nằm \emph{bên trái} $\mathcal{L}^v_R(a,b)$ nếu $p$ nằm bên trái $av$ hoặc bên trái $vb$.
+\end{trichdan}
+
+Ký hiệu $P_{ab}$ là tập gồm mọi điểm của $P$ nằm bên phải $\mathcal{L}^v_R(a,b)$.
+
+\begin{trichdan}{Định nghĩa 11 trong~\cite{nguyen2022quickhull}}
+Cho $\mathcal{L}^v_R(a,b)$ là đường trực giao phải từ $a$ đến $b$ với đỉnh $v$, và $p\in P_{ab}$. Độ dài của $[p,v]$ được gọi là \emph{khoảng cách trực giao} (orthogonal distance) từ $p$ đến $\mathcal{L}^v_R(a,b)$, ký hiệu $\operatorname{Odist}(p,\mathcal{L}^v_R(a,b))$. Điểm $p$ được gọi là \emph{điểm xa nhất} (farthest point) của $P_{ab}$ đến $\mathcal{L}^v_R(a,b)$ nếu
+\[
+\operatorname{Odist}(p,\mathcal{L}^v_R(a,b))=\max_{q\in P_{ab}}\{\operatorname{Odist}(q,\mathcal{L}^v_R(a,b))\}.
+\]
+\end{trichdan}
+
+Với hai điểm cực biên phân biệt $a,b$ ($x_a\neq x_b$, $y_a\neq y_b$) của $\operatorname{COCH}(P)$, bài báo xét bốn trường hợp (Hình~8 trong~\cite{nguyen2022quickhull}):
+Trường hợp 1: $x_a>x_b$ và $y_a<y_b$; Trường hợp 2: $x_a>x_b$ và $y_a>y_b$; Trường hợp 3: $x_a<x_b$ và $y_a>y_b$; Trường hợp 4: $x_a<x_b$ và $y_a<y_b$.
+
+\begin{trichdan}{Mệnh đề 3 trong~\cite{nguyen2022quickhull}}
+Cho $a,b$ ($x_a\neq x_b$, $y_a\neq y_b$) là hai điểm cực biên phân biệt bất kỳ của $\operatorname{COCH}(P)$ thuộc Trường hợp $j$, $j=1,2,3,4$, và $c$ là một điểm xa nhất của $P_{ab}$ đến đường trực giao phải $\mathcal{L}^v_R(a,b)$. Khi đó
+(i) $c\in\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$;
+(ii) $o_v(c)\cap(P_{ab}\setminus\{c\})\cap\operatorname{ext}^j(\operatorname{COCH}(P))=\emptyset$, trong đó $o_v(c)$ là góc phần tư của $c$ chứa $v$. Do đó mọi điểm trong $o_v(c)\cap(P_{ab}\setminus\{c\})$ không thuộc $\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$.
+\end{trichdan}
+Ở đây $\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$ là tập các điểm cực biên loại $j$ của $\operatorname{COCH}(P)$ nằm trong $P_{ab}$ (Bổ đề~7 trong~\cite{nguyen2022quickhull}).
+
+\subsection{Thuật toán O-Quickhull}
+\label{sec:oquickhull}
+
+Thuật toán Quickhull tìm bao lồi của tập điểm hữu hạn do Eddy (1977) và Bykat (1978) đề xuất độc lập~\cite{eddy1977}. Dựa trên ý tưởng này, bài báo~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull tìm $\operatorname{COCH}(P)$ dưới giả thiết (A).
+Bước đầu của O-Quickhull là tìm hai điểm cực biên phân biệt $a$ và $b$ của $\operatorname{COCH}(P)$. Gọi $\mathcal{L}^v_R(a,b)$ là đường trực giao phải với đỉnh $v$ từ $a$ đến $b$; $P_{ab}$ là tập mọi điểm nằm bên phải $\mathcal{L}^v_R(a,b)$. Từ $P_{ab}$, tìm điểm $c$ xa nhất đến $\mathcal{L}^v_R(a,b)$; theo Mệnh đề~3, $c\in\operatorname{ext}(\operatorname{COCH}(P))$. Gọi $\mathcal{L}^{v_1}_R(a,c)$ ($\mathcal{L}^{v_2}_R(c,b)$) là đường trực giao phải với đỉnh $v_1$ ($v_2$) từ $a$ đến $c$ (từ $c$ đến $b$). Mệnh đề~3(ii) cho phép không xét các điểm $t\in o_v(c)\cap(P_{ab}\setminus\{c\})$. Vì vậy, để tìm các điểm cực biên tiếp theo, ta thay $\mathcal{L}^v_R(a,b)$ bằng $\mathcal{L}^{v_1}_R(a,c)$ và $\mathcal{L}^{v_2}_R(c,b)$ rồi tiếp tục đệ quy~\cite{nguyen2022quickhull}.
+Thuật toán~\ref{alg:oquickhull} là hàm O-Quickhull$(a,b,P_{ab})$, dịch từ Algorithm~1 trong~\cite{nguyen2022quickhull}; ký hiệu ``$\cup$'' là phép nối danh sách.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\caption[Thuật toán O-Quickhull]{Thuật toán O-Quickhull (Algorithm~1 trong~\cite{nguyen2022quickhull})}
+\label{alg:oquickhull}
+\SetKwFunction{OQ}{O-Quickhull}
+\SetKwProg{Fn}{Hàm}{}{}
+\Fn{\OQ{$a,b,P_{ab}$}}{
+\tcp{$a,b$ là hai điểm cực biên phân biệt bất kỳ của $\operatorname{COCH}(P)$, giả sử thuộc Trường hợp $j$, $j=1,2,3,4$; $P_{ab}$ là tập mọi điểm nằm bên phải đường trực giao phải $\mathcal{L}^v_R(a,b)$ với đỉnh $v$ từ $a$ đến $b$}
+\eIf{$P_{ab}=\emptyset$}{\Return $()$}{
+  $c\gets$ điểm xa nhất đến $\mathcal{L}^v_R(a,b)$\;
+  \If{$a,c$ thuộc Trường hợp $j$}{$P_{ac}\gets$ tập các điểm nằm bên phải đường trực giao phải $\mathcal{L}^{v_1}_R(a,c)$ từ $a$ đến $c$ với đỉnh $v_1$\;}
+  \If{$c,b$ thuộc Trường hợp $j$}{$P_{cb}\gets$ tập các điểm nằm bên phải đường trực giao phải $\mathcal{L}^{v_2}_R(c,b)$ từ $c$ đến $b$ với đỉnh $v_2$\;}
+  \Return \OQ{$a,c,P_{ac}$} $\cup\ \{c\}\ \cup$ \OQ{$c,b,P_{cb}$}\;
+}}
+\end{algorithm}
+
+\begin{trichdan}{Định lý 1 và Định lý 2 trong~\cite{nguyen2022quickhull}}
+Nếu hai điểm $a,b$ thuộc Trường hợp $j$ ($j=1,2,3,4$) thì đầu ra của O-Quickhull chứa mọi điểm cực biên loại $j$ của $\operatorname{COCH}(P)$ trong $P_{ab}$.
+Giả sử $P_{ab}$ gồm $n$ điểm; độ phức tạp xấu nhất của O-Quickhull là $O(n^2)$ và độ phức tạp kỳ vọng là $O(n\log n)$.
+\end{trichdan}
+
+\paragraph{Ghép bốn đường bậc thang (Mục~5.2 trong~\cite{nguyen2022quickhull}).}
+Các điểm nằm bên trong hoặc trên cạnh của đa giác trực giao tạo bởi tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (trừ chính tám điểm này) không thuộc $\operatorname{ext}(\operatorname{COCH}(P))$, nên được loại ở bước tiền xử lý.
+Theo Bổ đề~3, $\operatorname{COCH}(P)$ là đa giác lồi trực giao có biên là hợp của các đoạn trực giao $[q'_i,q_{i+1}]$ và các đường bậc thang $\mathcal{P}_{q_iq'_i}$ (tạo bởi các điểm cực biên cùng loại) nối $q_i$ với $q'_i$, $i=1,2,3,4$ (chỉ số lấy theo vòng). O-Quickhull được áp dụng cho tập $P_{q_1q'_1}$ nếu $q_1\neq q'_1$, cho $P_{q_2q'_2}$ nếu $q_2\neq q'_2$, cho $P_{q_3q'_3}$ nếu $q_3\neq q'_3$ và cho $P_{q_4q'_4}$ nếu $q_4\neq q'_4$. Khi đó
+\begin{align*}
+\operatorname{COCH}(P) ={}& \{q_1\}\cup\text{O-Quickhull}(q_1,q'_1,P_{q_1q'_1})\cup\{q'_1,q_2\}\cup\text{O-Quickhull}(q_2,q'_2,P_{q_2q'_2})\\
+&\cup\{q'_2,q_3\}\cup\text{O-Quickhull}(q_3,q'_3,P_{q_3q'_3})\cup\{q'_3,q_4\}\cup\text{O-Quickhull}(q_4,q'_4,P_{q_4q'_4}).
+\end{align*}
+Nếu không xảy ra trường hợp nào (tức $q_1=q'_1$, $q_2=q'_2$, $q_3=q'_3$, $q_4=q'_4$) thì hình chữ nhật $q_1q_2q_3q_4$ là bao lồi trực giao liên thông cần tìm~\cite{nguyen2022quickhull}.
+
+Công thức trên cho dãy điểm cực biên theo thứ tự quanh biên. Để vẽ biên, mỗi cặp điểm cực biên liên tiếp $a,b$ có $x_a\neq x_b$, $y_a\neq y_b$ được nối bằng hai đoạn $[a,v]$ và $[v,b]$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$, giống bước vẽ trong mã của các tác giả~\cite{oconvexhullcode}. Hình~\ref{fig:hull_illus} minh hoạ kết quả trên một tập 28 điểm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{hull_illustration.png}
+\caption[Bao lồi thường và bao lồi trực giao của một tập điểm]{Một tập điểm (trái), bao lồi thông thường (giữa) và bao lồi trực giao liên thông (phải); nét đứt là hình
+chữ nhật nhỏ nhất chứa tập điểm. Đoạn thẳng đứng ở góc dưới phải nối điểm thấp nhất vào phần còn lại của bao; đa giác trực giao trong~\cite{nguyen2022quickhull} cho phép có các đoạn thẳng như vậy.}
+\label{fig:hull_illus}
+\end{figure}
+
+\begin{nhanxet}
+\label{rem:inclusion}
+Bao lồi trực giao liên thông nằm trong hình chữ nhật nhỏ nhất chứa $P$ (Bổ đề~2 trong~\cite{nguyen2022quickhull}).
+Bao lồi trực giao liên thông không phải lúc nào cũng nằm trong bao lồi thông thường:
+khi các điểm thẳng hàng theo đường chéo, bao lồi chỉ là một đoạn thẳng, còn đường nối trực giao phải đi ra ngoài đoạn đó.
+\end{nhanxet}
+
+Diện tích của đa giác bao được tính từ toạ độ các đỉnh, còn chu vi là tổng độ dài các cạnh.
+Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích bao chia cho diện tích hộp phát hiện YOLO, cho biết vùng bao chiếm bao nhiêu phần của hộp. Các đối tượng có dựng bao được lưu những đặc trưng này vào tệp CSV.
+
+% =====================================================================
+\section{Bao $O_\beta$ và cách chọn góc}
+\label{sec:obeta}
+
+Phần này là phần mở rộng theo đề xuất của GS.~Phan Thành An. Khái niệm bao $O_\beta$ được giới thiệu trong~\cite{alegria2018ohull}; bài báo~\cite{nguyen2022quickhull} cũng nêu rằng có thể xây dựng thuật toán tương tự cho bao $O_\beta$. Bao lồi trực giao chỉ đòi hỏi tập lồi theo hai hướng: ngang và dọc. Bao $O_\beta$~\cite{alegria2018ohull,obeta2026manuscript} giữ hướng ngang nhưng thay hướng dọc bằng một hướng nghiêng góc $\beta\in(0,\pi)$ so với trục hoành. Bao lồi trực giao là trường hợp $\beta=\pi/2$ ($90^\circ$). Đổi $\beta$ làm hình bao thay đổi; ở một số góc, đầu ra có thể tách thành nhiều mảnh.
+
+Đồ án không đề xuất thuật toán mới để tính bao $O_\beta$. Nhóm dùng nguyên mã \texttt{obeta\_graham.py} do nhóm giảng viên hướng dẫn cung cấp để chạy thử ở $\beta=\pi/4$ ($45^\circ$) trên các đường biên mặt nạ xe (Hình~\ref{fig:obeta_45_demo} trong phụ lục). Đây là minh hoạ khả năng biểu diễn hình học với hướng cạnh nghiêng; nhóm không dùng kết quả này để khẳng định bao $45^\circ$ cải thiện nhận diện, phân đoạn hay đếm xe. Các phép so sánh định lượng chính dùng bao lồi trực giao liên thông ($\beta=\pi/2$), dựng bằng O-Quickhull (mục~\ref{sec:oquickhull}).
+
+% =====================================================================
+\section{Theo vết trên video bằng ByteTrack}
+\label{sec:tracker}
+
+Theo vết là ghép các phát hiện của cùng một xe qua nhiều khung hình để duy trì một mã định danh (ID). Đồ án sử dụng ByteTrack~\cite{zhang2022bytetrack} có sẵn trong thư viện Ultralytics, thông qua lệnh \texttt{model.track()} với cấu hình \texttt{bytetrack.yaml}; không tự xây dựng bộ theo vết.
+
+ByteTrack ước lượng vị trí tiếp theo và ghép các hộp dựa trên mức chồng lấp. Các phát hiện có độ tin cậy cao được ghép trước; phát hiện có độ tin cậy thấp vẫn có thể được dùng để nối lại vết đang có. Trong đồ án, tracking chỉ hỗ trợ gắn ID cho phần minh hoạ video, không phải nội dung nghiên cứu chính và không tham gia các phép đánh giá trên ảnh.
+
+% =====================================================================
+\section{Độ đo đánh giá}
+\label{sec:metrics}
+
+Phần này giải thích các chỉ số dùng trong báo cáo. Các chỉ số đều có giá trị từ 0 đến 1 (hoặc 0\% đến 100\%), càng cao càng tốt.
+
+\paragraph{IoU: hai vùng trùng nhau bao nhiêu.} IoU (Intersection over Union) lấy phần chung của hai vùng chia cho toàn bộ phần chúng phủ.
+Với vùng dự đoán $A$ và vùng nhãn chuẩn $B$, tính trên điểm ảnh:
+\begin{equation}
+  \operatorname{IoU}(A, B) = \frac{|A\cap B|}{|A\cup B|}.
+\end{equation}
+IoU bằng 1 khi hai vùng trùng khít, bằng 0 khi không chồng lên nhau. Ví dụ, phần chung 80 điểm ảnh và phần phủ 100 điểm ảnh cho IoU bằng 0,8.
+
+\paragraph{Đúng, sai và bỏ sót.} Mỗi dự đoán của mô hình có một \emph{độ tin cậy}, cho biết mô hình chắc chắn đến đâu; dự đoán dưới ngưỡng đã chọn bị bỏ qua.
+Khi tính Precision, Recall và F1 trong báo cáo, một dự đoán được tính là đúng nếu cùng lớp với một nhãn và có IoU với nhãn đó từ 0,5 trở lên; mỗi nhãn chỉ được ghép với một dự đoán, ưu tiên dự đoán có độ tin cậy cao hơn. Trong đánh giá phát hiện đối tượng, báo cáo sử dụng ba loại kết quả TP, FP và FN:
+\begin{itemize}
+  \item \textbf{TP} (true positive): dự đoán đúng;
+  \item \textbf{FP} (false positive): dự đoán sai, tức báo có xe nhưng không ghép được với nhãn nào;
+  \item \textbf{FN} (false negative): bỏ sót, tức có nhãn xe nhưng không dự đoán nào ghép được.
+\end{itemize}
+
+\paragraph{Precision, Recall và F1.} \emph{Precision} trả lời: trong các xe mô hình báo, bao nhiêu phần là đúng? \emph{Recall} trả lời: trong các xe thật, mô hình tìm được bao nhiêu phần?
+Hai chỉ số này thường đánh đổi nhau: báo nhiều hơn thì ít bỏ sót hơn nhưng dễ báo sai hơn. \emph{F1} gộp cả hai thành một số, và chỉ cao khi cả hai cùng cao.
+\begin{equation}
+  \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
+  \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
+  F_1 = \frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\end{equation}
+
+\paragraph{Hai ngưỡng có vai trò khác nhau.}
+Ngưỡng \emph{độ tin cậy} (confidence) quyết định giữ lại dự đoán nào; ngưỡng \emph{IoU} quyết định một dự đoán khớp nhãn đến mức nào thì được tính là đúng.
+Precision, Recall và F1 được tính tại một ngưỡng confidence cố định.

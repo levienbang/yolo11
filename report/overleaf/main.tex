@@ -39,6 +39,8 @@
 \newtheorem{dinhnghia}{Định nghĩa}[chapter]
 \newtheorem{dinhly}{Định lý}[chapter]
 \newtheorem{nhanxet}{Nhận xét}[chapter]
+% Trích định nghĩa, bổ đề, định lý của bài báo: giữ nguyên số hiệu của bài báo, không đánh số lại
+\newenvironment{trichdan}[1]{\par\medskip\noindent\textbf{#1.}\ \itshape}{\par\medskip}
 
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,escapeinside={(*@}{@*)}}
 \graphicspath{{figs/}}
@@ -122,11 +124,12 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \begin{abstract}
 Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và bao $O_\beta$-lồi liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
 
-Đồ án không dùng bao để phân loại lại xe mà tập trung vào việc YOLO chưa giải quyết: khi hộp của hai xe đè nhau, hai phát hiện đó có phải hai xe riêng không. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%, và trên dự đoán của YOLO11-l tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Tuy vậy, mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên kết quả là về giao hình học, chưa phải quy tắc đếm xe. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
+Đồ án tập trung vào việc phân biệt hai xe khi hộp phát hiện giao nhau. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%. Trong lần chạy YOLO11-l đã lưu, bao riêng tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), còn 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên các kết quả này chỉ phản ánh giao hình học. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
 
-Đồ án sử dụng hai bản cài đặt dựng bao lồi trực giao, QuickHull và Graham, cùng mã Algorithm 1 cho bao $O_\beta$-lồi do TS. Phong Thị Thu Huyền cung cấp. Bản Graham nhanh hơn trên đường biên xe thật và được chọn cho chuỗi xử lý.
+Bản mã hiện tại dựng bao lồi trực giao liên thông bằng O-Quickhull theo giả mã của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai, đồng thời giữ thuật toán dựng bao $O_\beta$ do nhóm hướng dẫn cung cấp. Số liệu tách/gộp đã lưu được tạo bằng bản Graham trước khi chuyển sang O-Quickhull; việc tái lập với bản mã mới cần được kiểm chứng riêng. Các thí nghiệm bổ sung đo nền thừa, giao nhau giữa các vùng và khả năng phân loại bằng đặc trưng hình dạng.
 \end{abstract}
 
+\setcounter{tocdepth}{2}% Mục lục chỉ gồm chương, mục và tiểu mục
 \tableofcontents
 \listoftables
 \listoffigures

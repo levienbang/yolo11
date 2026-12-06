@@ -26,7 +26,7 @@ from vehicle_pipeline.hull_common import compute_hull
 from vehicle_pipeline.vehicle_benchmark import CLASSES, confusion, summarize_confusion
 from prepare_vietnam_segmentation import load_polygons, validate
 from evaluation_metrics import region, region_iou, box_iou, matching, summarize, write_csv, full_mask, matrix_image
-METHODS=['box_detection','bbox_region','convex','yolo_mask','quickhull','ograham']
+METHODS=['box_detection','bbox_region','convex','yolo_mask','oquickhull']
 
 
 def load_gt(path, shape):
@@ -43,7 +43,7 @@ def load_gt(path, shape):
 
 def example(image, gt, predictions, record, conf):
     panels=[]
-    for method,title in [(None,'Vietnam polygon GT'),('yolo_mask','YOLO mask'),('quickhull','YOLO + QuickHull'),('ograham','YOLO + O-Graham')]:
+    for method,title in [(None,'Vietnam polygon GT'),('yolo_mask','YOLO mask'),('oquickhull','YOLO + O-Quickhull')]:
         canvas=image.copy()
         if method is None:
             entries=[(g['region'],(255,170,50),CLASSES[g['class']]) for g in gt];missed=[]
@@ -149,7 +149,7 @@ def main(default_model=None, default_output=None):
     (args.output_dir/'errors').mkdir()
     records, per_image, examples = [], [], {}
     timings = Counter()
-    fidelity = {method: Counter() for method in ['quickhull', 'ograham']}
+    fidelity = {method: Counter() for method in ['oquickhull']}
     speeds = Counter()
     start = perf_counter()
     for number, row in enumerate(manifest, 1):
@@ -188,9 +188,7 @@ def main(default_model=None, default_output=None):
                 hull = cv2.convexHull(np.asarray(points, np.int32))
                 cv2.fillPoly(filled, [hull], 1)
             regions['convex'] = region(filled)
-            # Alternate order across objects to avoid always timing one algorithm first.
-            order = ['quickhull','ograham'] if (number+index)%2 else ['ograham','quickhull']
-            for method in order:
+            for method in ['oquickhull']:
                 before = perf_counter()
                 hull = compute_hull(points, method)
                 elapsed = (perf_counter()-before)*1000
@@ -245,7 +243,7 @@ def main(default_model=None, default_output=None):
             overlaps.extend(float(record['ious'][method][i,j]) for i,j in matches.items())
         overall[method]['mean_matched_dice'] = float(np.mean([2*v/(1+v) for v in overlaps])) if overlaps else None
     confusion_metrics = {}
-    for method in ['box_detection','yolo_mask','quickhull','ograham']:
+    for method in ['box_detection','yolo_mask','oquickhull']:
         cm = np.zeros((5,5),dtype=int)
         for record in records:
             local = dict(record, ious={'box_detection':record['ious'][method]})
@@ -303,7 +301,7 @@ def main(default_model=None, default_output=None):
         cv2.imwrite(str(args.output_dir/filename),value['image'],[cv2.IMWRITE_JPEG_QUALITY,93])
         example_paths[key+' — '+value['filename']]=filename
     report_markdown(args.output_dir/'report.md',summary,example_paths)
-    print(json.dumps({'output':str(args.output_dir),'yolo_mask':overall['yolo_mask'],'quickhull':overall['quickhull']},indent=2),flush=True)
+    print(json.dumps({'output':str(args.output_dir),'yolo_mask':overall['yolo_mask'],'oquickhull':overall['oquickhull']},indent=2),flush=True)
 
 
 if __name__=='__main__':

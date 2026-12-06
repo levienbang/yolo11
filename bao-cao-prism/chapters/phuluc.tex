@@ -1,0 +1,48 @@
+\chapter{Thông tin bổ sung}
+\section{Mã nguồn và hướng dẫn chạy}
+\label{app:run}
+
+Mã nguồn và hướng dẫn cài đặt, chạy chương trình được cung cấp tại GitHub:
+\url{https://github.com/levienbang/yolo11}.
+
+Các lệnh chạy lại hai tiêu chí ở mục~\ref{sec:three_regions}:
+\begin{lstlisting}
+python scripts/two_criteria.py
+python scripts/make_two_criteria_figure.py
+\end{lstlisting}
+Kết quả từng xe (\texttt{per\_vehicle.csv}), từng cặp (\texttt{pairs.csv}) và bảng tổng hợp (\texttt{summary.json}) được ghi vào \texttt{results/two-criteria/}; nếu thư mục đã có, chương trình ghi sang thư mục mới có hậu tố \texttt{\_2}, \texttt{\_3}, \ldots{} để không ghi đè.
+
+\section{Kết quả chi tiết}
+\label{app:results}
+
+\subsection{Ảnh hưởng của ngưỡng độ tin cậy}
+
+\begin{table}[H]
+\centering
+\caption[Precision và Recall theo ngưỡng độ tin cậy]{Precision / Recall của mặt nạ YOLO11-l theo ngưỡng độ tin cậy}
+\begin{tabular}{rc}
+\toprule
+Ngưỡng & Precision / Recall \\
+\midrule
+0,05 & 45,0\% / 79,6\% \\
+0,10 & 59,1\% / 75,6\% \\
+0,20 & 74,9\% / 71,7\% \\
+0,30 & 82,6\% / 66,9\% \\
+0,50 & 89,2\% / 55,2\% \\
+0,70 & 94,1\% / 38,5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngưỡng 0,20 được chọn làm điểm cân bằng giữa Precision và Recall.
+
+\subsection{Ảnh chụp đầu ra video với hai góc dựng bao}
+\label{app:beta_video}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{video_obeta45_screenshot.png}\hfill
+\includegraphics[width=0.48\linewidth]{video_ograham90_screenshot.png}
+\caption[Bao $\beta=\pi/4$ và $\beta=\pi/2$ trên video]{Hai ảnh chụp đầu ra trên video giao thông: bao $O_\beta$ ở $45^\circ$ (trái) và bao lồi trực giao ($\beta=\pi/2$, phải). Hình minh họa đường bao được vẽ, không phải dữ liệu dùng để tính IoU trong Bảng~\ref{tab:beta45_iou}.}
+\label{fig:obeta_45_demo}
+\end{figure}
+

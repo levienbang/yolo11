@@ -24,6 +24,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'scripts'), str(ROOT/'src')]
 from vehicle_pipeline.hull_common import compute_hull
+from prepare_vietnam_segmentation import load_polygons, names_from_yaml
 
 
 def classical_region(points):
@@ -50,11 +51,27 @@ def hull_region(hull, origin, shape):
     return region.astype(bool)
 
 
+def real_contours(dataset):
+    names = names_from_yaml(dataset/'dataset.yaml')
+    with (dataset/'manifest.csv').open(encoding='utf-8') as f:
+        rows = list(csv.DictReader(f))
+    contours = []
+    for row in rows:
+        h, w = cv2.imread(str(dataset/row['image_path'])).shape[:2]
+        for target in load_polygons(dataset/row['label_path'], names, (h, w)):
+            mask = np.zeros((h, w), np.uint8)
+            cv2.fillPoly(mask, [target['pixels'].reshape(-1, 1, 2)], 1)
+            found, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            points = np.vstack([c.reshape(-1, 2) for c in found])
+            contours.append(points)
+    return contours
+
+
 def inspect(points):
     region, unique, origin = classical_region(points)
     components = cv2.connectedComponents(region.astype(np.uint8), connectivity=4)[0]-1
-    matches = all(np.array_equal(hull_region(compute_hull(unique, a), origin, region.shape), region)
-                  for a in ('quickhull', 'ograham'))
+    matches = all(np.array_equal(hull_region(compute_hull(unique, 'oquickhull'), origin, region.shape), region)
+                  for _ in [0])
     return dict(unique_hull=components == 1, matches=bool(matches))
 
 
@@ -69,7 +86,6 @@ def main():
     parser.add_argument('--device', default='auto')
     args = parser.parse_args()
     from ultralytics import YOLO
-    from benchmark_hulls import real_contours
     import compare_mask_hull as compare
     from vehicle_pipeline.device import resolve_device
     root = compare.DATASETS['vietnam'][0]

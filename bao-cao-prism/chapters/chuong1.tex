@@ -1,0 +1,81 @@
+\chapter{Giới thiệu và đặt vấn đề}
+\label{chap:intro}
+
+\section{Bối cảnh}
+
+Giao thông đô thị Việt Nam có mật độ phương tiện cao và đặc biệt đông xe máy. Các bài toán như đếm lưu lượng,
+giám sát làn đường, phát hiện ùn tắc hay ước lượng diện tích mặt đường bị chiếm dụng đều cần một bước cơ bản:
+xác định chính xác \emph{vùng} mà mỗi phương tiện chiếm trong ảnh.
+
+Cách biểu diễn phổ biến nhất là hình chữ nhật bao (bounding box) do các mô hình phát hiện đối tượng như YOLO
+\cite{redmon2016yolo} trả về. Hình chữ nhật dễ tính toán nhưng chứa nhiều nền thừa, nhất là với xe máy có người
+ngồi và các xe nằm chéo trong khung hình. Ở chiều ngược lại, mô hình phân đoạn thực thể (instance segmentation)
+như YOLO11-seg \cite{yolo11} trả về mặt nạ (mask) riêng cho từng xe, đánh dấu những điểm ảnh thuộc xe đó. Mặt nạ sát vật thể nhưng biên thường răng cưa, có lỗ, có thể bị đứt thành nhiều mảnh,
+và cần nhiều điểm để mô tả.
+
+Giữa hai thái cực này, \emph{bao lồi trực giao liên thông} (connected orthogonal convex hull) là một biểu diễn trung gian đáng chú ý:
+là đa giác có các cạnh song song với trục toạ độ, ôm sát hình dạng vật thể hơn hình chữ nhật,
+nhưng vẫn gọn và liên thông.
+Các thuật toán tìm bao lồi trực giao liên thông của tập điểm hữu hạn đã được nghiên cứu gần đây,
+tiêu biểu là thuật toán O-Graham \cite{an2021ograham} và thuật toán O-Quickhull \cite{nguyen2022quickhull}.
+Đồ án cài đặt thuật toán O-Quickhull theo đúng định nghĩa và giả mã của bài báo~\cite{nguyen2022quickhull} để dựng bao cho từng phương tiện.
+
+Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và mặt nạ; mặt nạ là dữ liệu thô dùng để trích tập điểm biên $P$.
+Đồ án \emph{không} dùng bao để thay YOLO trong việc phát hiện hay phân loại. Đồ án so sánh ba cách biểu diễn vùng xe dựng từ cùng tập điểm biên: hộp chữ nhật, bao lồi thường và bao lồi trực giao, với mặt nạ gốc làm mốc đối chiếu.
+Hộp là hình chữ nhật nên có thể đè nhau ở các ``góc thừa'' dù hai xe không chạm nhau. Bao lồi trực giao ôm sát tập điểm hơn, nên nhóm kiểm tra xem nền thừa và vùng giao do cách biểu diễn tạo ra có giảm hay không.
+
+\section{Bài toán và câu hỏi nghiên cứu}
+\label{sec:questions}
+
+Cho một ảnh (hoặc một khung hình video) giao thông. Với mỗi phương tiện thuộc bốn loại ô tô, xe tải, xe buýt, xe máy
+(lớp \texttt{car}, \texttt{truck}, \texttt{bus}, \texttt{motorcycle} của COCO):
+\begin{enumerate}
+  \item Phát hiện và phân đoạn phương tiện bằng YOLO11-seg, thu được tập điểm biên $P$.
+  \item Từ $P$, dựng hộp chữ nhật, bao lồi thường và bao lồi trực giao liên thông để biểu diễn xe.
+  \item So sánh ba vùng với mặt nạ gốc: phần nền thừa trên từng xe, và mức giao trên các cặp xe ở gần nhau.
+  \item Trên video, gán định danh (ID) cho từng phương tiện qua các khung hình bằng ByteTrack.
+\end{enumerate}
+
+\Needspace{8\baselineskip}
+Báo cáo trả lời hai câu hỏi (CH):
+\begin{enumerate}
+  \item[CH1.] Với cùng tập điểm biên của mỗi xe, trong ba cách biểu diễn hộp chữ nhật, bao lồi thường và bao lồi trực giao, cách nào chứa ít nền thừa hơn, và cách nào giữ được khoảng trống giữa hai xe ở gần nhau tốt hơn?
+  \item[CH2.] Nếu dựng bao từ mặt nạ YOLO dự đoán thay vì nhãn chuẩn, bao trực giao còn tách được các cặp xe khác nhau mà hộp YOLO giao nhau không?
+\end{enumerate}
+
+Cả hai câu hỏi dùng nhãn xe độc lập với hộp và bao làm mốc đối chiếu. Đây là các câu hỏi về hình học của cách biểu diễn, không phải về độ chính xác phân loại.
+
+\section{Mục tiêu}
+
+Đồ án nhằm xây dựng và đánh giá một chuỗi xử lý nhận dạng, phân đoạn phương tiện bằng YOLO11-seg và biểu diễn vùng xe bằng bao lồi trực giao liên thông.
+Về lý thuyết, đồ án trình bày các khái niệm tập lồi trực giao, bao lồi trực giao liên thông, điểm cực biên và thuật toán O-Quickhull theo đúng bài báo~\cite{nguyen2022quickhull}, mô hình YOLO11-seg và các độ đo dùng trong đánh giá. Mã cũng hỗ trợ chạy thử bao $O_\beta$ ở $\beta=\pi/4$ theo yêu cầu mở rộng.
+Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy được trên ảnh và video, bộ kiểm thử tự động cho phần dựng bao, và bộ thí nghiệm so sánh ba cách biểu diễn vùng xe trên dữ liệu giao thông Việt Nam.
+
+\section{Phạm vi và giới hạn}
+\begin{itemize}
+  \item Chỉ xét bốn loại phương tiện: ô tô, xe tải, xe buýt, xe máy.
+  \item So sánh sơ bộ hai mô hình YOLO11-seg huấn luyện sẵn (nano và large) rồi dùng large cho các thí nghiệm sau; chỉ giữ bốn lớp khi chạy.
+        Thông tin trong tệp trọng số ghi dữ liệu huấn luyện là COCO (bộ dữ liệu ảnh công khai gồm 80 lớp đối tượng). Các thí nghiệm trong báo cáo sử dụng mô hình huấn luyện sẵn. Nhóm đã thử fine-tune, tức huấn luyện tiếp trên dữ liệu Việt Nam, nhưng kết quả chưa cải thiện.
+  \item Trên ảnh, nhóm dùng các chỉ số định lượng để đánh giá kết quả. Trên video, nhóm chỉ minh hoạ việc ByteTrack giữ ID cho xe qua nhiều khung hình; chưa đo độ chính xác của ID vì không có nhãn ID chuẩn để đối chiếu.
+\end{itemize}
+
+\section{Đóng góp của giảng viên hướng dẫn và của nhóm}
+\label{sec:contrib}
+
+\paragraph{Giảng viên hướng dẫn.}
+\begin{itemize}
+  \item \textbf{GS.~Phan Thành An}: định hướng đề tài dùng bao lồi trực giao liên thông cho bài toán nhận dạng phương tiện; là đồng tác giả của O-Graham~\cite{an2021ograham} và O-Quickhull~\cite{nguyen2022quickhull}; đề xuất thử bao $O_\beta$ với $\beta=\pi/4$; yêu cầu phần mềm có hướng dẫn cài đặt, dữ liệu chạy thử, danh sách thư viện kèm giấy phép, và ghi người hướng dẫn, lớp, trường, email liên hệ ở đầu mã nguồn.
+  \item \textbf{TS.~Phong Thị Thu Huyền}: đồng tác giả của O-Graham~\cite{an2021ograham}; hướng dẫn về bao $O_\beta$ và cung cấp mã dựng bao $O_\beta$~\cite{obeta2026manuscript}. % TODO: nhóm kiểm tra và bổ sung phần hướng dẫn cụ thể của cô.
+  \item \textbf{ThS.~Trần Anh Dũng}: đề xuất tổ chức bước nhận dạng trên video thành hai sản phẩm (vẽ xe bằng hình chữ nhật bao và bằng bao lồi trực giao); góp ý trình bày báo cáo (lý thuyết và thuật toán theo đúng bài báo, thống nhất tên thuật toán, số liệu trung thực); đặt câu hỏi về mối liên hệ giữa các tiêu chí hình học và độ chính xác phân loại (mục~\ref{sec:discussion}).
+\end{itemize}
+
+\paragraph{Nhóm sinh viên.} Cài đặt O-Quickhull theo bài báo~\cite{nguyen2022quickhull} và kiểm thử; xây dựng chuỗi xử lý YOLO11-seg, ByteTrack và dựng bao trên ảnh, video; ghép mã $O_\beta$ vào chuỗi xử lý; chuẩn bị bộ 100 ảnh có nhãn; đề xuất và thực hiện các thí nghiệm so sánh ba cách biểu diễn vùng xe; viết báo cáo.
+
+\section{Bố cục báo cáo}
+\begin{itemize}
+  \item \textbf{Chương~\ref{chap:intro}} giới thiệu bối cảnh, bài toán, mục tiêu và phạm vi.
+  \item \textbf{Chương~\ref{chap:theory}} trình bày cơ sở lý thuyết: YOLO11-seg, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, bao $O_\beta$, ByteTrack để gắn ID trên video và các độ đo đánh giá.
+  \item \textbf{Chương~\ref{chap:design}} mô tả thiết kế hệ thống và cách cài đặt O-Quickhull.
+  \item \textbf{Chương~\ref{chap:exp}} trình bày dữ liệu, thực nghiệm và thảo luận kết quả.
+  \item \textbf{Chương~\ref{chap:conclusion}} kết luận và đề xuất hướng phát triển.
+\end{itemize}

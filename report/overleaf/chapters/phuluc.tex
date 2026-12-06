@@ -1,8 +1,71 @@
 \chapter{Mã nguồn và hướng dẫn chạy}
 \label{app:run}
 
-Mã nguồn và hướng dẫn cài đặt, chạy chương trình được cung cấp tại GitHub:
-\url{https://github.com/levienbang/yolo11}.
+\section{Mã nguồn, dữ liệu và thông tin liên hệ}
+
+\begin{itemize}
+  \item Mã nguồn: \url{https://github.com/levienbang/yolo11}.
+  \item Video gốc và video kết quả: thư mục Google Drive của nhóm, \url{https://drive.google.com/drive/folders/1CjUl9a-p3tbMNJWYn6L_yz9xegSC3brM}.
+  \item 100 ảnh đánh giá có nhãn nằm sẵn trong thư mục \texttt{datasets/vietnam-seg-review-100} của mã nguồn.
+  \item Đầu mỗi tệp mã ghi tên đề tài, lớp UD24KDL1, Khoa Khoa học Ứng dụng, Trường Đại học Bách Khoa TP.~Hồ Chí Minh,
+        giảng viên hướng dẫn (GS.~Phan Thành An, TS.~Phong Thị Thu Huyền, ThS.~Trần Anh Dũng), sinh viên thực hiện và email liên hệ \texttt{bang.le18@hcmut.edu.vn}.
+\end{itemize}
+
+\section{Cài đặt}
+
+Cần Python 3.11 trở lên. Trên Windows (PowerShell):
+\begin{verbatim}
+git clone https://github.com/levienbang/yolo11.git
+cd yolo11
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+\end{verbatim}
+Trọng số YOLO11 được tải tự động ở lần chạy đầu nếu chưa có trong thư mục \texttt{weights/}.
+
+\section{Lệnh chạy}
+
+\begin{verbatim}
+# Ảnh: vẽ bao trực giao hoặc bao beta = pi/4
+python demo_image.py --input duong/dan/anh.jpg --algorithm oquickhull
+python demo_image.py --input duong/dan/anh.jpg --algorithm obeta --beta 45
+
+# Video, sản phẩm 2 (bao pi/2) và bao beta = pi/4 song song
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm oquickhull-obeta
+       --beta 45 --device 0 --output-dir outputs/video-1
+
+# Thí nghiệm bao beta (Chương 4, mục bao beta)
+pip install scikit-learn
+python scripts/beta_experiments.py
+\end{verbatim}
+\texttt{-{}-device 0} chạy trên GPU NVIDIA, \texttt{-{}-device cpu} chạy trên CPU. Kết quả mới không ghi đè kết quả cũ mà được lưu với hậu tố \texttt{\_2}, \texttt{\_3},~\ldots
+
+\section{Thư viện chính và giấy phép}
+
+\begin{table}[H]
+\centering
+\caption{Thư viện chính được sử dụng}
+\begin{tabular}{llll}
+\toprule
+Thư viện & Phiên bản & Dùng để & Giấy phép \\
+\midrule
+Ultralytics & 8.4.37 & YOLO11-seg, ByteTrack & AGPL-3.0 (GNU) \\
+PyTorch & 2.10.0 & chạy mô hình & BSD-3-Clause \\
+torchvision & 0.25.0 & hỗ trợ PyTorch & BSD-3-Clause \\
+NumPy & 2.4.3 & tính toán mảng & BSD-3-Clause \\
+OpenCV & 4.13.0 & đọc ảnh, video, đường biên & Apache-2.0 \\
+PyYAML & 6.0.3 & đọc cấu hình dữ liệu & MIT \\
+Matplotlib & 3.10.8 & vẽ biểu đồ & giấy phép Matplotlib (kiểu BSD) \\
+lap & 0.5.13 & ghép cặp trong ByteTrack & BSD-2-Clause \\
+SciPy & (theo Ultralytics) & ghép cặp trong ByteTrack & BSD-3-Clause \\
+scikit-learn & tuỳ chọn & thí nghiệm phân loại & BSD-3-Clause \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Vì dùng Ultralytics (AGPL-3.0), toàn bộ mã của đồ án được phát hành theo AGPL-3.0, ghi ở dòng đầu mỗi tệp mã.
+OpenCV dùng giấy phép Apache-2.0, tương thích với AGPL-3.0. Giấy phép của tệp \texttt{obeta\_graham.py} (mã do nhóm hướng dẫn cung cấp) cần tác giả mã gốc xác nhận.
+Tệp \texttt{o\_quickhull.py} được nhóm viết từ giả mã và định nghĩa trong bài báo~\cite{nguyen2022quickhull}, không sao chép mã từ kho mã của tác giả~\cite{oconvexhullcode} (kho mã này không ghi giấy phép).
 
 \chapter{Kết quả chi tiết}
 \label{app:results}

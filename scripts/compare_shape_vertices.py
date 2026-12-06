@@ -72,7 +72,7 @@ def measure(dataset):
                 'rectangle': np.array([[x, y], [x + width - 1, y],
                                        [x + width - 1, y + height - 1], [x, y + height - 1]]),
                 'convex': cv2.convexHull(points).reshape(-1, 2),
-                'orthogonal': compute_hull(points, 'ograham'),
+                'orthogonal': compute_hull(points, 'oquickhull'),
             }
             record = dict(filename=item['filename'], object_index=index,
                           class_name=CLASSES[target['class_id']])

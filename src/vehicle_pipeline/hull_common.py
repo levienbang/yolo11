@@ -8,19 +8,12 @@
 # Copyright (C) 2026 nhóm sinh viên trên. Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và README.
 """Identical normalization and geometry features for all hull algorithms."""
 import math
-import sys
 import numpy as np
-from .quickhull import findOrthogonalConvexHull
-from .OGraham import o_graham
+from .o_quickhull import coch_polygon
 from .obeta_graham import graham_hull
 
 # Góc thường dùng -> vector hướng nguyên (v1, v2), cot(beta) = v1/v2, để tính chính xác bằng số nguyên.
 EXACT_DIRECTIONS = {90.0: (0, 1), 45.0: (1, 1), 135.0: (-1, 1)}
-
-# The recursive QuickHull goes one level deeper per staircase vertex; large
-# masks with many hull vertices would exceed Python's default limit of 1000.
-sys.setrecursionlimit(max(sys.getrecursionlimit(), 100000))
-
 
 def normalize_hull(points):
     p = np.asarray(points, dtype=np.int32).reshape(-1, 2)
@@ -54,21 +47,22 @@ def obeta_polygon(points, beta_deg=45.0):
     return ring, res
 
 
-def compute_hull(points, algorithm, beta=45.0):
-    p = np.unique(np.asarray(points, dtype=np.int32).reshape(-1, 2), axis=0)
+def oquickhull_polygon(points):
+    """COCH of image points by O-Quickhull (o_quickhull.py); y is flipped to y-up and back."""
+    p = np.unique(np.asarray(points, dtype=np.int64).reshape(-1, 2), axis=0)
+    if not len(p):
+        return p
+    ring = coch_polygon([(int(x), -int(y)) for x, y in p])
+    return np.asarray(ring, dtype=np.int64).reshape(-1, 2) * [1, -1]
+
+
+def compute_hull(points, algorithm='oquickhull', beta=45.0):
+    """algorithm: 'oquickhull' = COCH by O-Quickhull; 'obeta' = connected O_beta-hull (beta in degrees)."""
     if algorithm == 'obeta':
-        ring, _ = obeta_polygon(p, beta)
+        ring, _ = obeta_polygon(points, beta)
         return normalize_hull(np.rint(ring))
-    if len(p) < 2:
-        return normalize_hull(p)
-    if len(p) < 4 and algorithm in ('quickhull', 'ograham'):
-        # Too few points for the recursive variant's guard; both methods share
-        # this branch so that every returned edge stays axis-parallel.
-        return normalize_hull(o_graham(p))
-    if algorithm == 'quickhull':
-        return normalize_hull(findOrthogonalConvexHull(list(map(tuple, p.tolist()))))
-    if algorithm == 'ograham':
-        return normalize_hull(o_graham(p))
+    if algorithm == 'oquickhull':
+        return normalize_hull(oquickhull_polygon(points))
     raise ValueError(f'Unknown algorithm: {algorithm}')
 
 

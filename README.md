@@ -6,7 +6,7 @@
 - **Sinh viên:** Lê Viễn Bằng (2410323), Nguyễn Thành Long (2411931), Đinh Hữu Phúc (2412701)
 - **Liên hệ:** bang.le18@hcmut.edu.vn
 
-YOLO11-seg nhận dạng `car`, `truck`, `bus`, `motorcycle`; từ mặt nạ mỗi xe, chương trình dựng bao lồi trực giao bằng thuật toán Graham (mặc định, nhanh hơn) hoặc QuickHull (`--algorithm quickhull`).
+YOLO11-seg nhận dạng ô tô, xe tải, xe buýt, xe máy (lớp COCO `car`, `truck`, `bus`, `motorcycle`); từ mặt nạ mỗi xe, chương trình dựng bao lồi trực giao liên thông bằng thuật toán O-Quickhull (Nguyen Kieu Linh, Phan Thanh An, Tran Van Hoai, *Applied Mathematics and Computation* 429 (2022) 127183), cài đặt theo giả mã của bài báo trong `src/vehicle_pipeline/o_quickhull.py`. Tuỳ chọn `--algorithm obeta --beta 45` dựng bao $O_\beta$ bằng mã do nhóm hướng dẫn cung cấp.
 
 ## Cài đặt
 
@@ -37,21 +37,46 @@ python demo_image.py
 python demo_image.py --input duong/dan/anh.jpg
 
 # Video
-python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham --output-dir outputs/video-1
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm oquickhull --output-dir outputs/video-1
 # Góc khác: 135 cho cạnh "\", 60 cho cạnh nghiêng 60°
 python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 135 --output-dir outputs/video-2
 
 # Bao π/2 và bao β song song (ra 2 video + IoU giữa hai bao trong CSV)
-python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm ograham-obeta --beta 45 --output-dir outputs/video-3
+python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm oquickhull-obeta --beta 45 --output-dir outputs/video-3
 
 # Thêm GPU và cửa sổ xem trực tiếp
 python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm obeta --beta 45 --device 0 --show --output-dir outputs/video-4
+
 # Đánh giá trên 100 ảnh Việt Nam có nhãn
 python evaluate_yolo11l_seg.py
 
 # Thí nghiệm chính: tách/gộp khi hộp của hai xe đè nhau (hộp so với bao)
 python scripts/split_merge_experiment.py
+
+# Thí nghiệm bao beta: tính duy nhất, chồng lấn giữa các xe, phân loại loại xe (cần scikit-learn)
+pip install scikit-learn
+python scripts/beta_experiments.py
+python scripts/make_beta_figures.py
+
+# So sánh hộp chữ nhật, bao lồi thường và bao lồi trực giao dựng từ cùng tập điểm biên của mỗi xe:
+# tiêu chí 1 = tỉ lệ nền thừa (trong vùng nhưng ngoài mặt nạ); tiêu chí 2 = số cặp xe gần nhau
+# (mặt nạ không giao) có hai vùng giao nhau, với ngưỡng khoảng cách 5, 10, 20 điểm ảnh
+python scripts/two_criteria.py
+python scripts/make_two_criteria_figure.py
+
+# Phân loại lại xe YOLO đã tìm thấy bằng đặc trưng hộp/bao (rừng ngẫu nhiên, cần scikit-learn)
+python scripts/coch_classification.py --output-dir outputs/coch-classification
+
+# Kiểm thử phần dựng bao (O-Quickhull, bao O_beta)
+python -m unittest discover -s tests
 ```
+
+Số liệu tham chiếu nằm trong `results/` (xem [`results/README.md`](results/README.md)):
+- `results/beta/`: thí nghiệm bao beta (`summary.json` và `per_vehicle.csv` cho từng xe);
+- `results/two-criteria/`: hai tiêu chí so sánh ba loại vùng (`per_vehicle.csv`, `pairs.csv`, `summary.json`, hình minh hoạ);
+- `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao.
+
+`two_criteria.py` không ghi đè kết quả cũ: nếu `results/two-criteria/` đã có, kết quả mới được ghi sang `results/two-criteria_2/`, `_3`, ... Các script khác nên chạy với `--output-dir` trong `outputs/` để không ghi đè số liệu tham chiếu.
 
 Dữ liệu: `datasets/vietnam-seg-review-100/` gồm 100 ảnh với 540 xe có nhãn polygon, lấy từ Roboflow, giấy phép CC BY 4.0.
 

@@ -21,7 +21,7 @@ import random
 import unittest
 import numpy as np
 from vehicle_pipeline.hull_common import compute_hull, obeta_polygon
-from vehicle_pipeline.OGraham import o_graham
+from reference_ograham import o_graham
 from vehicle_pipeline import obeta_graham
 
 
@@ -59,13 +59,13 @@ class ObetaTests(unittest.TestCase):
             n = r.randrange(4, 80)
             yield np.unique(np.array([(r.randrange(25), r.randrange(25)) for _ in range(n)]), axis=0)
 
-    def test_beta90_matches_ograham(self):
+    def test_beta90_matches_oquickhull(self):
         compared = 0
         for p in self.random_sets(1500, 2026):
             ring, res = obeta_polygon(p, 90)
             if res['unique']:
                 compared += 1
-                self.assertEqual(canonical(np.rint(ring)), canonical(o_graham(p)))
+                self.assertEqual(canonical(np.rint(ring)), canonical(compute_hull(p, 'oquickhull')))
         self.assertGreater(compared, 300)
 
     def test_beta45_and_135_match_sheared_ograham(self):

@@ -27,9 +27,9 @@ def parse_args(default_algorithm, default_model=None, default_output=None):
     p.add_argument('--input', type=Path, default=ROOT / 'videos' / 'traffic-night.mp4')
     p.add_argument('--model', type=Path, default=default_model or ROOT / 'weights' / 'yolo-nano' / 'yolo11n-seg.pt',
                    help='Segmentation checkpoint; default YOLO11n-seg pretrained COCO.')
-    p.add_argument('--algorithm', choices=['quickhull', 'ograham', 'obeta', 'both', 'ograham-obeta'],
+    p.add_argument('--algorithm', choices=['oquickhull', 'obeta', 'oquickhull-obeta'],
                    default=default_algorithm,
-                   help='both = quickhull + ograham; ograham-obeta = pi/2 hull next to the beta hull')
+                   help='oquickhull = COCH by O-Quickhull; obeta = O_beta-hull; oquickhull-obeta = both videos')
     p.add_argument('--beta', type=float, default=45.0,
                    help='beta in degrees, 0 < beta < 180, counterclockwise from the x-axis as seen on screen')
     p.add_argument('--output-dir', type=Path, default=default_output or ROOT / 'outputs' / 'traffic-night-nano')
@@ -84,8 +84,7 @@ def run(args):
         raise ValueError('Invalid video dimensions')
     if not np.isfinite(fps) or fps <= 0:
         fps = 25.0
-    algorithms = {'both': ['quickhull', 'ograham'],
-                  'ograham-obeta': ['ograham', 'obeta']}.get(args.algorithm, [args.algorithm])
+    algorithms = {'oquickhull-obeta': ['oquickhull', 'obeta']}.get(args.algorithm, [args.algorithm])
     tags = {a: f'obeta{args.beta:g}' if a == 'obeta' else a for a in algorithms}
     args.output_dir.mkdir(parents=True, exist_ok=True)
     run_name = args.algorithm + (f'{args.beta:g}' if 'obeta' in algorithms else '')
@@ -267,5 +266,5 @@ def run(args):
     print(f'Outputs: {args.output_dir.resolve()}', flush=True)
 
 
-def main(default_algorithm='quickhull', default_model=None, default_output=None):
+def main(default_algorithm='oquickhull', default_model=None, default_output=None):
     run(parse_args(default_algorithm, default_model, default_output))

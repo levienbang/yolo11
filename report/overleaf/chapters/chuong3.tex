@@ -15,7 +15,7 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
   % Chế độ video
   \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
   \node (pv)   [nk]  at (-3.2,-5.9) {Đường biên mặt nạ\\ $\rightarrow$ tập điểm $P$\\ (thiếu mặt nạ: vẽ hộp)};
-  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao trực giao\\ hoặc bao $O_\beta$-lồi};
+  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng O-Quickhull\\ hoặc bao $O_\beta$-lồi};
   \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
   % Chế độ đánh giá
   \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và dự đoán\\ trên ảnh (không theo vết)};
@@ -44,52 +44,80 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
 Hệ thống có hai chế độ chạy:
 \begin{enumerate}
   \item \textbf{Chế độ video}: gọi \texttt{model.track()} để chạy YOLO11-seg cùng ByteTrack, rồi chỉ dựng bao cho các đối tượng
-        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{--algorithm} cho phép dựng bao trực giao (\texttt{ograham}, \texttt{quickhull}) hoặc bao $O_\beta$-lồi (\texttt{obeta --beta}). Kết quả được vẽ ra video riêng cho từng loại bao và đặc trưng hình học của từng đối tượng được ghi ra CSV.
-  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá chất lượng mặt nạ để chọn mô hình, đo tốc độ hai bản cài đặt, và thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}).
+        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{-{}-algorithm} cho phép dựng bao trực giao bằng \texttt{oquickhull} hoặc bao $O_\beta$ bằng \texttt{obeta -{}-beta}. Kết quả được vẽ ra các video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
+  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}), cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của bao $O_\beta$.
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 
-\section{Hai bản cài đặt dựng bao}
+\section{Cài đặt O-Quickhull}
 \label{sec:impl_hull}
 
-Hai bản cài đặt đều làm việc với tối đa tám điểm mốc và bốn chuỗi bậc thang ở mục~\ref{sec:staircase}.
-Đây là mã của nhóm, không phải mã của các tác giả bài báo.
-
-\subsection{So sánh hai bản cài đặt}
-
-Bảng~\ref{tab:algo_compare} so sánh hai bản cài đặt của nhóm. Bản QuickHull sắp xếp lại tập điểm ở mỗi lần gọi và có thể cần nhiều lần gọi khi số điểm trên biên lớn, nên có cận xấu nhất $O(n^2\log n)$; bản Graham có cận $O(n\log n)$.
-
-
+Tệp \texttt{src/vehicle\_pipeline/o\_quickhull.py} cài đặt Thuật toán~\ref{alg:oquickhull} và bước ghép ở Mục~5.2 của bài báo~\cite{nguyen2022quickhull}. Tên hàm bám theo ký hiệu của bài báo (Bảng~\ref{tab:oq_map}).
 
 \begin{table}[H]
 \centering
-\caption{So sánh hai bản cài đặt của nhóm}
-\label{tab:algo_compare}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.2cm}}
+\caption{Đối chiếu hàm trong mã nguồn với bài báo~\cite{nguyen2022quickhull}}
+\label{tab:oq_map}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{9.6cm}}
 \toprule
-\textbf{Tiêu chí} & \textbf{Bản QuickHull} & \textbf{Bản Graham} \\
+\textbf{Hàm} & \textbf{Nội dung trong bài báo} \\
 \midrule
-Chiến lược & Đệ quy một nhánh & Sắp xếp rồi quét một lượt \\
-Độ phức tạp xấu nhất & $O(n^2\log n)$ & $O(n\log n)$ \\
-Bộ nhớ phụ xấu nhất & $O(n^2)$ (danh sách điểm ở mỗi tầng đệ quy) & $O(n)$ \\
-Kết quả trên 540 đường biên xe & \multicolumn{2}{c}{Cùng một vùng bao} \\
+\texttt{orient(a, b, c)} & Định thức $\operatorname{orient}(a,b,c)$, công thức~\eqref{eq:orient} \\
+\texttt{right\_vertex(a, b)} & Đỉnh $v$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~9) \\
+\texttt{on\_right(p, a, v, b)} & $p$ nằm bên phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~10) \\
+\texttt{odist2(p, v)} & Bình phương $\operatorname{Odist}$, tức bình phương độ dài $[p,v]$ (Định nghĩa~11) \\
+\texttt{o\_quickhull(a, b, P\_ab)} & Hàm O-Quickhull (Algorithm~1) \\
+\texttt{eight\_points(P)} & Tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (Định nghĩa~7, Hình~5) \\
+\texttt{coch\_extreme\_points(P)} & Công thức ghép $\operatorname{COCH}(P)$ ở Mục~5.2 \\
+\texttt{coch\_polygon(P)} & Nối hai điểm cực biên liên tiếp bằng $[a,v]$ và $[v,b]$ (Bổ đề~3) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Hai bản cài đặt chưa bảo đảm bao tối tiểu trên mọi đầu vào; chẳng hạn, với hai điểm chéo nhau, mã trả về hình chữ nhật thay vì đường bậc thang.
+Những điểm khác về mặt kỹ thuật so với cách viết trong bài báo:
+\begin{itemize}
+  \item Lời gọi đệ quy được thay bằng một ngăn xếp, để không vượt giới hạn độ sâu đệ quy của Python khi bao có nhiều điểm cực biên. Thứ tự các điểm trả về giống hệt cách viết đệ quy.
+  \item Điểm xa nhất được chọn theo bình phương độ dài $[p,v]$; phép bình phương không làm đổi điểm được chọn và tránh phép khai căn.
+  \item Bước tiền xử lý loại các điểm bên trong đa giác tạo bởi tám điểm đặc biệt không được làm riêng: tập $P_{q_iq'_i}$ được lấy trực tiếp theo Định nghĩa~10, nên các điểm đó không vào tập đầu vào của O-Quickhull.
+  \item Trục $y$ của ảnh hướng xuống, nên toạ độ được lật ($y\mapsto -y$) trước khi tính và lật lại sau khi tính, để các khái niệm trái, phải, cao, thấp đúng như trong bài báo.
+\end{itemize}
+
+\paragraph{Kiểm tra cài đặt.} Nhóm kiểm tra đầu ra theo bốn cách:
+(i) so với định nghĩa: vùng bao phải trùng tập các điểm lưới có điểm của $P$ ở cả bốn góc phần tư khi tập này liên thông, và phải liên thông, lồi trực giao, chứa $P$ (1\,000 tập điểm ngẫu nhiên có điểm trùng toạ độ);
+(ii) theo Bổ đề~5: tập điểm cực biên trả về phải bằng tập điểm tối đại $\mathcal{M}(P)$ tính bằng cách duyệt hết (300 tập ngẫu nhiên thoả (A));
+(iii) so với một cách dựng độc lập bằng sắp xếp và quét, chỉ dùng trong kiểm thử;
+(iv) trên dữ liệu thật: vùng bao trùng khớp ở cả 540 đường biên mặt nạ nhãn và 7\,887 mặt nạ do YOLO11-l dự đoán trên 100 ảnh đánh giá.
+Các số liệu về vùng bao ở Chương~\ref{chap:exp} được tính trước khi nhóm chuyển sang cài đặt O-Quickhull theo bài báo; do vùng bao trùng khớp trên toàn bộ dữ liệu ở (iv), các số liệu này không thay đổi.
+Các số liệu tách/gộp kế thừa từ phiên bản trước dùng mã Graham; phép đối chiếu ở (iv) xác nhận vùng bao của từng mặt nạ, còn các quy tắc và mẫu số đánh giá tách/gộp được trình bày riêng ở mục~\ref{sec:exp_split}.
 
 \section{Chi tiết cài đặt}
 
-Hệ thống được viết bằng Python. Để hai bản cài đặt được so sánh công bằng, cả hai đều được gọi qua cùng một hàm chuẩn hoá:
-\begin{enumerate}
-  \item Ép toạ độ về số nguyên và loại các điểm trùng nhau.
-  \item Nếu còn ít hơn 2 điểm phân biệt, trả về chính các điểm đó. Với 2 hoặc 3 điểm, hai bản cài đặt dùng chung nhánh O-Graham để mọi cạnh vẫn song song với trục.
-  \item Gọi bản QuickHull hoặc bản Graham.
-  \item Thêm lại điểm đầu vào cuối dãy đỉnh để khép kín đa giác.
-\end{enumerate}
+Hệ thống được viết bằng Python. Toạ độ điểm biên được ép về số nguyên và loại điểm trùng trước khi dựng bao; dãy đỉnh của bao được khép kín bằng cách lặp lại đỉnh đầu ở cuối dãy.
 Sau đó, hệ thống tính diện tích, chu vi, tỉ lệ lấp đầy so với hộp và số đỉnh của bao.
-Bộ đếm thời gian chỉ bao quanh bước dựng bao, không tính inference YOLO, vẽ hay ghi tệp.
 Trên video, ID được lấy từ \texttt{result.boxes.id}; hộp, lớp, độ tin cậy và mặt nạ được đọc theo cùng chỉ số trong kết quả do Ultralytics trả về. Nhờ đó, bao được dựng từ mặt nạ tương ứng với ID đang hiển thị.
 
 Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ được chia cho chiều rộng và chiều cao ảnh để đưa về khoảng từ 0 đến 1): mỗi polygon được nhân với kích thước ảnh, làm tròn rồi tô thành mặt nạ tại độ phân giải gốc; ảnh có nhãn phương tiện chỉ ở dạng hộp bị loại.
+
+\section{Hai sản phẩm trên video và tuỳ chọn bao $O_\beta$}
+\label{sec:products}
+
+Theo góp ý của ThS.~Trần Anh Dũng, bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
+\begin{enumerate}
+  \item \textbf{Sản phẩm 1:} mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
+  \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ đường biên mặt nạ. Mặt nạ thô không được vẽ ra; nó chỉ là dữ liệu để dựng bao.
+\end{enumerate}
+Phần mở rộng thêm tuỳ chọn \texttt{-{}-algorithm obeta -{}-beta 45} để vẽ bao $O_\beta$ với $\beta=\pi/4$, và tuỳ chọn
+\texttt{-{}-algorithm oquickhull-obeta} để xuất cùng lúc video bao $\pi/2$ và video bao $\beta$ từ cùng các mặt nạ.
+
+Mã của thuật toán $O_\beta$ (tệp \texttt{obeta\_graham.py}) được nhóm giữ nguyên phần thuật toán. Nhóm viết thêm hàm ghép bốn chuỗi bậc thang
+thành một đa giác khép kín theo thứ tự phải $\to$ trên $\to$ trái $\to$ dưới. Trục $y$ của ảnh hướng xuống, nên toạ độ được lật trước khi tính
+để góc $\beta$ được đo ngược chiều kim đồng hồ đúng như khi nhìn trên màn hình. Với $\beta\in\{\pi/4,\pi/2,3\pi/4\}$, hướng được cho bằng vector nguyên
+$(1,1)$, $(0,1)$, $(-1,1)$ nên đỉnh của bao là điểm ảnh nguyên, không có sai số làm tròn.
+
+Phần ghép đa giác được kiểm tra bằng hai cách độc lập với mã $O_\beta$: với $\beta=\pi/2$, kết quả phải trùng bao lồi trực giao liên thông;
+với $\beta=\pi/4$ và $3\pi/4$, kết quả phải trùng với việc biến đổi xiên các điểm, dựng bao lồi trực giao liên thông, rồi biến đổi ngược.
+Trên 540 xe có nhãn, hai phép kiểm tra khớp ở mọi xe có bao duy nhất. Thời gian dựng bao $O_\beta$ khoảng 1,8~ms mỗi xe,
+so với khoảng 1,4~ms khi gọi cùng mã với $\beta=\pi/2$.
+
+Khi bao không duy nhất, bốn chuỗi bậc thang cắt nhau và đa giác vẽ ra tự cắt. Hệ thống vẫn vẽ đa giác này và ghi cờ duy nhất của thuật toán;
+cách hiển thị phù hợp cho trường hợp này chưa được xử lý.

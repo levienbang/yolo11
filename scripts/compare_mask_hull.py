@@ -86,7 +86,7 @@ def predict(model, classes, names, image, device, imgsz=960):
         rect = np.zeros((h, w), np.uint8)
         rect[y1:y2, x1:x2] = 1
         convex = filled(cv2.convexHull(np.asarray(points, np.int32)), (h, w))
-        hull = compute_hull(points, 'ograham')
+        hull = compute_hull(points, 'oquickhull')
         output.append(dict(cls=CLASSES.index(names[int(row[-1])]), score=float(row[-2]), mask=mask.astype(np.uint8),
                            rect=rect, convex=convex, hull=filled(hull, (h, w)), points=np.asarray(points),
                            hull_vertices=turning_vertices(hull)))

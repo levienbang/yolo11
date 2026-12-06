@@ -1,0 +1,444 @@
+{
+  "matched_vehicles": 409,
+  "labeled_vehicles": null,
+  "per_class_count": {
+    "car": 152,
+    "truck": 88,
+    "bus": 21,
+    "motorcycle": 148
+  },
+  "classes": [
+    "car",
+    "truck",
+    "bus",
+    "motorcycle"
+  ],
+  "results": {
+    "yolo": {
+      "accuracy": 0.9266503667481663,
+      "acc_car": 0.9210526315789473,
+      "acc_truck": 0.8068181818181818,
+      "acc_bus": 1.0,
+      "acc_motorcycle": 0.9932432432432432,
+      "errors": 30,
+      "fixed_vs_yolo": 0,
+      "broken_vs_yolo": 0,
+      "std_accuracy": 0.0
+    },
+    "yolo+box": {
+      "accuracy": 0.9251833740831295,
+      "acc_car": 0.9144736842105263,
+      "acc_truck": 0.8272727272727274,
+      "acc_bus": 0.9333333333333332,
+      "acc_motorcycle": 0.9932432432432432,
+      "errors": 30.6,
+      "fixed_vs_yolo": 2.6,
+      "broken_vs_yolo": 3.2,
+      "std_accuracy": 0.001955990220048903
+    },
+    "yolo+coch": {
+      "accuracy": 0.923716381418093,
+      "acc_car": 0.9210526315789472,
+      "acc_truck": 0.8068181818181819,
+      "acc_bus": 0.9428571428571427,
+      "acc_motorcycle": 0.9932432432432432,
+      "errors": 31.2,
+      "fixed_vs_yolo": 0.2,
+      "broken_vs_yolo": 1.4,
+      "std_accuracy": 0.0009779951100244767
+    },
+    "yolo+box+coch": {
+      "accuracy": 0.9256723716381418,
+      "acc_car": 0.9184210526315789,
+      "acc_truck": 0.815909090909091,
+      "acc_bus": 0.9619047619047618,
+      "acc_motorcycle": 0.9932432432432432,
+      "errors": 30.4,
+      "fixed_vs_yolo": 1.6,
+      "broken_vs_yolo": 2.0,
+      "std_accuracy": 0.002933985330073326
+    },
+    "yolo+box+coch+beta45": {
+      "accuracy": 0.9222493887530563,
+      "acc_car": 0.9171052631578946,
+      "acc_truck": 0.8113636363636363,
+      "acc_bus": 0.9238095238095237,
+      "acc_motorcycle": 0.9932432432432432,
+      "errors": 31.8,
+      "fixed_vs_yolo": 1.0,
+      "broken_vs_yolo": 2.8,
+      "std_accuracy": 0.003593383485745513
+    }
+  },
+  "confusion_rows_true_cols_pred": {
+    "yolo+box": [
+      [
+        138,
+        14,
+        0,
+        0
+      ],
+      [
+        7,
+        74,
+        7,
+        0
+      ],
+      [
+        0,
+        1,
+        20,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        147
+      ]
+    ],
+    "yolo+coch": [
+      [
+        140,
+        12,
+        0,
+        0
+      ],
+      [
+        9,
+        71,
+        8,
+        0
+      ],
+      [
+        0,
+        1,
+        20,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        147
+      ]
+    ],
+    "yolo+box+coch": [
+      [
+        139,
+        13,
+        0,
+        0
+      ],
+      [
+        9,
+        73,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        21,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        147
+      ]
+    ],
+    "yolo+box+coch+beta45": [
+      [
+        139,
+        13,
+        0,
+        0
+      ],
+      [
+        9,
+        73,
+        6,
+        0
+      ],
+      [
+        0,
+        1,
+        20,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        147
+      ]
+    ],
+    "yolo": [
+      [
+        140,
+        12,
+        0,
+        0
+      ],
+      [
+        9,
+        71,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        21,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        147
+      ]
+    ]
+  },
+  "pipeline_contour_hull_features_classifier": {
+    "yolo_accuracy": 0.9266503667481663,
+    "runs": {
+      "box|random_forest": {
+        "shape_only_accuracy": 0.5951100244498777,
+        "shape_only_std": 0.0063002927759047,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.9193154034229828,
+            "fixed": 3.8,
+            "broken": 6.8
+          },
+          "0.7": {
+            "accuracy": 0.9271393643031786,
+            "fixed": 3.0,
+            "broken": 2.8
+          },
+          "0.8": {
+            "accuracy": 0.9295843520782396,
+            "fixed": 2.4,
+            "broken": 1.2
+          },
+          "0.9": {
+            "accuracy": 0.9261613691931542,
+            "fixed": 0.0,
+            "broken": 0.2
+          }
+        }
+      },
+      "box|svm": {
+        "shape_only_accuracy": 0.6229828850855746,
+        "shape_only_std": 0.011817159876376099,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.909046454767726,
+            "fixed": 4.2,
+            "broken": 11.4
+          },
+          "0.7": {
+            "accuracy": 0.9188264058679707,
+            "fixed": 0.8,
+            "broken": 4.0
+          },
+          "0.8": {
+            "accuracy": 0.923716381418093,
+            "fixed": 0.0,
+            "broken": 1.2
+          },
+          "0.9": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          }
+        }
+      },
+      "box|mlp": {
+        "shape_only_accuracy": 0.5623471882640587,
+        "shape_only_std": 0.009901445834384626,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.895354523227384,
+            "fixed": 6.2,
+            "broken": 19.0
+          },
+          "0.7": {
+            "accuracy": 0.9036674816625917,
+            "fixed": 5.2,
+            "broken": 14.6
+          },
+          "0.8": {
+            "accuracy": 0.9075794621026894,
+            "fixed": 4.2,
+            "broken": 12.0
+          },
+          "0.9": {
+            "accuracy": 0.9124694376528117,
+            "fixed": 3.0,
+            "broken": 8.8
+          }
+        }
+      },
+      "coch|random_forest": {
+        "shape_only_accuracy": 0.58239608801956,
+        "shape_only_std": 0.01445647481574032,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.9139364303178483,
+            "fixed": 2.6,
+            "broken": 7.8
+          },
+          "0.7": {
+            "accuracy": 0.9227383863080684,
+            "fixed": 0.6,
+            "broken": 2.2
+          },
+          "0.8": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          },
+          "0.9": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          }
+        }
+      },
+      "coch|svm": {
+        "shape_only_accuracy": 0.6288508557457213,
+        "shape_only_std": 0.005660555942684716,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.917359413202934,
+            "fixed": 3.8,
+            "broken": 7.6
+          },
+          "0.7": {
+            "accuracy": 0.9261613691931542,
+            "fixed": 0.8,
+            "broken": 1.0
+          },
+          "0.8": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          },
+          "0.9": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          }
+        }
+      },
+      "coch|mlp": {
+        "shape_only_accuracy": 0.5921760391198044,
+        "shape_only_std": 0.01864613786301967,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.8699266503667481,
+            "fixed": 13.0,
+            "broken": 36.2
+          },
+          "0.7": {
+            "accuracy": 0.875794621026895,
+            "fixed": 12.6,
+            "broken": 33.4
+          },
+          "0.8": {
+            "accuracy": 0.8841075794621027,
+            "fixed": 12.0,
+            "broken": 29.4
+          },
+          "0.9": {
+            "accuracy": 0.8948655256723714,
+            "fixed": 10.6,
+            "broken": 23.6
+          }
+        }
+      },
+      "box+coch|random_forest": {
+        "shape_only_accuracy": 0.741320293398533,
+        "shape_only_std": 0.0056605559426847005,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.9315403422982886,
+            "fixed": 5.0,
+            "broken": 3.0
+          },
+          "0.7": {
+            "accuracy": 0.9290953545232273,
+            "fixed": 1.8,
+            "broken": 0.8
+          },
+          "0.8": {
+            "accuracy": 0.9271393643031786,
+            "fixed": 0.2,
+            "broken": 0.0
+          },
+          "0.9": {
+            "accuracy": 0.9266503667481663,
+            "fixed": 0.0,
+            "broken": 0.0
+          }
+        }
+      },
+      "box+coch|svm": {
+        "shape_only_accuracy": 0.745721271393643,
+        "shape_only_std": 0.0063757480735478185,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.9158924205378973,
+            "fixed": 11.6,
+            "broken": 16.0
+          },
+          "0.7": {
+            "accuracy": 0.9256723716381418,
+            "fixed": 7.4,
+            "broken": 7.8
+          },
+          "0.8": {
+            "accuracy": 0.9256723716381418,
+            "fixed": 4.2,
+            "broken": 4.6
+          },
+          "0.9": {
+            "accuracy": 0.9242053789731051,
+            "fixed": 0.2,
+            "broken": 1.2
+          }
+        }
+      },
+      "box+coch|mlp": {
+        "shape_only_accuracy": 0.7383863080684596,
+        "shape_only_std": 0.01693937220116261,
+        "filter": {
+          "0.6": {
+            "accuracy": 0.8855745721271393,
+            "fixed": 13.8,
+            "broken": 30.6
+          },
+          "0.7": {
+            "accuracy": 0.8924205378973106,
+            "fixed": 13.0,
+            "broken": 27.0
+          },
+          "0.8": {
+            "accuracy": 0.8997555012224938,
+            "fixed": 12.4,
+            "broken": 23.4
+          },
+          "0.9": {
+            "accuracy": 0.9046454767726162,
+            "fixed": 11.4,
+            "broken": 20.4
+          }
+        }
+      }
+    }
+  }
+}

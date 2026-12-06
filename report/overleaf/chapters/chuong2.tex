@@ -64,88 +64,203 @@ COCO (Common Objects in Context)~\cite{lin2014coco} là bộ dữ liệu ảnh c
 Thư viện Ultralytics cung cấp tập điểm biên của từng mặt nạ qua thuộc tính \texttt{masks.xy}; đồ án sử dụng tập điểm này làm đầu vào cho thuật toán dựng bao lồi trực giao.
 
 % =====================================================================
-\section{Bao lồi trực giao}
+\section{Bao lồi trực giao liên thông}
 \label{sec:och}
+
+Mục này trình bày các khái niệm và thuật toán O-Quickhull theo bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull}.
+Định nghĩa, bổ đề và thuật toán được dịch sát nguyên văn và giữ đúng số hiệu trong bài báo để tiện đối chiếu; thuật ngữ gốc tiếng Anh được ghi trong ngoặc.
+Báo cáo không đưa thêm khái niệm riêng. Với $p,q\in\mathbb{R}^2$, ký hiệu $[p,q]$ là đoạn thẳng nối $p$ và $q$; $x_p$, $y_p$ là hoành độ và tung độ của $p$.
 
 \subsection{Các khái niệm}
 
-\begin{dinhnghia}[Tập lồi]
-Tập $K$ trong mặt phẳng được gọi là \emph{lồi} nếu với hai điểm bất kỳ thuộc $K$, toàn bộ đoạn thẳng nối chúng cũng thuộc $K$.
-\end{dinhnghia}
-Nói đơn giản, khi nối hai điểm trong tập bằng một đoạn thẳng, đoạn nối không đi ra ngoài tập.
+\begin{trichdan}{Định nghĩa 1 trong~\cite{nguyen2022quickhull}}
+Tập $S\subset\mathbb{R}^2$ là \emph{tập lồi trực giao} (orthogonal convex set, viết tắt o. convex) khi và chỉ khi với mọi $c\in\mathbb{R}$, các tập
+\[
+\{S\cap(x,c):x\in\mathbb{R}\}\quad\text{và}\quad\{S\cap(c,y):y\in\mathbb{R}\}
+\]
+là tập lồi. Tập $S$ được gọi là \emph{tập lồi trực giao liên thông} (connected orthogonal convex set, viết tắt c.o. convex) nếu $S$ vừa liên thông vừa lồi trực giao.
+\end{trichdan}
 
-\begin{dinhnghia}[Bao lồi]
-\emph{Bao lồi} của tập điểm $P$, ký hiệu $\operatorname{conv}(P)$, là tập lồi nhỏ nhất chứa $P$.
-\end{dinhnghia}
-Có thể hình dung căng một sợi dây thun quanh các điểm rồi thả ra: dây ôm sát các điểm ngoài cùng, còn dây và phần bên trong tạo thành bao lồi.
+\begin{trichdan}{Định nghĩa 2 trong~\cite{nguyen2022quickhull}}
+\emph{Bao lồi trực giao liên thông} (connected orthogonal convex hull, viết tắt c.o. convex hull) của $S$ là một tập lồi trực giao liên thông tối tiểu chứa $S$.
+\end{trichdan}
 
-Trước khi định nghĩa bao lồi trực giao, một tập được gọi là \emph{lồi trực giao} nếu giao của nó với mỗi đường thẳng ngang hoặc dọc là tập rỗng, một điểm, hoặc một đoạn thẳng. Nói đơn giản, mỗi đường ngang hoặc dọc chỉ cắt tập thành nhiều nhất một đoạn liền, không thành hai đoạn rời nhau.
+Khác với bao lồi thông thường, bao lồi trực giao liên thông của một tập có thể không duy nhất; Hình~1 trong~\cite{nguyen2022quickhull} cho ba bao lồi trực giao liên thông khác nhau của cùng một tập hai điểm.
 
-\begin{dinhnghia}[Bao lồi trực giao liên thông~\cite{an2021ograham,nguyen2022quickhull}]
-Một bao lồi trực giao liên thông của tập điểm $P$ là một tập chứa tất cả các điểm của $P$, liền một khối, thoả mãn điều kiện lồi trực giao và không thể bỏ bớt phần nào mà vẫn giữ các tính chất này.
-\end{dinhnghia}
-Trong báo cáo, ``bao lồi trực giao liên thông'' được gọi tắt là ``bao lồi trực giao''.
+Một đường thẳng (nửa đường thẳng, đoạn thẳng) song song với trục $x$ hoặc trục $y$ được gọi là đường thẳng (nửa đường thẳng, đoạn thẳng) \emph{trực giao} (rectilinear).
+Với $p,q\in\mathbb{R}^2$, $x_p\neq x_q$, $y_p\neq y_q$, \emph{đường trực giao} (orthogonal line, o. line) $\mathrm{l}(p,q)$ qua $p,q$ là hợp của hai nửa đường thẳng trực giao có cùng điểm gốc, một nửa đi qua $p$ và nửa kia đi qua $q$. Nếu $x_p=x_q$ hoặc $y_p=y_q$ thì $\mathrm{l}(p,q)$ chính là đường thẳng qua $p$ và $q$. Điểm gốc chung của hai nửa đường thẳng được gọi là \emph{đỉnh} (vertex) $v$ của $\mathrm{l}(p,q)$, và ký hiệu $\mathrm{l}^v(p,q)$.
+Mỗi đường trực giao $\mathrm{l}(p,q)$ ($x_p\neq x_q$, $y_p\neq y_q$) chia mặt phẳng thành hai miền; miền góc phần tư cùng với $\mathrm{l}(p,q)$ được gọi là \emph{góc phần tư trực giao} (orthogonal quadrant) xác định bởi $\mathrm{l}(p,q)$~\cite{nguyen2022quickhull}.
 
-\subsection{Cấu trúc bậc thang và đặc trưng hình học}
-\label{sec:staircase}
+\begin{trichdan}{Định nghĩa 3 trong~\cite{nguyen2022quickhull}}
+Đường trực giao $\mathrm{l}(p,q)$ được gọi là \emph{đường tựa trực giao} (orthogonal supporting line, o. support) của tập $S\subset\mathbb{R}^2$ ($S$ có thể không chứa $p$ và $q$) nếu giao của nó với $S$ khác rỗng và mọi điểm của $S\setminus(S\cap \mathrm{l}(p,q))$ hoặc không nằm trên góc phần tư trực giao của $\mathrm{l}(p,q)$ khi $x_p\neq x_q$, $y_p\neq y_q$, hoặc nằm trong một nửa mặt phẳng mở xác định bởi đường thẳng $\mathrm{l}(p,q)$ khi $x_p=x_q$ hoặc $y_p=y_q$.
+\end{trichdan}
 
-Để hình dung cách dựng bao, trước hết xét các điểm nằm ở phía ngoài của tập điểm $P$. Từ một điểm $p$, kẻ một đường ngang và một đường dọc để chia mặt phẳng thành bốn góc phần tư: trên phải, trên trái, dưới trái và dưới phải, có tính cả các điểm nằm trên đường ngang hoặc dọc giới hạn góc đó. Nếu có ít nhất một góc phần tư không chứa điểm nào khác của $P$, thì $p$ được gọi là \emph{điểm tối đại}~\cite{nguyen2022quickhull}. Chẳng hạn, một điểm có góc phần tư trên trái trống là điểm tối đại theo hướng Tây Bắc.
+Hai đường tựa trực giao của $S$ cắt nhau tại đúng hai điểm phân biệt được gọi là \emph{đối nhau} (opposite).
+Gọi $\mathcal{F}(S)$ là tập mọi bao lồi trực giao liên thông của $S$. Nếu tồn tại hai đường tựa trực giao đối nhau của $S$ cắt nhau tại đúng hai điểm phân biệt $u$ và $v$, thì một điểm $s$ thuộc hình chữ nhật có đường chéo $[u,v]$ ($s\neq u$, $s\neq v$) được gọi là \emph{điểm nửa cô lập} (semi-isolated point) của các phần tử của $\mathcal{F}(S)$.
+Bài báo xét trường hợp $\mathcal{F}(S)$ chỉ có một phần tử và ký hiệu phần tử đó là $\operatorname{COCH}(S)$. Theo~\cite{an2021ograham}, $\operatorname{COCH}(S)$ không có điểm nửa cô lập; điều kiện này bảo đảm bao lồi trực giao liên thông của $S$ là duy nhất~\cite{an2021ograham}.
 
-Từ tập điểm $P$, tìm vị trí trái nhất, phải nhất, thấp nhất và cao nhất. Kẻ hai đường dọc và hai đường ngang qua các vị trí này, ta được \emph{hình chữ nhật bao}. Đây là khung phụ để xác định các điểm mốc, chưa phải bao lồi trực giao.
+Cho điểm $p(x_p,y_p)$. Bốn \emph{góc phần tư} (orthant) $o_1(p),o_2(p),o_3(p),o_4(p)$ của $p$ là các miền đóng (Hình~3 trong~\cite{nguyen2022quickhull}):
+\begin{align*}
+o_1(p) &:= [x_p,+\infty)\times[y_p,+\infty), & o_2(p) &:= (-\infty,x_p]\times[y_p,+\infty),\\
+o_3(p) &:= (-\infty,x_p]\times(-\infty,y_p], & o_4(p) &:= [x_p,+\infty)\times(-\infty,y_p].
+\end{align*}
 
-Trên cạnh trên và cạnh dưới, lấy điểm trái nhất và phải nhất; trên cạnh trái và cạnh phải, lấy điểm cao nhất và thấp nhất. Như vậy có tối đa tám \emph{điểm mốc}. Nếu một cạnh chỉ có một điểm thì hai mốc trên cạnh đó trùng nhau; điểm nằm ở góc hình chữ nhật cũng có thể là mốc của hai cạnh.
-
-Biên của bao được chia thành bốn phần ở bốn góc, mỗi phần có dạng bậc thang (Hình~\ref{fig:four_chains}):
+Từ đây, $P$ là tập gồm $n$ điểm trong $\mathbb{R}^2$, và bài báo giả thiết:
 \begin{itemize}
-  \item \textbf{Góc trên trái (Tây Bắc):} nối điểm trái nhất trên cạnh trên với điểm cao nhất trên cạnh trái.
-  \item \textbf{Góc dưới trái (Tây Nam):} nối điểm thấp nhất trên cạnh trái với điểm trái nhất trên cạnh dưới.
-  \item \textbf{Góc dưới phải (Đông Nam):} nối điểm phải nhất trên cạnh dưới với điểm thấp nhất trên cạnh phải.
-  \item \textbf{Góc trên phải (Đông Bắc):} nối điểm cao nhất trên cạnh phải với điểm phải nhất trên cạnh trên.
+  \item[(A)] $P$ gồm hữu hạn điểm trong $\mathbb{R}^2$ và bao lồi trực giao liên thông của $P$ không có điểm nửa cô lập.
 \end{itemize}
-Mỗi phần được gọi là một \emph{chuỗi bậc thang}. Bốn chuỗi, ghép với các đoạn nối trên bốn cạnh hình chữ nhật, tạo thành đường viền của bao.
+Giả thiết (A) bảo đảm bao lồi trực giao liên thông của $P$ là duy nhất~\cite{an2021ograham}.
+
+\begin{trichdan}{Định nghĩa 4 trong~\cite{nguyen2022quickhull}}
+Điểm $p\in P$ được gọi là \emph{điểm tối đại} (maximal point) của $P$ nếu tồn tại một góc phần tư của $p$ không chứa điểm nào của $P\setminus\{p\}$. Tập các điểm tối đại của $P$ được ký hiệu là $\mathcal{M}(P)$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 5 trong~\cite{nguyen2022quickhull}}
+Điểm $e\in\operatorname{COCH}(P)$ được gọi là \emph{điểm cực biên} (extreme point) của $\operatorname{COCH}(P)$ nếu tồn tại một góc phần tư của $e$ không chứa điểm nào của $\operatorname{COCH}(P)\setminus\{e\}$. Tập các điểm cực biên của $\operatorname{COCH}(P)$ được ký hiệu là $\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 6 trong~\cite{nguyen2022quickhull}}
+Điểm $e\in\operatorname{ext}(\operatorname{COCH}(P))$ thuộc \emph{loại} $j$ (type $j$) nếu $o_j(e)$, $j=1,2,3,4$, không chứa điểm nào của $\operatorname{COCH}(P)\setminus\{e\}$. Tập các điểm $e\in\operatorname{ext}(\operatorname{COCH}(P))$ thuộc loại $j$ được ký hiệu là $\operatorname{ext}^j(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 1 trong~\cite{nguyen2022quickhull}, theo~\cite{an2021ograham}}
+(i) $\operatorname{ext}(\operatorname{COCH}(P))\subseteq P$; (ii) $P\subseteq\operatorname{COCH}(P)$; (iii) nếu $P_1,P_2\subseteq\mathbb{R}^2$ là hai tập hữu hạn và $P_1\subseteq P_2$ thì $\operatorname{COCH}(P_1)\subseteq\operatorname{COCH}(P_2)$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 3 trong~\cite{nguyen2022quickhull}, theo~\cite{an2021ograham}}
+$\operatorname{COCH}(P)$ là một đa giác lồi trực giao có biên là hợp của hữu hạn đường tựa trực giao, mỗi đường đi qua hai điểm phân biệt thuộc $\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+\begin{trichdan}{Bổ đề 5 trong~\cite{nguyen2022quickhull}}
+Cho $P$ thoả giả thiết (A). Khi đó một điểm của $\mathcal{M}(P)$ là một điểm thuộc $\operatorname{ext}(\operatorname{COCH}(P))$ và ngược lại. Do đó $\mathcal{M}(P)=\operatorname{ext}(\operatorname{COCH}(P))$.
+\end{trichdan}
+
+Điểm tối đại là khái niệm trên tập điểm $P$, còn điểm cực biên là khái niệm trên bao $\operatorname{COCH}(P)$; dưới giả thiết (A) hai tập này trùng nhau (Bổ đề~5).
+Trong phần còn lại của báo cáo, các điểm của $P$ mà thuật toán giữ lại trên biên bao được gọi là \emph{điểm cực biên}.
+
+\begin{trichdan}{Định nghĩa 7 trong~\cite{nguyen2022quickhull}}
+Điểm có tung độ nhỏ nhất trong các điểm của $P$ có hoành độ lớn nhất được gọi là \emph{rightmost lowest point}. Tương tự, bài báo định nghĩa bảy điểm đặc biệt khác của $P$: highest leftmost, lowest leftmost, leftmost highest, rightmost highest, highest rightmost, leftmost lowest và lowest rightmost.
+\end{trichdan}
+
+Theo Hình~5 trong~\cite{nguyen2022quickhull}, tám điểm đặc biệt được đặt tên như sau: $q_1$ là điểm trái nhất trong các điểm cao nhất; $q'_1$ là điểm cao nhất trong các điểm trái nhất; $q_2$ là điểm thấp nhất trong các điểm trái nhất; $q'_2$ là điểm trái nhất trong các điểm thấp nhất; $q_3$ là điểm phải nhất trong các điểm thấp nhất; $q'_3$ là điểm thấp nhất trong các điểm phải nhất; $q_4$ là điểm cao nhất trong các điểm phải nhất; $q'_4$ là điểm phải nhất trong các điểm cao nhất. Tám điểm này đều thuộc $\operatorname{ext}(\operatorname{COCH}(P))$~\cite{nguyen2022quickhull}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth]{four_staircase_chains.png}
-\caption{Minh hoạ bốn chuỗi bậc thang bằng bốn màu. Các chấm màu là điểm mốc đầu và cuối chuỗi; các đoạn xám liền nối các chuỗi. Khung nét đứt là hình chữ nhật bao.}
+\input{figs/four_staircase_chains.tex}
+\caption[Tám điểm đặc biệt và bốn đường bậc thang của biên bao]{Tám điểm đặc biệt $q_i,q'_i$ (Định nghĩa~7 trong~\cite{nguyen2022quickhull}) và bốn đường bậc thang $\mathcal{P}_{q_iq'_i}$ nối $q_i$ với $q'_i$, $i=1,2,3,4$ (mỗi màu một đường). Chấm đen là các điểm cực biên giữa hai đầu; các đoạn xám là các đoạn trực giao $[q'_i,q_{i+1}]$. Khung nét đứt là hình chữ nhật nhỏ nhất chứa $P$. Hình do nhóm vẽ lại theo mô tả ở Mục~5.2 của bài báo.}
 \label{fig:four_chains}
 \end{figure}
 
-Các điểm của $P$ được chọn trên mỗi chuỗi là điểm tối đại theo hướng tương ứng~\cite{nguyen2022quickhull}. Khi hai điểm liên tiếp nằm chéo nhau, ta nối chúng bằng một đoạn ngang và một đoạn dọc. Chỗ rẽ là một góc vuông được chèn thêm về phía trong bao, không nhất thiết thuộc $P$. Trong Hình~\ref{fig:four_chains}, các góc gấp không có chấm chính là những đỉnh được chèn thêm. Hình~\ref{fig:hull_illus} minh hoạ kết quả trên một tập 28 điểm.
+\subsection{Đường trực giao phải và điểm xa nhất}
+
+Cho bộ ba điểm có thứ tự $(a,b,c)$ trong $\mathbb{R}^2$, đặt
+\begin{equation}
+\operatorname{orient}(a,b,c)=\begin{vmatrix}1&x_a&y_a\\1&x_b&y_b\\1&x_c&y_c\end{vmatrix}.
+\label{eq:orient}
+\end{equation}
+
+\begin{trichdan}{Định nghĩa 8 trong~\cite{nguyen2022quickhull}}
+(i) Bộ ba có thứ tự $(a,b,c)$ có \emph{hướng dương} (\emph{hướng âm}, \emph{hướng không}) nếu $\operatorname{orient}(a,b,c)>0$ ($<0$, $=0$).
+(ii) Điểm $c$ nằm \emph{bên trái} (\emph{bên phải}, \emph{trên}) đường thẳng có hướng $ab$ nếu $\operatorname{orient}(a,b,c)>0$ ($<0$, $=0$).
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 9 trong~\cite{nguyen2022quickhull}}
+Cho $\mathrm{l}^v(a,b)$ là đường trực giao qua hai điểm $a$ và $b$ ($x_a\neq x_b$, $y_a\neq y_b$) với đỉnh $v$. Nếu $b$ nằm bên phải $av$ thì $\mathrm{l}^v(a,b)$ được gọi là \emph{đường trực giao phải} (right o. line) từ $a$ đến $b$, ký hiệu $\mathcal{L}^v_R(a,b)$.
+\end{trichdan}
+
+\begin{trichdan}{Định nghĩa 10 trong~\cite{nguyen2022quickhull}}
+Cho $\mathcal{L}^v_R(a,b)$ là đường trực giao phải từ $a$ đến $b$ với đỉnh $v$. Điểm $p$ được gọi là nằm \emph{bên phải} $\mathcal{L}^v_R(a,b)$ nếu $p$ nằm bên phải $av$ và bên phải $vb$. Điểm $p$ được gọi là nằm \emph{bên trái} $\mathcal{L}^v_R(a,b)$ nếu $p$ nằm bên trái $av$ hoặc bên trái $vb$.
+\end{trichdan}
+
+Ký hiệu $P_{ab}$ là tập gồm mọi điểm của $P$ nằm bên phải $\mathcal{L}^v_R(a,b)$.
+
+\begin{trichdan}{Định nghĩa 11 trong~\cite{nguyen2022quickhull}}
+Cho $\mathcal{L}^v_R(a,b)$ là đường trực giao phải từ $a$ đến $b$ với đỉnh $v$, và $p\in P_{ab}$. Độ dài của $[p,v]$ được gọi là \emph{khoảng cách trực giao} (orthogonal distance) từ $p$ đến $\mathcal{L}^v_R(a,b)$, ký hiệu $\operatorname{Odist}(p,\mathcal{L}^v_R(a,b))$. Điểm $p$ được gọi là \emph{điểm xa nhất} (farthest point) của $P_{ab}$ đến $\mathcal{L}^v_R(a,b)$ nếu
+\[
+\operatorname{Odist}(p,\mathcal{L}^v_R(a,b))=\max_{q\in P_{ab}}\{\operatorname{Odist}(q,\mathcal{L}^v_R(a,b))\}.
+\]
+\end{trichdan}
+
+Với hai điểm cực biên phân biệt $a,b$ ($x_a\neq x_b$, $y_a\neq y_b$) của $\operatorname{COCH}(P)$, bài báo xét bốn trường hợp (Hình~8 trong~\cite{nguyen2022quickhull}):
+Trường hợp 1: $x_a>x_b$ và $y_a<y_b$; Trường hợp 2: $x_a>x_b$ và $y_a>y_b$; Trường hợp 3: $x_a<x_b$ và $y_a>y_b$; Trường hợp 4: $x_a<x_b$ và $y_a<y_b$.
+
+\begin{trichdan}{Mệnh đề 3 trong~\cite{nguyen2022quickhull}}
+Cho $a,b$ ($x_a\neq x_b$, $y_a\neq y_b$) là hai điểm cực biên phân biệt bất kỳ của $\operatorname{COCH}(P)$ thuộc Trường hợp $j$, $j=1,2,3,4$, và $c$ là một điểm xa nhất của $P_{ab}$ đến đường trực giao phải $\mathcal{L}^v_R(a,b)$. Khi đó
+(i) $c\in\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$;
+(ii) $o_v(c)\cap(P_{ab}\setminus\{c\})\cap\operatorname{ext}^j(\operatorname{COCH}(P))=\emptyset$, trong đó $o_v(c)$ là góc phần tư của $c$ chứa $v$. Do đó mọi điểm trong $o_v(c)\cap(P_{ab}\setminus\{c\})$ không thuộc $\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$.
+\end{trichdan}
+Ở đây $\operatorname{ext}^j_{ab}(\operatorname{COCH}(P))$ là tập các điểm cực biên loại $j$ của $\operatorname{COCH}(P)$ nằm trong $P_{ab}$ (Bổ đề~7 trong~\cite{nguyen2022quickhull}).
+
+\subsection{Thuật toán O-Quickhull}
+\label{sec:oquickhull}
+
+Thuật toán Quickhull tìm bao lồi của tập điểm hữu hạn do Eddy (1977) và Bykat (1978) đề xuất độc lập~\cite{eddy1977}. Dựa trên ý tưởng này, bài báo~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull tìm $\operatorname{COCH}(P)$ dưới giả thiết (A).
+Bước đầu của O-Quickhull là tìm hai điểm cực biên phân biệt $a$ và $b$ của $\operatorname{COCH}(P)$. Gọi $\mathcal{L}^v_R(a,b)$ là đường trực giao phải với đỉnh $v$ từ $a$ đến $b$; $P_{ab}$ là tập mọi điểm nằm bên phải $\mathcal{L}^v_R(a,b)$. Từ $P_{ab}$, tìm điểm $c$ xa nhất đến $\mathcal{L}^v_R(a,b)$; theo Mệnh đề~3, $c\in\operatorname{ext}(\operatorname{COCH}(P))$. Gọi $\mathcal{L}^{v_1}_R(a,c)$ ($\mathcal{L}^{v_2}_R(c,b)$) là đường trực giao phải với đỉnh $v_1$ ($v_2$) từ $a$ đến $c$ (từ $c$ đến $b$). Mệnh đề~3(ii) cho phép không xét các điểm $t\in o_v(c)\cap(P_{ab}\setminus\{c\})$. Vì vậy, để tìm các điểm cực biên tiếp theo, ta thay $\mathcal{L}^v_R(a,b)$ bằng $\mathcal{L}^{v_1}_R(a,c)$ và $\mathcal{L}^{v_2}_R(c,b)$ rồi tiếp tục đệ quy~\cite{nguyen2022quickhull}.
+Thuật toán~\ref{alg:oquickhull} là hàm O-Quickhull$(a,b,P_{ab})$, dịch từ Algorithm~1 trong~\cite{nguyen2022quickhull}; ký hiệu ``$\cup$'' là phép nối danh sách.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\DontPrintSemicolon
+\caption[Thuật toán O-Quickhull]{Thuật toán O-Quickhull (Algorithm~1 trong~\cite{nguyen2022quickhull})}
+\label{alg:oquickhull}
+\SetKwFunction{OQ}{O-Quickhull}
+\SetKwProg{Fn}{Hàm}{}{}
+\Fn{\OQ{$a,b,P_{ab}$}}{
+\tcp{$a,b$ là hai điểm cực biên phân biệt bất kỳ của $\operatorname{COCH}(P)$, giả sử thuộc Trường hợp $j$, $j=1,2,3,4$; $P_{ab}$ là tập mọi điểm nằm bên phải đường trực giao phải $\mathcal{L}^v_R(a,b)$ với đỉnh $v$ từ $a$ đến $b$}
+\eIf{$P_{ab}=\emptyset$}{\Return $()$}{
+  $c\gets$ điểm xa nhất đến $\mathcal{L}^v_R(a,b)$\;
+  \If{$a,c$ thuộc Trường hợp $j$}{$P_{ac}\gets$ tập các điểm nằm bên phải đường trực giao phải $\mathcal{L}^{v_1}_R(a,c)$ từ $a$ đến $c$ với đỉnh $v_1$\;}
+  \If{$c,b$ thuộc Trường hợp $j$}{$P_{cb}\gets$ tập các điểm nằm bên phải đường trực giao phải $\mathcal{L}^{v_2}_R(c,b)$ từ $c$ đến $b$ với đỉnh $v_2$\;}
+  \Return \OQ{$a,c,P_{ac}$} $\cup\ \{c\}\ \cup$ \OQ{$c,b,P_{cb}$}\;
+}}
+\end{algorithm}
+
+\begin{trichdan}{Định lý 1 và Định lý 2 trong~\cite{nguyen2022quickhull}}
+Nếu hai điểm $a,b$ thuộc Trường hợp $j$ ($j=1,2,3,4$) thì đầu ra của O-Quickhull chứa mọi điểm cực biên loại $j$ của $\operatorname{COCH}(P)$ trong $P_{ab}$.
+Giả sử $P_{ab}$ gồm $n$ điểm; độ phức tạp xấu nhất của O-Quickhull là $O(n^2)$ và độ phức tạp kỳ vọng là $O(n\log n)$.
+\end{trichdan}
+
+\paragraph{Ghép bốn đường bậc thang (Mục~5.2 trong~\cite{nguyen2022quickhull}).}
+Các điểm nằm bên trong hoặc trên cạnh của đa giác trực giao tạo bởi tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (trừ chính tám điểm này) không thuộc $\operatorname{ext}(\operatorname{COCH}(P))$, nên được loại ở bước tiền xử lý.
+Theo Bổ đề~3, $\operatorname{COCH}(P)$ là đa giác lồi trực giao có biên là hợp của các đoạn trực giao $[q'_i,q_{i+1}]$ và các đường bậc thang $\mathcal{P}_{q_iq'_i}$ (tạo bởi các điểm cực biên cùng loại) nối $q_i$ với $q'_i$, $i=1,2,3,4$ (chỉ số lấy theo vòng). O-Quickhull được áp dụng cho tập $P_{q_1q'_1}$ nếu $q_1\neq q'_1$, cho $P_{q_2q'_2}$ nếu $q_2\neq q'_2$, cho $P_{q_3q'_3}$ nếu $q_3\neq q'_3$ và cho $P_{q_4q'_4}$ nếu $q_4\neq q'_4$. Khi đó
+\begin{align*}
+\operatorname{COCH}(P) ={}& \{q_1\}\cup\text{O-Quickhull}(q_1,q'_1,P_{q_1q'_1})\cup\{q'_1,q_2\}\cup\text{O-Quickhull}(q_2,q'_2,P_{q_2q'_2})\\
+&\cup\{q'_2,q_3\}\cup\text{O-Quickhull}(q_3,q'_3,P_{q_3q'_3})\cup\{q'_3,q_4\}\cup\text{O-Quickhull}(q_4,q'_4,P_{q_4q'_4}).
+\end{align*}
+Nếu không xảy ra trường hợp nào (tức $q_1=q'_1$, $q_2=q'_2$, $q_3=q'_3$, $q_4=q'_4$) thì hình chữ nhật $q_1q_2q_3q_4$ là bao lồi trực giao liên thông cần tìm~\cite{nguyen2022quickhull}.
+
+Công thức trên cho dãy điểm cực biên theo thứ tự quanh biên. Để vẽ biên, mỗi cặp điểm cực biên liên tiếp $a,b$ có $x_a\neq x_b$, $y_a\neq y_b$ được nối bằng hai đoạn $[a,v]$ và $[v,b]$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$, giống bước vẽ trong mã của các tác giả~\cite{oconvexhullcode}. Hình~\ref{fig:hull_illus} minh hoạ kết quả trên một tập 28 điểm.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth]{hull_illustration.png}
 \caption{Một tập điểm (trái), bao lồi thông thường (giữa) và bao lồi trực giao liên thông (phải); nét đứt là hình
-chữ nhật bao. Đoạn thẳng đứng ở góc dưới phải nối điểm thấp nhất vào phần còn lại của bao; đa giác trực giao trong~\cite{nguyen2022quickhull} cho phép có các đoạn thẳng như vậy.}
+chữ nhật nhỏ nhất chứa tập điểm. Đoạn thẳng đứng ở góc dưới phải nối điểm thấp nhất vào phần còn lại của bao; đa giác trực giao trong~\cite{nguyen2022quickhull} cho phép có các đoạn thẳng như vậy.}
 \label{fig:hull_illus}
 \end{figure}
 
 \begin{nhanxet}
 \label{rem:inclusion}
-Bao lồi trực giao liên thông và bao lồi thông thường đều chứa $P$ và đều nằm trong hình chữ nhật bao.
-Tuy nhiên, bao trực giao liên thông không phải lúc nào cũng nằm trong bao lồi thông thường:
+Bao lồi trực giao liên thông nằm trong hình chữ nhật nhỏ nhất chứa $P$ (Bổ đề~2 trong~\cite{nguyen2022quickhull}).
+Bao lồi trực giao liên thông không phải lúc nào cũng nằm trong bao lồi thông thường:
 khi các điểm thẳng hàng theo đường chéo, bao lồi chỉ là một đoạn thẳng, còn đường nối trực giao phải đi ra ngoài đoạn đó.
-Vì vậy, mức nền thừa và khả năng biểu diễn hình dạng của các loại bao
-cần được so sánh bằng thực nghiệm trên dữ liệu cụ thể; kết quả của đồ án được trình bày ở Chương~\ref{chap:exp}.
 \end{nhanxet}
 
 Diện tích của đa giác bao được tính từ toạ độ các đỉnh, còn chu vi là tổng độ dài các cạnh.
-Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích bao chia cho diện tích hộp phát hiện YOLO, cho biết vùng bao chiếm bao nhiêu phần của hộp. Hộp YOLO được mô hình dự đoán riêng, nên có thể khác hình chữ nhật tính từ các điểm biên. Các đối tượng có dựng bao được lưu những đặc trưng này vào tệp CSV (bảng dữ liệu dạng văn bản).
+Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích bao chia cho diện tích hộp phát hiện YOLO, cho biết vùng bao chiếm bao nhiêu phần của hộp. Các đối tượng có dựng bao được lưu những đặc trưng này vào tệp CSV.
 
 % =====================================================================
-\paragraph{Tính duy nhất của bao.}
-Một tập điểm có thể có nhiều bao lồi trực giao liên thông hợp lệ~\cite{an2021ograham,nguyen2022quickhull}. Hai bản cài đặt dùng quy tắc nối cố định để tạo đầu ra. Quy tắc nối cố định không tự bảo đảm bao tối tiểu và duy nhất trên mọi tập điểm.
-
-\subsection{Bao $O_\beta$-lồi liên thông ($\beta$-hull)}
+\section{Bao $O_\beta$}
 \label{sec:obeta}
 
-Bao lồi trực giao dùng hai hướng: ngang và dọc. Tổng quát hoá, với góc $\beta\in(0,\pi)$, ta dùng hai hướng: hướng ngang $e_1$ và hướng $e_\beta$ tạo với trục hoành góc $\beta$~\cite{obeta2026manuscript}.
-Một tập được gọi là \emph{$O_\beta$-lồi} nếu giao của nó với mỗi đường thẳng song song $e_1$ hoặc $e_\beta$ là rỗng, một điểm hoặc một đoạn thẳng.
-Khi $\beta=\pi/2$, ta có đúng khái niệm lồi trực giao ở trên; khi $\beta=\pi/4$, các cạnh của bao nằm ngang hoặc nghiêng $45^\circ$.
+Phần này là phần mở rộng theo đề xuất của GS.~Phan Thành An. Khái niệm bao $O_\beta$ được giới thiệu trong~\cite{alegria2018ohull}; bài báo~\cite{nguyen2022quickhull} cũng nêu rằng có thể xây dựng thuật toán tương tự cho bao $O_\beta$. Bao lồi trực giao chỉ đòi hỏi tập lồi theo hai hướng: ngang và dọc. Bao $O_\beta$~\cite{alegria2018ohull,obeta2026} giữ hướng ngang
+nhưng thay hướng dọc bằng một hướng nghiêng góc $\beta\in(0,\pi)$ so với trục hoành.
+Một tập là \emph{$O_\beta$-lồi} nếu mọi đường thẳng ngang và mọi đường thẳng theo hướng $\beta$ cắt nó thành rỗng, một điểm hoặc một đoạn liền.
+Bao lồi trực giao là trường hợp $\beta=\pi/2$. Với $\beta=\pi/4$, các bậc thang của bao gồm cạnh ngang và cạnh nghiêng $45^\circ$
+thay cho cạnh đứng (Hình~\ref{fig:beta_hulls}).
 
 Ký hiệu $O_\beta H(P)$ là giao của mọi tập $O_\beta$-lồi chứa $P$. Tập này có thể \emph{không liên thông}; khi đó $P$ có nhiều bao $O_\beta$-lồi liên thông hợp lệ, tức bao không duy nhất.
-Bản thảo~\cite{obeta2026manuscript} chứng minh:
+Bản thảo~\cite{obeta2026} chứng minh:
 \begin{itemize}
   \item \textbf{Khoảng duy nhất.} Tập các góc $\beta$ mà $O_\beta H(P)$ liên thông là một khoảng $U(P)=[\beta_-,\beta_+]$. Với $\beta\in U(P)$, bao liên thông của $P$ là duy nhất (định lý \emph{dichotomy}).
   \item \textbf{Chứng chỉ.} Khi $\beta\notin U(P)$, thuật toán chỉ ra một cặp điểm (\emph{witness pair}) gây ra chỗ đứt.
@@ -156,149 +271,33 @@ Bản thảo~\cite{obeta2026manuscript} chứng minh:
 
 Hệ quả cho ứng dụng: nếu chọn $\beta$ tuỳ ý, bao của \emph{một} xe có thể bị đứt thành nhiều mảnh, tức hệ thống tự tách nhầm một xe làm hai. Vì vậy $\beta$ cần được chọn trong $\bigcap_i U(P_i)$ của các xe đang xét.
 
-\section{Bản QuickHull của nhóm}
-\label{sec:quickhull}
 
-QuickHull là ý tưởng tìm biên bằng cách chọn điểm rồi tiếp tục xử lý các tập điểm nhỏ hơn~\cite{eddy1977,barber1996}. O-Quickhull áp dụng ý tưởng chia để trị cho bao lồi trực giao~\cite{nguyen2022quickhull}. Đồ án dùng một bản QuickHull chọn điểm theo toạ độ, không tái hiện bước chọn điểm xa góc gấp nhất và chia hai nhánh của O-Quickhull gốc. Các bước, giả mã và hình trong mục này mô tả bản cài đặt thực tế của nhóm. Trong báo cáo, hai bản cài đặt được gọi ngắn là \emph{bản QuickHull} (bản đệ quy chọn điểm theo toạ độ) và \emph{bản Graham} (bản sắp xếp--quét theo ý tưởng O-Graham); các tên ngắn này không khẳng định nhóm tái hiện nguyên thuật toán gốc.
-
-Trong bản QuickHull này, việc chọn điểm theo toạ độ có nghĩa là chọn điểm có toạ độ cao nhất, thấp nhất, trái nhất hoặc phải nhất theo hướng đang xét. Đây là cách chọn theo toạ độ, không phải khẳng định mọi điểm được chọn đều là điểm cực trị của bao trên mọi đầu vào.
-
-Trước hết, tìm tối đa tám điểm mốc và chia tập điểm thành bốn vùng ứng với bốn chuỗi bậc thang ở mục~\ref{sec:staircase}. Gọi hai mốc đầu--cuối của chuỗi thứ $k$ là $(q_k,q'_k)$, với $k=1,2,3,4$ lần lượt ứng với Tây Bắc, Tây Nam, Đông Nam và Đông Bắc.
-
-Với chuỗi Tây Bắc, bản cài đặt xử lý như sau:
-\begin{enumerate}
-  \item \textbf{Lấy tập điểm cần xét.} Giữ các điểm trong hình chữ nhật có hai đỉnh đối diện là hai mốc của chuỗi, bỏ chính hai mốc. Gọi tập này là $S$; nếu $S$ rỗng thì không cần tìm thêm điểm trung gian.
-  \item \textbf{Chọn hai điểm theo toạ độ.} Chọn điểm cao nhất của $S$; nếu có nhiều điểm cùng độ cao thì lấy điểm bên trái nhất. Tiếp đó, chọn điểm trái nhất của $S$; nếu có nhiều điểm cùng vị trí ngang thì lấy điểm cao nhất. Mã thực hiện việc này bằng hai lần sắp xếp.
-  \item \textbf{Thu hẹp tập cần xử lý.} Giữ các điểm trong hình chữ nhật giữa hai điểm vừa chọn, bỏ chính hai điểm đó. Áp dụng lại bước chọn điểm cho tập nhỏ hơn này. Mỗi lần chỉ có một lời gọi tiếp theo; đó là đệ quy một nhánh.
-  \item \textbf{Ghép kết quả.} Xếp điểm cao nhất trước, kết quả của lời gọi tiếp theo ở giữa và điểm trái nhất sau. Đưa hai mốc ban đầu vào đầu--cuối chuỗi, rồi chèn góc ngang--dọc giữa các điểm nằm chéo nhau. Các điểm liên tiếp bị trùng được loại ở bước chuẩn hoá chung.
-\end{enumerate}
-
-Hình~\ref{fig:recursive_steps} minh hoạ trên một tập điểm cụ thể. Hai điểm được chọn trong cùng một lời gọi có thể trùng nhau: ở bước cuối của ví dụ, điểm $c$ vừa cao nhất vừa trái nhất trong tập đang xét.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{recursive_group_steps.png}
-\caption[Minh hoạ bản QuickHull của nhóm]{Các bước tìm chuỗi Tây Bắc theo bản cài đặt của nhóm. Mã chọn $d$ cao nhất và $e$ trái nhất, rồi xử lý tập nằm giữa chúng để tìm $c$. Sau khi bỏ điểm trùng, các điểm được ghép theo thứ tự $q,d,c,e,q'$ và chèn góc nối. Hình chỉ minh hoạ một chuỗi, chưa phải toàn bộ bao.}
-\label{fig:recursive_steps}
-\end{figure}
-
-Trong giả mã QuickHull, $A$ là dãy kết quả ghép bốn chuỗi; $S_k$ là tập điểm nằm giữa hai mốc của chuỗi thứ $k$, không gồm hai mốc. Ký hiệu $[]$ là dãy rỗng. Hàm tìm chuỗi của bản QuickHull chỉ trả về các điểm trung gian; phần chính đưa hai mốc vào đầu và cuối. Chỉ số $k=1,2,3,4$ lần lượt ứng với Tây Bắc, Tây Nam, Đông Nam và Đông Bắc. Ký hiệu $\operatorname{Rect}(a,b)$ là hình chữ nhật có hai đỉnh đối diện $a,b$. Ký hiệu $\operatorname{Inside}(S,a,b)$ chỉ các điểm của $S$ nằm trong hoặc trên biên hình chữ nhật này, nhưng không gồm chính $a,b$:
+\paragraph{Đưa về bao trực giao bằng phép biến đổi xiên.} Đặt
 \[
-\operatorname{Inside}(S,a,b)=\{p\in S\setminus\{a,b\}:p\in\operatorname{Rect}(a,b)\}.
+x^\beta = x - y\cot\beta, \qquad y^\beta = \frac{y}{\sin\beta}.
 \]
+Phép biến đổi này đưa hướng $\beta$ về hướng thẳng đứng và giữ nguyên hướng ngang, nên bao $O_\beta$ của $P$ chính là
+bao trực giao của tập điểm sau khi biến đổi, rồi biến đổi ngược lại. Khi $\cot\beta$ là số hữu tỉ, chẳng hạn
+$\beta=\pi/4$ ($\cot\beta=1$), có thể dùng vector hướng nguyên và mọi phép tính trên toạ độ điểm ảnh đều là số nguyên.
 
-\begin{algorithm}[H]
-\SetAlgoLined
-\LinesNumbered
-\caption{Bản QuickHull (cài đặt của nhóm)}
-\label{alg:quickhull}
-\KwIn{Tập điểm $P$, $|P|=n\ge 4$}
-\KwOut{Dãy đỉnh của bao lồi trực giao liên thông, theo thứ tự quanh biên}
-Tìm $x_{\min},x_{\max},y_{\min},y_{\max}$ và các mốc $q_1,q'_1,\dots,q_4,q'_4$\;
-\For{$k\gets 1$ \KwTo $4$}{
-  $S_k\gets\operatorname{Inside}(P,q_k,q'_k)$ \tcp*{các điểm giữa hai mốc, không gồm hai mốc}
-}
-$A\gets []$\;
-\For{$k\gets 1$ \KwTo $4$}{
-  Nối vào $A$: $q_k$, $\textsc{FindChain}_k(S_k)$, $q'_k$\;
-}
-Với mỗi cặp đỉnh liên tiếp của $A$ khác nhau ở cả hai toạ độ, chèn một đỉnh góc $90^\circ$\;
-\Return $A$\;
-\BlankLine
-\SetKwFunction{FC}{FindChain$_1$}
-\SetKwProg{Fn}{Hàm}{:}{}
-\Fn{\FC{$S$}}{
-  \If{$S=\emptyset$}{\Return dãy rỗng}
-  $a\gets$ điểm cao nhất của $S$ (nếu bằng nhau, lấy điểm bên trái nhất) \tcp*{sắp xếp $S$}
-  $b\gets$ điểm trái nhất của $S$ (nếu bằng nhau, lấy điểm cao nhất) \tcp*{sắp xếp $S$}
-  \Return $a$, \FC{$\operatorname{Inside}(S,a,b)$}, $b$\;
-}
-\end{algorithm}
-
-Ba hàm $\textsc{FindChain}_2$, $\textsc{FindChain}_3$, $\textsc{FindChain}_4$ có cùng cách thu hẹp tập điểm, nhưng đổi hướng chọn điểm cho các chuỗi Tây Nam, Đông Nam và Đông Bắc. Độ phức tạp của hai bản cài đặt được tóm tắt trong Bảng~\ref{tab:algo_compare}.
-
-% =====================================================================
-\section{Bản Graham của nhóm}
-\label{sec:ograham}
-\label{sec:impl_ograham}
-
-Thuật toán Graham~\cite{graham1972} tìm bao lồi bằng cách sắp xếp các điểm rồi quét một lượt duy nhất.
-Phan Thanh An và cộng sự~\cite{an2021ograham} cải biên ý tưởng này cho bao lồi trực giao liên thông (gọi tắt là \emph{O-Graham}):
-thay vì sắp xếp theo góc, các điểm được sắp xếp theo toạ độ; thay vì kiểm tra rẽ trái/rẽ phải,
-chỉ cần so sánh một toạ độ để biết điểm có nằm trên chuỗi bậc thang hay không.
-
-Để minh hoạ cách sắp xếp và quét, Thuật toán~\ref{alg:ograham} trình bày bản cài đặt của nhóm theo ý tưởng O-Graham. Đây không phải giả mã sao chép từ bài báo gốc; nhóm chưa đối chiếu từng bước để khẳng định hai bản hoàn toàn tương đương. Trong giả mã, $(s,e)$ là hai mốc đầu--cuối của chuỗi đang xét; $R$ là tập điểm trong hình chữ nhật giữa hai mốc; $C$ là dãy điểm được giữ cho chuỗi đó; $H$ là dãy kết quả ghép bốn chuỗi. Ký hiệu $\operatorname{last}(C)$ là điểm cuối của $C$. Khoá sắp xếp là thứ tự ưu tiên các toạ độ khi xếp điểm, được nêu cho cả bốn hướng ở Bảng~\ref{tab:scan_keys}.
-
-Với chuỗi Tây Bắc, bản Graham của nhóm thực hiện theo các bước sau:
-\begin{enumerate}
-  \item \textbf{Lấy vùng cần xét.} Giữ các điểm nằm trong hình chữ nhật giữa hai mốc của chuỗi; bắt đầu dãy kết quả bằng mốc trên cạnh trên.
-  \item \textbf{Sắp xếp vùng một lần.} Xếp điểm từ cao xuống thấp; các điểm cùng độ cao được xếp từ trái sang phải.
-  \item \textbf{Duyệt theo thứ tự đã sắp.} Chỉ thêm một điểm nếu nó nằm bên trái điểm cuối đang giữ. Vì các điểm cùng độ cao đã được xếp từ trái sang phải, chỉ điểm trái nhất của hàng đó có thể được thêm; các điểm còn lại tự không thoả điều kiện đi xa hơn về trái. Nhờ đó, chuỗi tiến dần từ cạnh trên sang cạnh trái.
-  \item \textbf{Hoàn thiện chuỗi.} Sau khi duyệt hết vùng, chèn các góc ngang--dọc giữa những điểm nằm chéo nhau. Làm tương tự cho ba hướng còn lại với thứ tự sắp xếp và hướng so sánh tương ứng.
-\end{enumerate}
-
-Hình~\ref{fig:ograham_steps} dùng cùng tập điểm với Hình~\ref{fig:recursive_steps}. Hai cách cho cùng chuỗi trong ví dụ, nhưng bản Graham không gọi đệ quy và không sắp xếp lại tập điểm ở từng bước duyệt.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{ograham_group_steps.png}
-\caption[Minh hoạ bản Graham]{Các bước tìm chuỗi Tây Bắc theo bản Graham của nhóm. Duyệt từ cao xuống thấp, giữ $d,c,e$ vì chúng lần lượt đi xa hơn về trái; bỏ $f$ vì nằm bên phải $c$ và bỏ $g$ vì không nằm bên trái $e$. Sau khi duyệt và chèn các góc nối, thu được cùng chuỗi như ví dụ bản QuickHull. Hình chỉ minh hoạ một chuỗi biên.}
-\label{fig:ograham_steps}
-\end{figure}
-
-\begin{algorithm}[H]
-\SetAlgoLined
-\LinesNumbered
-\caption{Bản Graham (cài đặt của nhóm)}
-\label{alg:ograham}
-\KwIn{Tập điểm $P$, $|P|=n$}
-\KwOut{Dãy đỉnh của bao lồi trực giao liên thông, theo thứ tự quanh biên}
-Tìm $x_{\min},x_{\max},y_{\min},y_{\max}$ và các điểm mốc\;
-$H\gets []$\;
-\ForEach{chuỗi $k\in\{\text{Tây Bắc},\text{Tây Nam},\text{Đông Nam},\text{Đông Bắc}\}$}{
-  $(s,e)\gets$ điểm mốc đầu và cuối của chuỗi $k$\;
-  $R\gets\{p\in P:p\in\operatorname{Rect}(s,e)\}$\;
-  Sắp xếp $R$ theo khoá của chuỗi $k$ \tcp*{Tây Bắc: $y$ giảm dần, $x$ tăng dần}
-  $C\gets [s]$\;
-  \ForEach{$p\in R$ theo thứ tự đã sắp}{
-    \If{$p$ vượt điểm cuối của $C$ theo hướng quét của chuỗi $k$}{
-      Thêm $p$ vào cuối $C$ \tcp*{Tây Bắc: $p_x<\operatorname{last}(C)_x$}
-    }
-  }
-  Nối dãy $C$ vào cuối $H$\;
-}
-Với mỗi cặp đỉnh liên tiếp của $H$ khác nhau ở cả hai toạ độ, chèn một đỉnh góc $90^\circ$\;
-\Return $H$\;
-\end{algorithm}
-
-\begin{table}[H]
-\centering
-\caption{Khoá sắp xếp và hướng quét của bốn chuỗi}
-\label{tab:scan_keys}
-\begin{tabular}{lll}
-\toprule
-Chuỗi & Khoá sắp xếp & Điểm được giữ khi \\
-\midrule
-Tây Bắc & $y$ giảm dần, rồi $x$ tăng dần & $x$ nhỏ hơn điểm cuối của chuỗi \\
-Tây Nam & $x$ tăng dần, rồi $y$ tăng dần & $y$ nhỏ hơn điểm cuối của chuỗi \\
-Đông Nam & $y$ tăng dần, rồi $x$ giảm dần & $x$ lớn hơn điểm cuối của chuỗi \\
-Đông Bắc & $x$ giảm dần, rồi $y$ giảm dần & $y$ lớn hơn điểm cuối của chuỗi \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Thuật toán dựng bao $O_\beta$ của nhóm hướng dẫn.} Bản thảo và mã nguồn~\cite{obeta2026} do nhóm giảng viên hướng dẫn cung cấp; nhóm sinh viên dùng nguyên phần thuật toán, không viết lại. Thuật toán sắp xếp các điểm theo $(x^\beta,y^\beta)$ rồi dùng một ngăn xếp
+để tìm bốn đường bậc thang theo cách của O-Graham~\cite{an2021ograham}, với độ phức tạp $O(n\log n)$. Điểm mới so với O-Graham là thuật toán
+kiểm tra được bao liên thông có \emph{duy nhất} hay không. Khi không duy nhất, nó trả về một cặp điểm làm chứng chỉ ra chỗ
+bao bị tách thành hai phần. Với $\beta=\pi/2$ và tập điểm là đường biên của một mặt nạ liền khối, trường hợp không duy nhất
+không xảy ra trên dữ liệu của đồ án; với $\beta$ khác thì có thể xảy ra (mục~\ref{sec:exp_beta}).
 
 
 % =====================================================================
 \section{Các công trình liên quan}
 \label{sec:related}
 
-Phan Thanh An, Phong Thi Thu Huyen và Nguyen Thi Le~\cite{an2021ograham} đề xuất O-Graham để tìm bao lồi trực giao liên thông bằng cách sắp xếp và quét các điểm. Nghiên cứu này là cơ sở tham khảo cho bản Graham của đồ án.
+Phan Thanh An, Phong Thi Thu Huyen và Nguyen Thi Le~\cite{an2021ograham} đề xuất thuật toán O-Graham, cải biên thuật toán Graham để tìm bao lồi trực giao liên thông của tập điểm hữu hạn trong mặt phẳng; các Bổ đề~1, 3 và điều kiện duy nhất (A) dùng ở mục~\ref{sec:och} có nguồn từ bài báo này.
 
-Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull} đề xuất O-Quickhull, vận dụng ý tưởng chia để trị để tìm các điểm cực trị của bao. Đồ án tham khảo hướng tiếp cận đệ quy này, nhưng bản cài đặt của nhóm chọn điểm theo toạ độ, khác với cách chọn điểm của thuật toán gốc.
+Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull (mục~\ref{sec:oquickhull}), tìm các điểm cực biên của bao bằng cách chọn điểm xa nhất đến đường trực giao phải rồi chia đôi bài toán. Đồ án dùng O-Quickhull để dựng bao lồi trực giao liên thông.
 
 Nguyen Kieu Linh~\cite{linh2025parallel} tiếp tục nghiên cứu cách dựng bao hiệu quả cho tập điểm lớn, kết hợp loại bớt điểm không cần xét và xử lý song song. Đồ án chỉ tham khảo hướng phát triển này, chưa cài đặt phương pháp của bài báo.
 
-Từ các nghiên cứu trên, đồ án tập trung ứng dụng bao lồi trực giao để biểu diễn vùng phương tiện. Các phép so sánh tốc độ trong báo cáo chỉ áp dụng cho hai bản cài đặt của nhóm, không phải đánh giá lại hiệu năng của các thuật toán gốc.
+Đồ án không so sánh tốc độ giữa các thuật toán dựng bao; phần đánh giá tập trung vào việc dùng bao để biểu diễn vùng phương tiện.
 
 % =====================================================================
 \section{Theo vết trên video bằng ByteTrack}

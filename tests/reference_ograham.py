@@ -6,9 +6,8 @@
 # Sinh viên: Lê Viễn Bằng (2410323), Nguyễn Thành Long (2411931), Đinh Hữu Phúc (2412701)
 # Liên hệ: bang.le18@hcmut.edu.vn
 # Copyright (C) 2026 nhóm sinh viên trên. Dùng Ultralytics YOLO11 (AGPL-3.0); xem LICENSE và README.
-"""Peter's O-Graham sort/scan with endpoint, tie and empty-input fixes.
-
-Independent O-Graham implementation; no QuickHull fallback.
+"""Test reference only: an independent sort-and-scan construction of COCH(P), used to cross-check
+O-Quickhull (src/vehicle_pipeline/o_quickhull.py). Not used by the pipeline.
 """
 import numpy as np
 

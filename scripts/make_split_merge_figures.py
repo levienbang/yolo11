@@ -39,7 +39,7 @@ def panel(image, objs, idx, mode, deg=90):
             b = o['box']
             cv2.rectangle(out, (b[0] - x0, b[1] - y0), (b[2] - x0, b[3] - y0), BOX, 2)
         else:
-            poly = compute_hull(o['points'], 'ograham') if deg == 90 else compute_hull(o['points'], 'obeta', deg)
+            poly = compute_hull(o['points'], 'oquickhull') if deg == 90 else compute_hull(o['points'], 'obeta', deg)
             cv2.polylines(out, [(np.asarray(poly, np.int32) - [x0, y0]).reshape(-1, 1, 2)], True, HULL, 2)
     return out
 
