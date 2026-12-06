@@ -39,7 +39,7 @@ Video minh hoạ do nhóm cung cấp quay cảnh giao thông ban đêm, gồm 1\
 \toprule
 Tham số & Giá trị \\
 \midrule
-Kích thước ảnh đầu vào (\texttt{imgsz}) & 960 \\
+Kích thước ảnh đầu vào & 960 \\
 Ngưỡng độ tin cậy cho P/R/F1 (chọn mô hình) & 0,20 \\
 Ngưỡng độ tin cậy trong thí nghiệm tách/gộp & 0,25 \\
 Số phát hiện tối đa mỗi ảnh & 300 \\
@@ -48,7 +48,7 @@ Lớp giữ lại & ô tô, xe tải, xe buýt, xe máy \\
 \end{tabular}
 \end{table}
 
-Với \texttt{imgsz=960}, ảnh gốc $640\times640$ được phóng lên khi inference.
+Với kích thước đầu vào 960 điểm ảnh, ảnh gốc $640\times640$ được phóng lên khi inference.
 Đồ án chưa khảo sát ảnh hưởng của kích thước đầu vào đến chất lượng và tốc độ.
 
 % =====================================================================
@@ -87,10 +87,7 @@ Các chỉ số Precision, Recall và F1 trong bảng tính chung cho cả bốn
 Đồ án ưu tiên chất lượng phân đoạn hơn tốc độ nên chọn YOLO11-l cho toàn bộ các thí nghiệm sau. Đây chỉ là phép so sơ bộ để chọn mô hình, không phải đánh giá đầy đủ hai mô hình.
 
 % =====================================================================
-\paragraph{Phân loại của YOLO11-l.} Hình~\ref{fig:vn_class} cho ma trận nhầm lẫn. Ghép không xét lớp cho thấy trong các cặp đã định vị được, YOLO11-l phân loại đúng 92,7\%.
-Lỗi nhiều nhất là ô tô bị nhận thành xe tải (12 trường hợp), tiếp theo là xe tải bị nhận thành ô tô (9) và
-xe tải bị nhận thành xe buýt (8). Xem trực quan, các ca ô tô $\rightarrow$ xe tải chủ yếu là
-xe van và xe gầm cao; các ca xe tải $\rightarrow$ xe buýt chủ yếu là xe tải thùng cao phủ bạt.
+Hình~\ref{fig:vn_class} trình bày ma trận nhầm lẫn của YOLO11-l trên các cặp dự đoán và nhãn chuẩn đã ghép.
 
 \begin{figure}[H]
 \centering
@@ -190,7 +187,7 @@ Hình~\ref{fig:overlap_scene} là ảnh có nhiều chồng lấn nhất giữa 
 \section{Tách/gộp khi hộp của hai xe đè nhau}
 \label{sec:exp_split}
 
-Các số liệu của mục này được giữ từ lần chạy đã lưu trong \texttt{results/split-merge/}, khi phép dựng bao trực giao dùng bản Graham.
+Các số liệu của mục này được giữ từ lần thí nghiệm trước, khi phép dựng bao trực giao dùng bản Graham.
 Mã thí nghiệm hiện đã chuyển sang O-Quickhull; phép đánh giá đầy đủ với YOLO chưa được chạy lại sau thay đổi này, nên các bảng dưới đây ghi nhận lần chạy trước.
 
 \subsection{Đặt vấn đề}
@@ -219,7 +216,7 @@ Với $g=10$ có 278 cặp, trong đó 68 cặp có vùng nhãn chuẩn chung đ
 \paragraph{Tiêu chí.}
 $\rho_B$ và $\rho_H$ là tỉ lệ cặp xe gần nhau bị coi là dính nhau theo hộp và theo bao (càng thấp càng tốt, vì đây là hai xe khác nhau).
 $\tau_H$ là tỉ lệ xe mà $O_\beta H(P_i)$ không liên thông, tức lỗi tự tách (phải bằng 0).
-Tiêu chí chính đo trên dự đoán của YOLO11-l (độ tin cậy $\ge 0{,}25$, \texttt{imgsz=960}): dự đoán được ghép với nhãn chuẩn (IoU giữa vùng dự đoán và vùng nhãn chuẩn $\ge 0{,}5$, một-đối-một, không xét lớp). Trạng thái của mỗi cặp dự đoán gần nhau được xác định từ nhãn chuẩn, độc lập với hộp và bao:
+Tiêu chí chính đo trên dự đoán của YOLO11-l (độ tin cậy $\ge 0{,}25$, kích thước đầu vào 960 điểm ảnh): dự đoán được ghép với nhãn chuẩn (IoU giữa vùng dự đoán và vùng nhãn chuẩn $\ge 0{,}5$, một-đối-một, không xét lớp). Trạng thái của mỗi cặp dự đoán gần nhau được xác định từ nhãn chuẩn, độc lập với hộp và bao:
 \begin{itemize}
   \item \emph{hai xe khác nhau} (phải tách): hai dự đoán ghép với hai nhãn chuẩn khác nhau;
   \item \emph{cùng một xe} (phải gộp): một dự đoán ghép với một nhãn chuẩn, dự đoán kia không được ghép nhưng nhãn chuẩn có IoU lớn nhất với nó (IoU $\ge 0{,}5$) chính là nhãn đó. Hai vùng dự đoán cùng khớp một nhãn chuẩn như vậy hầu như luôn có điểm ảnh chung, nên đây là trường hợp dễ cho mọi quy tắc dựa trên giao.
@@ -423,7 +420,7 @@ Lý thuyết $U(P)$ cần thiết để chọn $\beta$: trên dữ liệu này c
   \item Bộ 100 ảnh Việt Nam được chọn có chủ đích (70\% ảnh dễ), nhiều ảnh trích từ cùng một video nên có tương quan;
         kết quả không đại diện ngẫu nhiên cho giao thông Việt Nam.
   \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng chưa ghi nhận cải thiện; các kết quả trong chương này sử dụng mô hình huấn luyện sẵn.
-  \item Chưa khảo sát ảnh hưởng của kích thước đầu vào: ảnh $640\times640$ được phóng lên \texttt{imgsz=960} khi inference.
+  \item Chưa khảo sát ảnh hưởng của kích thước đầu vào: ảnh $640\times640$ được phóng lên kích thước đầu vào 960 điểm ảnh khi inference.
   \item Nhãn còn một số lỗi chưa sửa, được phát hiện khi xem trực quan: bộ Việt Nam có 7 xe van được gán nhãn ô tô,
         khoảng 34 polygon nghi chỉ phủ một phần xe (22 ca là xe máy) và 4 nhãn đặt nhầm lên táp-lô hoặc gương xe. Polygon thiếu làm giảm recall xe máy:
         tính theo hộp, YOLO11-l đạt 61,8\% ở ngưỡng IoU 0,5 và 68,9\% ở ngưỡng 0,3.

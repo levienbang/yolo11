@@ -11,34 +11,9 @@
         giảng viên hướng dẫn (GS.~Phan Thành An, TS.~Phong Thị Thu Huyền, ThS.~Trần Anh Dũng), sinh viên thực hiện và email liên hệ \texttt{bang.le18@hcmut.edu.vn}.
 \end{itemize}
 
-\section{Cài đặt}
+\section{Hướng dẫn chạy}
 
-Cần Python 3.11 trở lên. Trên Windows (PowerShell):
-\begin{verbatim}
-git clone https://github.com/levienbang/yolo11.git
-cd yolo11
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-\end{verbatim}
-Trọng số YOLO11 được tải tự động ở lần chạy đầu nếu chưa có trong thư mục \texttt{weights/}.
-
-\section{Lệnh chạy}
-
-\begin{verbatim}
-# Ảnh: vẽ bao trực giao hoặc bao beta = pi/4
-python demo_image.py --input duong/dan/anh.jpg --algorithm oquickhull
-python demo_image.py --input duong/dan/anh.jpg --algorithm obeta --beta 45
-
-# Video, sản phẩm 2 (bao pi/2) và bao beta = pi/4 song song
-python run_yolo11l_seg.py --input duong/dan/video.mp4 --algorithm oquickhull-obeta
-       --beta 45 --device 0 --output-dir outputs/video-1
-
-# Thí nghiệm bao beta (Chương 4, mục bao beta)
-pip install scikit-learn
-python scripts/beta_experiments.py
-\end{verbatim}
-\texttt{-{}-device 0} chạy trên GPU NVIDIA, \texttt{-{}-device cpu} chạy trên CPU. Kết quả mới không ghi đè kết quả cũ mà được lưu với hậu tố \texttt{\_2}, \texttt{\_3},~\ldots
+Hướng dẫn cài đặt, chạy trên ảnh và video, cùng cách tái lập các thí nghiệm được trình bày trong README của kho mã nguồn: \url{https://github.com/levienbang/yolo11}.
 
 \section{Thư viện chính và giấy phép}
 
@@ -64,8 +39,8 @@ scikit-learn & tuỳ chọn & thí nghiệm phân loại & BSD-3-Clause \\
 \end{table}
 
 Vì dùng Ultralytics (AGPL-3.0), toàn bộ mã của đồ án được phát hành theo AGPL-3.0, ghi ở dòng đầu mỗi tệp mã.
-OpenCV dùng giấy phép Apache-2.0, tương thích với AGPL-3.0. Giấy phép của tệp \texttt{obeta\_graham.py} (mã do nhóm hướng dẫn cung cấp) cần tác giả mã gốc xác nhận.
-Tệp \texttt{o\_quickhull.py} được nhóm viết từ giả mã và định nghĩa trong bài báo~\cite{nguyen2022quickhull}, không sao chép mã từ kho mã của tác giả~\cite{oconvexhullcode} (kho mã này không ghi giấy phép).
+OpenCV dùng giấy phép Apache-2.0, tương thích với AGPL-3.0. Giấy phép của bản cài đặt beta hull do nhóm hướng dẫn cung cấp cần tác giả mã gốc xác nhận.
+Bản cài đặt O-Quickhull được nhóm viết từ giả mã và định nghĩa trong bài báo~\cite{nguyen2022quickhull}, không sao chép mã từ kho mã của tác giả~\cite{oconvexhullcode} (kho mã này không ghi giấy phép).
 
 \chapter{Kết quả chi tiết}
 \label{app:results}

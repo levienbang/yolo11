@@ -16,7 +16,7 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
   \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
   \node (pv)   [nk]  at (-3.2,-5.9) {Trích tập điểm biên\\ dự đoán $P$\\ (thiếu: vẽ hộp)};
   \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng O-Quickhull\\ hoặc beta hull};
-  \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
+  \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID và bao;\\ đặc trưng hình học};
   % Chế độ đánh giá
   \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và phân đoạn\\ dự đoán (không theo vết)};
   \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm biên $\rightarrow$ hộp\\ và bao của từng xe};
@@ -44,20 +44,18 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
 Hệ thống có hai chế độ chạy:
 \begin{enumerate}
   \item \textbf{Chế độ video}: kết hợp YOLO11-seg với ByteTrack, rồi chỉ dựng bao cho các đối tượng
-        đã có ID. Đối tượng thiếu kết quả phân đoạn được vẽ bằng hộp. Tuỳ chọn \texttt{-{}-algorithm} cho phép dựng bao trực giao bằng \texttt{oquickhull} hoặc beta hull bằng \texttt{obeta -{}-beta}. Kết quả được vẽ ra các video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
-  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}), cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của beta hull.
+        đã có ID. Đối tượng thiếu kết quả phân đoạn được vẽ bằng hộp. Từ tập điểm biên dự đoán, hệ thống dựng bao trực giao hoặc beta hull để biểu diễn vùng xe.
+  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao, cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của beta hull.
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 
-\section{Chi tiết cài đặt}
+\section{Biểu diễn dữ liệu và dựng bao}
 
-Hệ thống được viết bằng Python. Toạ độ điểm biên được ép về số nguyên và loại điểm trùng trước khi dựng bao; dãy đỉnh của bao được khép kín bằng cách lặp lại đỉnh đầu ở cuối dãy.
-Sau đó, hệ thống tính diện tích, chu vi, tỉ lệ lấp đầy so với hộp và số đỉnh của bao.
-Trên video, ID được ghép với hộp, lớp, độ tin cậy và kết quả phân đoạn của cùng đối tượng. Từ kết quả phân đoạn đó, hệ thống trích tập điểm biên dự đoán để dựng bao tương ứng với ID đang hiển thị.
+Mỗi xe được biểu diễn bằng tập điểm biên $P$. Từ $P$, hệ thống dựng hộp và các bao, rồi tính diện tích, chu vi, tỉ lệ diện tích bao trên hộp và số đỉnh. Trên video, tập điểm biên dự đoán được ghép với đúng ID của xe để dựng và hiển thị bao.
 
-Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ được chia cho chiều rộng và chiều cao ảnh để đưa về khoảng từ 0 đến 1): toạ độ mỗi polygon được nhân với kích thước ảnh, làm tròn rồi tô thành vùng nhãn chuẩn trên lưới điểm ảnh tại độ phân giải gốc; ảnh có nhãn phương tiện chỉ ở dạng hộp bị loại.
+Nhãn chuẩn là đa giác được gán sẵn trong bộ dữ liệu. Khi đánh giá trên nhãn chuẩn, nhóm trích tập điểm biên từ vùng đa giác để dựng các bao; khi đánh giá trên đầu ra YOLO, đầu vào là tập điểm biên dự đoán của mô hình.
 
-\section{Hai sản phẩm trên video và tuỳ chọn beta hull}
+\section{Hai sản phẩm trên video và mở rộng beta hull}
 \label{sec:products}
 
 Bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
@@ -65,18 +63,6 @@ Bước nhận dạng trên video được tách thành hai sản phẩm dùng c
   \item \textbf{Sản phẩm 1:} mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
   \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ tập điểm biên dự đoán của YOLO. Kết quả phân đoạn chỉ dùng để trích tập điểm, không được vẽ trực tiếp.
 \end{enumerate}
-Phần mở rộng thêm tuỳ chọn \texttt{-{}-algorithm obeta -{}-beta 45} để vẽ beta hull với $\beta=\pi/4$, và tuỳ chọn
-\texttt{-{}-algorithm oquickhull-obeta} để xuất cùng lúc video bao $\pi/2$ và video bao $\beta$ từ cùng các tập điểm biên dự đoán.
+Phần mở rộng khảo sát beta hull với $\beta=\pi/4$, bên cạnh bao trực giao ở $\beta=\pi/2$. Hai cách dựng dùng cùng tập điểm biên dự đoán để quan sát ảnh hưởng của hướng cạnh đến hình dạng bao.
 
-Mã của thuật toán beta hull được nhóm giữ nguyên phần thuật toán. Nhóm viết thêm hàm ghép bốn chuỗi bậc thang
-thành một đa giác khép kín theo thứ tự phải $\to$ trên $\to$ trái $\to$ dưới. Trục $y$ của ảnh hướng xuống, nên toạ độ được lật trước khi tính
-để góc $\beta$ được đo ngược chiều kim đồng hồ đúng như khi nhìn trên màn hình. Với $\beta\in\{\pi/4,\pi/2,3\pi/4\}$, hướng được cho bằng vector nguyên
-$(1,1)$, $(0,1)$, $(-1,1)$ nên đỉnh của bao là điểm ảnh nguyên, không có sai số làm tròn.
-
-Phần ghép đa giác được kiểm tra bằng hai cách độc lập với mã beta hull: với $\beta=\pi/2$, kết quả phải trùng bao lồi trực giao liên thông;
-với $\beta=\pi/4$ và $3\pi/4$, kết quả phải trùng với việc biến đổi xiên các điểm, dựng bao lồi trực giao liên thông, rồi biến đổi ngược.
-Trên 540 xe có nhãn, hai phép kiểm tra khớp ở mọi xe có bao duy nhất. Thời gian dựng beta hull khoảng 1,8~ms mỗi xe,
-so với khoảng 1,4~ms khi gọi cùng mã với $\beta=\pi/2$.
-
-Khi bao không duy nhất, bốn chuỗi bậc thang cắt nhau và đa giác vẽ ra tự cắt. Hệ thống vẫn vẽ đa giác này và ghi cờ duy nhất của thuật toán;
-cách hiển thị phù hợp cho trường hợp này chưa được xử lý.
+Với $\beta=\pi/4$, một số tập điểm cho beta hull không duy nhất và các chuỗi bậc thang có thể cắt nhau. Ảnh hưởng này được khảo sát ở mục~\ref{sec:exp_beta}.

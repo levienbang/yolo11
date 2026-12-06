@@ -8,7 +8,7 @@
 \paragraph{Về lý thuyết.} Đồ án trình bày các khái niệm tập lồi trực giao, bao lồi trực giao liên thông, điểm cực biên và thuật toán O-Quickhull theo đúng bài báo~\cite{nguyen2022quickhull}, cùng quan hệ bao hàm của bao với hình chữ nhật bao (Nhận xét~\ref{rem:inclusion}).
 Đồ án cũng trình bày beta hull, cách đưa nó về bao trực giao bằng phép biến đổi xiên, và tập góc $U(P)$ bảo đảm tính duy nhất của bao liên thông.
 
-\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao; tham số \texttt{-{}-beta} cho phép vẽ beta hull (trong đồ án dùng $\beta=\pi/4$).
+\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao; phần mở rộng minh hoạ beta hull với $\beta=\pi/4$.
 
 \paragraph{Về thực nghiệm.}
 \begin{itemize}

@@ -307,7 +307,7 @@ Nguyen Kieu Linh~\cite{linh2025parallel} tiếp tục nghiên cứu cách dựng
 \section{Theo vết trên video bằng ByteTrack}
 \label{sec:tracker}
 
-Theo vết là ghép các phát hiện của cùng một xe qua nhiều khung hình để duy trì một mã định danh (ID). Đồ án sử dụng ByteTrack~\cite{zhang2022bytetrack} có sẵn trong thư viện Ultralytics~\cite{yolo11}, thông qua lệnh \texttt{model.track()} với cấu hình \texttt{bytetrack.yaml}; không tự xây dựng bộ theo vết.
+Theo vết là ghép các phát hiện của cùng một xe qua nhiều khung hình để duy trì một mã định danh (ID). Đồ án sử dụng ByteTrack~\cite{zhang2022bytetrack} có sẵn trong thư viện Ultralytics~\cite{yolo11} để gắn ID cho từng xe; nhóm không tự xây dựng bộ theo vết.
 
 ByteTrack ước lượng vị trí tiếp theo và ghép các hộp dựa trên mức chồng lấp. Các phát hiện có độ tin cậy cao được ghép trước; phát hiện có độ tin cậy thấp vẫn có thể được dùng để nối lại vết đang có. Trong đồ án, tracking chỉ hỗ trợ gắn ID cho phần minh hoạ video, không phải nội dung nghiên cứu chính và không tham gia các phép đánh giá trên ảnh.
 
