@@ -1,0 +1,36 @@
+\chapter{Mã nguồn và hướng dẫn chạy}
+\label{app:run}
+
+Mã nguồn và hướng dẫn cài đặt, chạy chương trình được cung cấp tại GitHub:
+\url{https://github.com/levienbang/yolo11}.
+
+\chapter{Kết quả chi tiết}
+\label{app:results}
+
+\section{Ảnh hưởng của ngưỡng độ tin cậy}
+
+\begin{table}[H]
+\centering
+\caption{Precision / Recall của mặt nạ YOLO11-l theo ngưỡng độ tin cậy}
+\begin{tabular}{rc}
+\toprule
+Ngưỡng & Precision / Recall \\
+\midrule
+0,05 & 45,0\% / 79,6\% \\
+0,10 & 59,1\% / 75,6\% \\
+0,20 & 74,9\% / 71,7\% \\
+0,30 & 82,6\% / 66,9\% \\
+0,50 & 89,2\% / 55,2\% \\
+0,70 & 94,1\% / 38,5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngưỡng 0,20 được chọn làm điểm cân bằng giữa Precision và Recall.
+
+\section{Kiểm tra bổ sung sát góc $90^\circ$}
+\label{app:angle_check}
+
+Nhóm thử thêm hai vector hướng nguyên $(1,1000)$ và $(-1,1000)$, tương ứng hai góc lệch khoảng $0{,}06^\circ$ về hai phía của $90^\circ$. Hai góc lần lượt có 2 và 1 bao bị đứt trên 540 đường biên nhãn chuẩn.
+
+Chênh lệch tung độ lớn nhất giữa hai điểm biên của cùng một xe là 359 pixel. Với tọa độ nguyên, thứ tự theo $x-y\cot\beta$ giữ nguyên ở mỗi phía của $90^\circ$ khi $0<|\cot\beta|<1/359$. Do đó mỗi phía đều có bao bị đứt ngay sát $90^\circ$. Bản thảo~\cite{obeta2026manuscript} gọi khoảng các góc giữ bao của tập điểm $P$ liền một mảnh là $U(P)$. Tập góc chung cho cả 540 đường biên là giao của các khoảng này. Vì $90^\circ$ thuộc tập góc chung và cả hai phía ngay sát đều có bao bị đứt, tập góc chung trên bộ nhãn này chỉ còn $90^\circ$.

@@ -1,0 +1,19 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Kiến trúc YOLO11-seg}}{4}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Minh hoạ bốn chuỗi bậc thang bằng bốn màu. Các chấm màu là điểm mốc đầu và cuối chuỗi; các đoạn xám liền nối các chuỗi. Khung nét đứt là hình chữ nhật bao.}}{6}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Một tập điểm (trái), bao lồi thông thường (giữa) và bao lồi trực giao liên thông (phải); nét đứt là hình chữ nhật bao. Đoạn thẳng đứng ở góc dưới phải nối điểm thấp nhất vào phần còn lại của bao; đa giác trực giao trong~\cite {nguyen2022quickhull} cho phép có các đoạn thẳng như vậy.}}{7}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Minh hoạ bản QuickHull}}{8}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Minh hoạ bản Graham}}{10}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Sơ đồ hai chế độ chạy của hệ thống}}{12}{figure.caption.18}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Ma trận nhầm lẫn của YOLO11-l trên các cặp mặt nạ dự đoán và nhãn đã ghép. Mỗi hàng là phân bố lớp dự đoán trong một lớp nhãn.}}{15}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Hai kiểu dữ liệu dùng để đo tốc độ, minh hoạ với 100 điểm mỗi kiểu trong vùng $4000\times 4000$. Trái: điểm ngẫu nhiên theo phân bố đều trong hình vuông. Phải: điểm có góc ngẫu nhiên nằm trên đường tròn, sau đó làm tròn toạ độ về số nguyên.}}{16}{figure.caption.24}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Thời gian dựng bao theo số điểm; cả hai trục dùng thang logarit, tức các khoảng cách bằng nhau trên trục biểu diễn cùng một mức tăng theo tỉ lệ. Trái: phân bố đều; phải: trên đường tròn.}}{17}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Ba cặp xe trên nhãn chuẩn: hộp (đỏ) đè nhau, nhưng bao lồi trực giao (xanh) của hai xe tách rời.}}{18}{figure.caption.33}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Hộp (viền cam) và bao trực giao (viền xanh) dựng từ cùng đường biên mặt nạ nhãn của từng xe. Từ trái sang phải là ô tô, xe tải, xe buýt và xe máy. Vùng tô cam lần lượt chiếm $16{,}0\%$, $14{,}4\%$, $20{,}8\%$ và $35{,}0\%$ diện tích hộp.}}{20}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Đầu ra YOLO11-l kết hợp ByteTrack trên video giao thông ban đêm do nhóm cung cấp; bao được vẽ bằng bản Graham. Mỗi xe được hiển thị ID, lớp, độ tin cậy và vùng bao. Các số đếm ở góc trên là số đối tượng đang được hiển thị trong khung hình, không phải tổng số xe đi qua.}}{21}{figure.caption.42}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Hai ảnh chụp đầu ra trên video giao thông: bao $O_\beta $ ở $45^\circ $ (trái) và bao trực giao ở $90^\circ $ bằng bản Graham (phải). Hình minh họa đường bao được vẽ, không phải dữ liệu dùng để tính IoU trong Bảng~\ref {tab:beta45_iou}.}}{24}{figure.caption.48}%

@@ -99,7 +99,7 @@ def report_markdown(path, summary, example_paths):
     lines += ['', '## Giới hạn và file', '',
               'Bộ chọn có chủ đích, không đại diện ngẫu nhiên cho giao thông Việt Nam. Dễ là nhận xét trực quan tương đối.',
               'Split nguồn và số lớp xem selection.json. Chưa xác minh đầy đủ lịch sử huấn luyện của checkpoint nên chưa loại trừ khả năng trùng dữ liệu đã học.',
-              'Quy ước xe bán tải là truck; danh sách nhãn đã đổi so với nguồn ở datasets/pickup_relabel.csv. Bỏ bicycle ngoài phạm vi.',
+              'Xem README của bộ dữ liệu được chọn để biết quy ước nhãn xe bán tải. Bỏ bicycle ngoài phạm vi.',
               'Ảnh cùng video có tương quan dù không trùng pixel; không coi đây là 100 cảnh độc lập.',
               'AP bị giới hạn bởi confidence floor, NMS và max_det. Một số mask có thể thiếu/không sát vật thể ngay trong nguồn.',
               '`class_metrics.csv`, `difficulty_metrics.csv`, `per_image.csv`, `metrics.json`, `prediction_records.json` chứa số liệu.',

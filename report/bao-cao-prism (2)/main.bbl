@@ -1,0 +1,81 @@
+\begin{thebibliography}{10}
+
+\bibitem{nguyen2022quickhull}
+{Nguyen Kieu Linh}, {Phan Thanh An}, and {Tran Van Hoai}, ``A fast and
+  efficient algorithm for determining the connected orthogonal convex hulls,''
+  {\em Applied Mathematics and Computation}, vol.~429, p.~127183, 2022.
+
+\bibitem{redmon2016yolo}
+J.~Redmon, S.~Divvala, R.~Girshick, and A.~Farhadi, ``You only look once:
+  Unified, real-time object detection,'' in {\em Proceedings of the IEEE
+  Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.~779--788,
+  2016.
+
+\bibitem{yolo11}
+G.~Jocher and J.~Qiu, ``Ultralytics {YOLO11}.''
+  \url{https://github.com/ultralytics/ultralytics}, 2024.
+\newblock Thư viện sử dụng trong đồ án: Ultralytics 8.4.37; truy
+  cập ngày 10/11/2026.
+
+\bibitem{an2021ograham}
+{Phan Thanh An}, {Phong Thi Thu Huyen}, and {Nguyen Thi Le}, ``A modified
+  {G}raham's convex hull algorithm for finding the connected orthogonal convex
+  hull of a finite planar point set,'' {\em Applied Mathematics and
+  Computation}, vol.~397, p.~125889, 2021.
+
+\bibitem{obeta2026manuscript}
+{Phong Thi Thu Huyen}, ``The connected {$O_\beta$}-convex hull of a finite
+  planar point set: uniqueness, a {Graham}-type algorithm, and the interval of
+  uniqueness.'' Bản thảo, mã nguồn Algorithm 1 cung cấp cho đồ án,
+  2026.
+
+\bibitem{khanam2024yolov11}
+R.~Khanam and M.~Hussain, ``{YOLOv11}: An overview of the key architectural
+  enhancements.'' \url{https://arxiv.org/abs/2410.17725}, 2024.
+
+\bibitem{wang2026lggyoloseg}
+J.~Wang, Y.~Yu, G.~Yao, Z.~Qiu, and Z.~Sun, ``{LGG-YOLO-Seg}: A lightweight
+  real-time instance segmentation framework for low-grade graphite ore
+  sorting,'' {\em Electronics}, vol.~15, no.~14, p.~3012, 2026.
+
+\bibitem{ultralytics_arch}
+{Ultralytics}, ``Reference for ultralytics/nn/modules/block.py.''
+  \url{https://docs.ultralytics.com/reference/nn/modules/block/}.
+\newblock Tài liệu các khối C3k2, SPPF, C2PSA và Proto; truy cập ngày
+  10/11/2026.
+
+\bibitem{lin2014coco}
+T.-Y. Lin, M.~Maire, S.~Belongie, J.~Hays, P.~Perona, D.~Ramanan,
+  P.~Doll{\'a}r, and C.~L. Zitnick, ``Microsoft {COCO}: Common objects in
+  context,'' in {\em European Conference on Computer Vision (ECCV)},
+  pp.~740--755, 2014.
+
+\bibitem{eddy1977}
+W.~F. Eddy, ``A new convex hull algorithm for planar sets,'' {\em ACM
+  Transactions on Mathematical Software}, vol.~3, no.~4, pp.~398--403, 1977.
+
+\bibitem{oconvexhullcode}
+{Nguyen Kieu Linh}, ``{O-Convexhull}: mã nguồn {O-Quickhull}, {O-Graham} và
+  thuật toán {Montuno--Fournier}.''
+  \url{https://github.com/linhnk2109/O-Convexhull}, 2022.
+\newblock Truy cập 12/2026.
+
+\bibitem{alegria2018ohull}
+C.~Alegr{\'i}a-Galicia, D.~Orden, C.~Seara, and J.~Urrutia, ``On the
+  {$\mathcal{O}$}-hull of a planar point set,'' {\em Computational Geometry},
+  vol.~68, pp.~277--291, 2018.
+
+\bibitem{zhang2022bytetrack}
+Y.~Zhang, P.~Sun, Y.~Jiang, D.~Yu, F.~Weng, Z.~Yuan, P.~Luo, W.~Liu, and
+  X.~Wang, ``{ByteTrack}: Multi-object tracking by associating every detection
+  box,'' in {\em European Conference on Computer Vision (ECCV)}, pp.~1--21,
+  2022.
+
+\bibitem{roboflowvn}
+{Phan Ky Dat}, ``Vietnam traffic vehicle detection dataset (v1).'' Roboflow
+  Universe,
+  \url{https://universe.roboflow.com/phan-ky-dat/vietnam-traffic-vehicle-detectio/dataset/1},
+  2026.
+\newblock Giấy phép CC BY 4.0.
+
+\end{thebibliography}

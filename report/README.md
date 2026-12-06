@@ -1,6 +1,5 @@
-# Báo cáo cuối
+# Báo cáo đồ án
 
-- `overleaf/`: mã nguồn LaTeX và các hình của báo cáo; tệp chính `main.tex`.
-- `bao-cao-2026-12-02.zip`: bản ZIP để tải trực tiếp lên Overleaf, có cùng nội dung với `overleaf/`.
-
-Sau khi nhập ZIP vào Overleaf, chọn `main.tex` làm tệp chính. Bản này đã chuyển ma trận nhầm lẫn lên Chương 4; phụ lục A dẫn tới mã nguồn GitHub.
+- `overleaf/` chứa mã LaTeX và hình của bản cập nhật theo góp ý giảng viên. Chọn `main.tex` làm tệp chính và pdfLaTeX làm trình biên dịch.
+- Số liệu Bảng 4.2 nằm trong `../results/evaluation/model-selection-pickup-car.json`, theo quy ước xe bán tải thuộc lớp ô tô. Hai phép đo hình học được trình bày ở mức thiết kế thực nghiệm.
+- Các tệp ZIP trong thư mục này là những bản xuất trước đó.

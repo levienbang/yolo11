@@ -1,0 +1,32 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết quả đạt được}
+
+Đồ án tích hợp bao lồi trực giao vào đầu ra YOLO11-seg trên ảnh và video. Nhóm sử dụng hai bản cài đặt theo ý tưởng O-Quickhull và O-Graham do giảng viên cung cấp; video dùng ByteTrack để gắn ID.
+
+Kết quả chính:
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item \textbf{Chọn mô hình.} YOLO11-l có recall xe máy 65,3\%, cao hơn YOLO11-n (41,3\%), nên được chọn cho các thí nghiệm.
+  \item \textbf{CH1.} Hai bản cài đặt cho cùng bao trên đường biên xe thật; Graham nhanh hơn khoảng 1,4 lần theo trung vị và được chọn cho chuỗi xử lý. Đây không phải phép so với O-Quickhull gốc.
+  \item \textbf{CH2.} Trên nhãn chuẩn, tỉ lệ hộp giao ở cặp xe gần nhau không chạm giảm từ 60,0\% xuống 9,5\% khi dùng bao trực giao $90^\circ$. Trên dự đoán YOLO11-l, 36,0\% số cặp thuộc hai xe khác nhau có hộp giao lại có hai bao không giao. Các số này đo giao hình học, không đo khả năng YOLO phát hiện thêm xe.
+  \item \textbf{Độ cô đọng.} Bao giảm diện tích hộp trung vị 29,6\% ở xe máy và 20,9--22,5\% ở ba lớp còn lại.
+\end{itemize}
+
+\section{Hạn chế}
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng kết quả chưa cải thiện. Lượng dữ liệu còn ít so với số lượng tham số của mô hình; xe máy vẫn bị bỏ sót nhiều.
+  \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích; phép đo giao vùng làm trên ảnh tĩnh, chưa có video được gán nhãn số xe.
+  \item Nhóm chọn ngưỡng khoảng cách để xét hai xe gần nhau; kết quả có thể thay đổi khi chọn ngưỡng khác.
+  \item Chưa đo tốc độ toàn hệ thống; mã dựng bao bằng Python chưa tối ưu.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item \textbf{Đánh giá trên video:} gán nhãn số xe và ID để đo mức giao vùng và lỗi theo vết.
+  \item \textbf{Fine-tune YOLO11-seg} trên dữ liệu giao thông Việt Nam, nhất là xe máy; tách tập theo video.
+  \item \textbf{Tối ưu mã dựng bao} bằng C++ hoặc Numba.
+\end{enumerate}

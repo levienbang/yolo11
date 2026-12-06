@@ -1,0 +1,62 @@
+\contentsline {chapter}{Danh mục từ viết tắt}{vii}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Giới thiệu và đặt vấn đề}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Bối cảnh}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Bài toán và câu hỏi nghiên cứu}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Mục tiêu}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Phạm vi và giới hạn}{2}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Đóng góp của giảng viên hướng dẫn và của nhóm}{2}{section.1.5}%
+\contentsline {paragraph}{Giảng viên hướng dẫn.}{2}{section*.6}%
+\contentsline {paragraph}{Nhóm sinh viên.}{2}{section*.7}%
+\contentsline {section}{\numberline {1.6}Bố cục báo cáo}{3}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Cơ sở lý thuyết}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Tổng quan YOLO và phân đoạn thực thể với YOLO11-seg}{4}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Kiến trúc YOLO11-seg}{4}{subsection.2.1.1}%
+\contentsline {section}{\numberline {2.2}Bao lồi trực giao liên thông}{6}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Các khái niệm}{6}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Đường trực giao phải và điểm xa nhất}{8}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Thuật toán O-Quickhull}{9}{subsection.2.2.3}%
+\contentsline {paragraph}{Ghép bốn đường bậc thang (Mục~5.2 trong~\cite {nguyen2022quickhull}).}{9}{section*.11}%
+\contentsline {section}{\numberline {2.3}Bao $O_\beta $ và cách chọn góc}{10}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Theo vết trên video bằng ByteTrack}{10}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Độ đo đánh giá}{11}{section.2.5}%
+\contentsline {paragraph}{IoU: hai vùng trùng nhau bao nhiêu.}{11}{section*.13}%
+\contentsline {paragraph}{Đúng, sai và bỏ sót.}{11}{section*.14}%
+\contentsline {paragraph}{Precision, Recall và F1.}{11}{section*.15}%
+\contentsline {paragraph}{Hai ngưỡng có vai trò khác nhau.}{11}{section*.16}%
+\contentsline {chapter}{\numberline {3}Thiết kế và cài đặt hệ thống}{12}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Kiến trúc tổng thể}{12}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Cài đặt O-Quickhull}{13}{section.3.2}%
+\contentsline {paragraph}{Kiểm tra cài đặt.}{13}{section*.19}%
+\contentsline {section}{\numberline {3.3}Chi tiết cài đặt}{13}{section.3.3}%
+\contentsline {chapter}{\numberline {4}Thực nghiệm và đánh giá}{14}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Dữ liệu}{14}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Cấu hình thực nghiệm}{14}{section.4.2}%
+\contentsline {section}{\numberline {4.3}So sánh sơ bộ và chọn mô hình}{15}{section.4.3}%
+\contentsline {paragraph}{Phân loại của YOLO11-l.}{15}{section*.22}%
+\contentsline {section}{\numberline {4.4}So sánh hộp chữ nhật, bao lồi thường và bao lồi trực giao}{16}{section.4.4}%
+\contentsline {paragraph}{Cách làm.}{16}{section*.24}%
+\contentsline {paragraph}{Tiêu chí 1: nền thừa trên từng xe.}{16}{section*.25}%
+\contentsline {paragraph}{Tiêu chí 2: giữ khoảng trống giữa hai xe ở gần nhau.}{17}{section*.27}%
+\contentsline {paragraph}{Nhận xét.}{18}{section*.30}%
+\contentsline {section}{\numberline {4.5}Mức giao trên mặt nạ YOLO dự đoán}{18}{section.4.5}%
+\contentsline {paragraph}{Ghép dự đoán với nhãn.}{18}{section*.31}%
+\contentsline {paragraph}{Vấn đề.}{18}{section*.32}%
+\contentsline {paragraph}{Cách chọn cặp và tính tỉ lệ tách.}{18}{section*.33}%
+\contentsline {section}{\numberline {4.6}Mức giảm diện tích so với hộp theo loại xe}{19}{section.4.6}%
+\contentsline {paragraph}{Cách đo.}{19}{section*.35}%
+\contentsline {paragraph}{Ảnh hưởng của tập ảnh.}{19}{section*.38}%
+\contentsline {section}{\numberline {4.7}Kiểm tra bổ sung bao $O_\beta $ ở $\beta =\pi /4$}{20}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Minh hoạ trên video}{20}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Thảo luận}{21}{section.4.9}%
+\contentsline {paragraph}{Tiêu chí hình học và độ chính xác phân loại.}{21}{section*.41}%
+\contentsline {paragraph}{Vai trò của bao.}{21}{section*.42}%
+\contentsline {paragraph}{Giới hạn của đánh giá.}{21}{section*.43}%
+\contentsline {chapter}{\numberline {5}Kết luận và hướng phát triển}{22}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Kết quả đạt được}{22}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Hạn chế}{22}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Hướng phát triển}{22}{section.5.3}%
+\contentsline {chapter}{\numberline {A}Thông tin bổ sung}{24}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Mã nguồn và hướng dẫn chạy}{24}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Kết quả chi tiết}{24}{section.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Ảnh hưởng của ngưỡng độ tin cậy}{24}{subsection.A.2.1}%
+\contentsline {subsection}{\numberline {A.2.2}Ảnh chụp đầu ra video với hai góc dựng bao}{25}{subsection.A.2.2}%

@@ -1,0 +1,16 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Các khối của YOLO11-seg}}{6}{table.caption.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Đối chiếu hàm trong mã với bài báo}}{13}{table.caption.18}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Cấu hình chạy và đánh giá}}{14}{table.caption.20}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces So sánh YOLO11-n và YOLO11-l}}{15}{table.caption.21}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Tỉ lệ nền thừa của ba loại vùng}}{17}{table.caption.26}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Số cặp xe gần nhau có vùng giao nhau}}{17}{table.caption.28}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Mức giao trên dự đoán YOLO11-l}}{19}{table.caption.34}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Mức giảm diện tích so với hộp}}{19}{table.caption.36}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces IoU của bao $\beta =\pi /2$ và $\beta =\pi /4$ với mặt nạ}}{20}{table.caption.39}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Precision và Recall theo ngưỡng độ tin cậy}}{24}{table.caption.45}%

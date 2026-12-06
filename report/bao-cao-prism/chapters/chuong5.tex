@@ -1,0 +1,43 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Kết quả đạt được}
+
+Đồ án đã đưa bài toán tìm bao lồi trực giao liên thông vào ứng dụng phân đoạn phương tiện giao thông.
+
+\paragraph{Về lý thuyết.} Đồ án trình bày khái niệm tập lồi trực giao, bao lồi trực giao và bao lồi trực giao liên thông,
+cấu trúc bốn chuỗi bậc thang của bao và quan hệ bao hàm của bao với hình chữ nhật bao (Nhận xét~\ref{rem:inclusion}).
+Đồ án tham khảo các nghiên cứu O-Quickhull \cite{nguyen2022quickhull} và O-Graham \cite{an2021ograham}, đồng thời trình bày hai bản cài đặt thực tế của nhóm:
+bản O-Graham đạt $O(n\log n)$; bản QuickHull lấy cảm hứng từ O-Quickhull, nhanh khi bao ít đỉnh nhưng có trường hợp xấu $O(n^2\log n)$.
+
+\paragraph{Về sản phẩm.} Đồ án xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao.
+
+\paragraph{Về thực nghiệm.}
+\begin{itemize}
+  \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho mặt nạ tốt hơn YOLO11-n ở mọi chỉ số đã đo, rõ nhất ở recall xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
+  \item \textbf{CH1.} Hai bản cài đặt cho cùng một bao trên đường biên xe thật.
+        Bản Graham nhanh hơn khoảng 1,4 lần theo thời gian trung vị trên đường biên xe thật và khoảng 40 lần trên mẫu 10\,000 điểm nằm trên đường tròn. Nhóm chọn bản này cho chuỗi xử lý; kết quả không phải so sánh với O-Quickhull gốc.
+  \item \textbf{CH2.} Trên 540 đường biên nhãn chuẩn, góc $90^\circ$ giữ mọi bao liền một mảnh. Ở góc $45^\circ$, $3{,}5\%$ số bao bị đứt.
+        Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%,
+        và trên dự đoán YOLO11-l tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao (hộp: 0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh.
+        Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng so với giữ nguyên đầu ra YOLO.
+  \item \textbf{Độ cô đọng.} Khi dựng hộp và bao từ cùng mặt nạ nhãn, mức giảm diện tích hộp có trung vị $29{,}6\%$ ở xe máy và từ $20{,}9\%$ đến $22{,}5\%$ ở ba lớp còn lại (mục~\ref{sec:compactness}).
+\end{itemize}
+
+\section{Hạn chế}
+\begin{itemize}
+  \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng kết quả chưa cải thiện. Lượng dữ liệu còn ít so với số lượng tham số của mô hình; xe máy vẫn bị bỏ sót nhiều.
+  \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích; thí nghiệm tách/gộp làm trên ảnh tĩnh, chưa có video được gán nhãn số xe.
+  \item Nhóm chọn ngưỡng để xét hai xe gần nhau và thử các góc cách nhau $5^\circ$. Khoảng góc giữ bao liền được ước lượng từ các góc đã thử.
+  \item Chưa đánh giá tốc độ toàn chuỗi xử lý sau khi tích hợp ByteTrack.
+  \item Thuật toán viết bằng Python thuần, chưa tối ưu.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{enumerate}
+  \item \textbf{Đánh giá trên video:} gán nhãn số xe theo khung hình cho các video giao thông TP.HCM, đo tỉ lệ đè giả và lỗi đổi ID của ByteTrack khi dùng hộp và khi dùng bao.
+  \item \textbf{Tính $U(P)$ bằng công thức đóng} của bản thảo thay cho quét lưới, và chọn $\beta$ theo từng khung hình.
+  \item \textbf{Fine-tune mô hình} YOLO11-seg trên dữ liệu giao thông Việt Nam (đặc biệt là xe máy), với tách tập
+        huấn luyện/kiểm tra theo video.
+  \item \textbf{Cài đặt hiệu năng cao}: viết lại phần dựng bao bằng C++/Numba.
+\end{enumerate}

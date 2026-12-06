@@ -1,0 +1,97 @@
+\chapter{Thiết kế và cài đặt hệ thống}
+\label{chap:design}
+
+\section{Kiến trúc tổng thể}
+
+Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho từng ảnh hoặc từng khung hình video
+(Hình~\ref{fig:pipeline}). Trên video, thư viện Ultralytics kết hợp YOLO11-seg với ByteTrack để trả về hộp, lớp, độ tin cậy, ID và mặt nạ của từng xe. Phần dựng bao chỉ nhận tập điểm biên, nên có thể dùng với mô hình khác nếu mô hình đó cũng cung cấp mặt nạ đối tượng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[grp/.style={draw, dashed, rounded corners, inner sep=5pt}]
+  \node (in)   [blk] at (0,0)      {Ảnh / khung hình video};
+  \node (yolo) [bb]  at (0,-1.3)   {YOLO11-seg (large)\\ lọc 4 lớp, NMS};
+  \node (det)  [bb]  at (0,-2.6)   {Hộp, lớp, độ tin cậy\\ + mặt nạ từng đối tượng};
+  % Chế độ video
+  \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
+  \node (pv)   [nk]  at (-3.2,-5.9) {Đường biên mặt nạ\\ $\rightarrow$ tập điểm $P$\\ (thiếu mặt nạ: vẽ hộp)};
+  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao trực giao\\ hoặc bao $O_\beta$-lồi};
+  \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
+  % Chế độ đánh giá
+  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và dự đoán\\ trên ảnh (không theo vết)};
+  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm $\rightarrow$ hộp,\\ bao lồi, bao trực giao};
+  \node (ge)   [nk]  at (3.2,-7.4)  {Nền thừa từng xe;\\ cặp xe gần nhau};
+  \node (oe)   [hd]  at (3.2,-8.8)  {Tỉ lệ nền thừa,\\ số cặp có vùng giao};
+  \draw [arrow] (in) -- (yolo);
+  \draw [arrow] (yolo) -- (det);
+  \draw [arrow] (det.south) -- (trk.north);
+  \draw [arrow] (det.south) -- (pe.north);
+  \draw [arrow] (trk) -- (pv);
+  \draw [arrow] (pv) -- (hv);
+  \draw [arrow] (hv) -- (ov);
+  \draw [arrow] (pe) -- (he);
+  \draw [arrow] (he) -- (ge);
+  \draw [arrow] (ge) -- (oe);
+  \begin{scope}[on background layer]
+    \node [grp, fit=(trk)(ov), label={[font=\small\bfseries]below:Chế độ video}] {};
+    \node [grp, fit=(pe)(oe), label={[font=\small\bfseries]below:Chế độ đánh giá}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption[Hai chế độ chạy của hệ thống]{Sơ đồ hai chế độ chạy của hệ thống}
+\label{fig:pipeline}
+\end{figure}
+
+Hệ thống có hai chế độ chạy:
+\begin{enumerate}
+  \item \textbf{Chế độ video}: gọi \texttt{model.track()} để chạy YOLO11-seg cùng ByteTrack, rồi chỉ dựng bao cho các đối tượng
+        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{--algorithm} cho phép dựng bao lồi trực giao bằng O-Quickhull (\texttt{oquickhull}, mặc định) hoặc bao $O_\beta$ (\texttt{obeta -{}-beta}). Kết quả được vẽ ra video riêng cho từng loại bao và đặc trưng hình học của từng đối tượng được ghi ra CSV.
+  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá chất lượng mặt nạ để chọn mô hình, so sánh hộp chữ nhật, bao lồi thường và bao lồi trực giao với mặt nạ gốc (nền thừa từng xe, mức giao trên các cặp xe gần nhau), và đo mức giao trên mặt nạ YOLO dự đoán.
+\end{enumerate}
+
+\section{Cài đặt O-Quickhull}
+\label{sec:impl_hull}
+
+Tệp \texttt{src/vehicle\_pipeline/o\_quickhull.py} cài đặt Thuật toán~\ref{alg:oquickhull} và bước ghép ở Mục~5.2 của bài báo~\cite{nguyen2022quickhull}. Tên hàm bám theo ký hiệu của bài báo (Bảng~\ref{tab:oq_map}).
+
+\begin{table}[H]
+\centering
+\caption[Đối chiếu hàm trong mã với bài báo]{Đối chiếu hàm trong mã nguồn với bài báo~\cite{nguyen2022quickhull}}
+\label{tab:oq_map}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{9.6cm}}
+\toprule
+\textbf{Hàm} & \textbf{Nội dung trong bài báo} \\
+\midrule
+\texttt{orient(a, b, c)} & Định thức $\operatorname{orient}(a,b,c)$, công thức~\eqref{eq:orient} \\
+\texttt{right\_vertex(a, b)} & Đỉnh $v$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~9) \\
+\texttt{on\_right(p, a, v, b)} & $p$ nằm bên phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~10) \\
+\texttt{odist2(p, v)} & Bình phương $\operatorname{Odist}$, tức bình phương độ dài $[p,v]$ (Định nghĩa~11) \\
+\texttt{o\_quickhull(a, b, P\_ab)} & Hàm O-Quickhull (Algorithm~1) \\
+\texttt{eight\_points(P)} & Tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (Định nghĩa~7, Hình~5) \\
+\texttt{coch\_extreme\_points(P)} & Công thức ghép $\operatorname{COCH}(P)$ ở Mục~5.2 \\
+\texttt{coch\_polygon(P)} & Nối hai điểm cực biên liên tiếp bằng $[a,v]$ và $[v,b]$ (Bổ đề~3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Những điểm khác về mặt kỹ thuật so với cách viết trong bài báo:
+\begin{itemize}
+  \item Lời gọi đệ quy được thay bằng một ngăn xếp, để không vượt giới hạn độ sâu đệ quy của Python khi bao có nhiều điểm cực biên. Thứ tự các điểm trả về giống hệt cách viết đệ quy.
+  \item Điểm xa nhất được chọn theo bình phương độ dài $[p,v]$; phép bình phương không làm đổi điểm được chọn và tránh phép khai căn.
+  \item Bước tiền xử lý loại các điểm bên trong đa giác tạo bởi tám điểm đặc biệt không được làm riêng: tập $P_{q_iq'_i}$ được lấy trực tiếp theo Định nghĩa~10, nên các điểm đó không vào tập đầu vào của O-Quickhull.
+  \item Trục $y$ của ảnh hướng xuống, nên toạ độ được lật ($y\mapsto -y$) trước khi tính và lật lại sau khi tính, để các khái niệm trái, phải, cao, thấp đúng như trong bài báo.
+\end{itemize}
+
+\paragraph{Kiểm tra cài đặt.} Nhóm kiểm tra đầu ra theo bốn cách:
+(i) so với định nghĩa: vùng bao phải trùng tập các điểm lưới có điểm của $P$ ở cả bốn góc phần tư khi tập này liên thông, và phải liên thông, lồi trực giao, chứa $P$ (1\,000 tập điểm ngẫu nhiên có điểm trùng toạ độ);
+(ii) theo Bổ đề~5: tập điểm cực biên trả về phải bằng tập điểm tối đại $\mathcal{M}(P)$ tính bằng cách duyệt hết (300 tập ngẫu nhiên thoả (A));
+(iii) so với một cách dựng độc lập bằng sắp xếp và quét, chỉ dùng trong kiểm thử;
+(iv) trên dữ liệu thật: vùng bao trùng khớp ở cả 540 đường biên mặt nạ nhãn và 7\,887 mặt nạ do YOLO11-l dự đoán trên 100 ảnh đánh giá.
+Hai tiêu chí ở mục~\ref{sec:three_regions} được tính trực tiếp bằng O-Quickhull. Các số liệu vùng bao còn lại ở Chương~\ref{chap:exp} được tính trước khi nhóm chuyển sang cài đặt O-Quickhull theo bài báo; do vùng bao trùng khớp trên toàn bộ dữ liệu ở (iv), các số liệu này không thay đổi.
+
+\section{Chi tiết cài đặt}
+
+Hệ thống được viết bằng Python. Toạ độ điểm biên được ép về số nguyên và loại điểm trùng trước khi dựng bao; dãy đỉnh của bao được khép kín bằng cách lặp lại đỉnh đầu ở cuối dãy.
+Sau đó, hệ thống tính diện tích, chu vi, tỉ lệ lấp đầy so với hộp và số đỉnh của bao.
+Trên video, ID được lấy từ \texttt{result.boxes.id}; hộp, lớp, độ tin cậy và mặt nạ được đọc theo cùng chỉ số trong kết quả do Ultralytics trả về. Nhờ đó, bao được dựng từ mặt nạ tương ứng với ID đang hiển thị.
+
+Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ được chia cho chiều rộng và chiều cao ảnh để đưa về khoảng từ 0 đến 1): mỗi polygon được nhân với kích thước ảnh, làm tròn rồi tô thành mặt nạ tại độ phân giải gốc; ảnh có nhãn phương tiện chỉ ở dạng hộp bị loại.

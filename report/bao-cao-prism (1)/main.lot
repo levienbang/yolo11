@@ -1,0 +1,18 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Vai trò của các khối trong YOLO11-seg}}{5}{table.caption.7}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Khoá sắp xếp và hướng quét của bốn chuỗi}}{11}{table.caption.13}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces So sánh hai bản cài đặt được sử dụng}}{13}{table.caption.19}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Cấu hình inference và đánh giá (dùng chung cho mọi thí nghiệm trên ảnh)}}{14}{table.caption.20}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces So sánh sơ bộ hai mô hình: kích thước và chất lượng mặt nạ trên 100 ảnh Việt Nam (540 nhãn)}}{15}{table.caption.21}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Thời gian dựng bao (ms, trung vị 30 lượt) trên tập điểm tổng hợp}}{16}{table.caption.25}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Thời gian dựng bao trên 540 đường biên xe thật}}{17}{table.caption.26}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Tỉ lệ cặp xe gần nhau ($g=10$) có vùng biểu diễn giao nhau trên 278 cặp nhãn chuẩn}}{18}{table.caption.32}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Tỉ lệ cặp hai xe khác nhau có hai vùng biểu diễn không giao trên dự đoán YOLO11-l, $g=10$}}{19}{table.caption.36}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Độ cô đọng trên 540 mặt nạ nhãn. Mỗi ô số liệu ghi trung vị và khoảng từ tứ phân vị thứ nhất đến thứ ba trong ngoặc vuông. Mức giảm tính theo diện tích hộp.}}{19}{table.caption.38}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Trung vị IoU của bao với cùng mặt nạ nhãn chuẩn, trên 540 xe}}{20}{table.caption.41}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Precision / Recall của mặt nạ YOLO11-l theo ngưỡng độ tin cậy}}{24}{table.caption.47}%

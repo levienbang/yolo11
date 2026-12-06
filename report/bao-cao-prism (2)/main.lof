@@ -1,0 +1,15 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Kiến trúc YOLO11-seg}}{5}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Tám điểm đặc biệt và bốn đường bậc thang}}{8}{figure.caption.10}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Bao lồi thường và bao lồi trực giao của một tập điểm}}{10}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Hai chế độ chạy của hệ thống}}{12}{figure.caption.17}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Ma trận nhầm lẫn của YOLO11-l}}{16}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Minh hoạ hai tiêu chí so sánh ba loại vùng}}{18}{figure.caption.29}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Hộp và bao trực giao của bốn loại xe}}{19}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Đầu ra trên video ban đêm}}{20}{figure.caption.40}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Bao $\beta =\pi /4$ và $\beta =\pi /2$ trên video}}{25}{figure.caption.46}%

@@ -10,7 +10,7 @@ Thông tin xuất dataset gốc được giữ trong README.dataset.txt và READ
 Thay đổi từ nguồn: chọn 100 ảnh bằng kiểm tra trực quan, chỉ giữ ảnh có nhãn xe
 polygon hợp lệ, bỏ bicycle và đổi ID lớp về thứ tự phía trên. Không vẽ mask từ box.
 Ảnh và tọa độ polygon xe được giữ như nguồn.
-Quy ước của đồ án: xe bán tải là `truck`; 9 nhãn bán tải được đổi từ `car`, danh sách ở `../pickup_relabel.csv`.
+Quy ước hiện tại của bộ đánh giá này: xe bán tải là `car`. Chín nhãn bán tải đã được trả về lớp `car` theo dữ liệu nguồn. Tệp `../pickup_relabel.csv` ghi lại lần đổi sang `truck` trước đây; các kết quả đánh giá cũ sử dụng quy ước đó.
 
 - images/: 100 ảnh đã chọn.
 - labels/: 100 file nhãn polygon tương ứng.

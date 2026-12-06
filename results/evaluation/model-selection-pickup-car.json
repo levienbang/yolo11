@@ -1,0 +1,94 @@
+{
+  "YOLO11-n": {
+    "settings": {
+      "conf": 0.2,
+      "conf_floor": 0.001,
+      "imgsz": 960,
+      "device": "cpu",
+      "nms_iou": 0.7,
+      "max_det": 300,
+      "retina_masks": true,
+      "tracker": null
+    },
+    "model_sha256": "55ed65c56c91713d23e8402371c6c49a6fd84f257f7dce452e8d70e41dcbe152",
+    "manifest_sha256": "74db0812ba055f6d14915bf878ab9e85f1f2fb95473b9025df5a1c5919928c68",
+    "overall": {
+      "precision": 0.6534446764091858,
+      "recall": 0.5796296296296296,
+      "f1": 0.6143277723258096,
+      "tp": 313,
+      "fp": 166,
+      "fn": 227,
+      "gt": 540
+    },
+    "recall_mean_per_class": 0.6303260898921316,
+    "classes": {
+      "car": {
+        "recall": 0.7446808510638298,
+        "tp": 140,
+        "gt": 188
+      },
+      "truck": {
+        "recall": 0.594059405940594,
+        "tp": 60,
+        "gt": 101
+      },
+      "bus": {
+        "recall": 0.7692307692307693,
+        "tp": 20,
+        "gt": 26
+      },
+      "motorcycle": {
+        "recall": 0.41333333333333333,
+        "tp": 93,
+        "gt": 225
+      }
+    }
+  },
+  "YOLO11-l": {
+    "settings": {
+      "conf": 0.2,
+      "conf_floor": 0.001,
+      "imgsz": 960,
+      "device": "cpu",
+      "nms_iou": 0.7,
+      "max_det": 300,
+      "retina_masks": true,
+      "tracker": null
+    },
+    "model_sha256": "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872",
+    "manifest_sha256": "74db0812ba055f6d14915bf878ab9e85f1f2fb95473b9025df5a1c5919928c68",
+    "overall": {
+      "precision": 0.746615087040619,
+      "recall": 0.7148148148148148,
+      "f1": 0.7303689687795648,
+      "tp": 386,
+      "fp": 131,
+      "fn": 154,
+      "gt": 540
+    },
+    "recall_mean_per_class": 0.7341867873366714,
+    "classes": {
+      "car": {
+        "recall": 0.7925531914893617,
+        "tp": 149,
+        "gt": 188
+      },
+      "truck": {
+        "recall": 0.6831683168316832,
+        "tp": 69,
+        "gt": 101
+      },
+      "bus": {
+        "recall": 0.8076923076923077,
+        "tp": 21,
+        "gt": 26
+      },
+      "motorcycle": {
+        "recall": 0.6533333333333333,
+        "tp": 147,
+        "gt": 225
+      }
+    }
+  }
+}

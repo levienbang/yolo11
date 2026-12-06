@@ -1,0 +1,41 @@
+\chapter{Thông tin bổ sung}
+\section{Mã nguồn và hướng dẫn chạy}
+\label{app:run}
+
+Mã nguồn và hướng dẫn cài đặt, chạy chương trình được cung cấp tại GitHub:
+\url{https://github.com/levienbang/yolo11}.
+
+\section{Kết quả chi tiết}
+\label{app:results}
+
+\subsection{Ảnh hưởng của ngưỡng độ tin cậy}
+
+\begin{table}[H]
+\centering
+\caption{Precision / Recall của mặt nạ YOLO11-l theo ngưỡng độ tin cậy}
+\begin{tabular}{rc}
+\toprule
+Ngưỡng & Precision / Recall \\
+\midrule
+0,05 & 44,9\% / 79,4\% \\
+0,10 & 59,0\% / 75,4\% \\
+0,20 & 74,7\% / 71,5\% \\
+0,30 & 82,4\% / 66,7\% \\
+0,50 & 88,9\% / 55,0\% \\
+0,70 & 94,1\% / 38,5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngưỡng 0,20 được chọn làm điểm cân bằng giữa Precision và Recall.
+
+\subsection{Ảnh chụp đầu ra video với hai góc dựng bao}
+\label{app:beta_video}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{video_obeta45_screenshot.png}\hfill
+\includegraphics[width=0.48\linewidth]{video_ograham90_screenshot.png}
+\caption[Bao trên video ở góc $45^\circ$ và $90^\circ$]{Hai ảnh chụp đầu ra trên video giao thông: bao $O_\beta$ ở $45^\circ$ (trái) và bao trực giao ở $90^\circ$ bằng bản O-Graham (phải). Hình minh họa đường bao được vẽ, không phải dữ liệu dùng để tính IoU trong Bảng~\ref{tab:beta45_iou}.}
+\label{fig:obeta_45_demo}
+\end{figure}
+

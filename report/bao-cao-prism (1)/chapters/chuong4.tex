@@ -1,0 +1,359 @@
+\chapter{Thực nghiệm và đánh giá}
+\label{chap:exp}
+
+Chương này trả lời hai câu hỏi nêu ở mục~\ref{sec:questions}: Thí nghiệm 1 cho CH1 (tốc độ hai bản cài đặt) và Thí nghiệm 2 cho CH2 (mức giao hình học của hộp và bao khi hai xe gần nhau).
+Thí nghiệm 1 so sánh hai bản dựng bao trực giao trên cùng tập điểm. Thí nghiệm 2 dùng nhãn xe độc lập để đo mức giao của hộp và bao. Phần đo độ cô đọng bổ sung kết quả theo từng lớp xe trên ảnh tĩnh.
+
+% =====================================================================
+\section{Dữ liệu}
+\label{sec:data}
+
+Nguồn là bộ \emph{Vietnam Traffic Vehicle Detection} trên Roboflow Universe \cite{roboflowvn} (giấy phép CC BY 4.0):
+756 ảnh (601 huấn luyện, 126 kiểm định, 29 kiểm tra), được đưa về kích thước $640\times640$.
+Đồ án sử dụng bốn lớp: ô tô, xe tải, xe buýt và xe máy. Ảnh được trích từ nhiều video camera giao thông.
+
+Bộ đánh giá 100 ảnh được xây dựng từ bộ nguồn theo quy trình:
+\begin{enumerate}
+  \item Chỉ giữ ảnh mà \emph{mọi} nhãn phương tiện đều là polygon, tức đa giác mô tả đường viền xe; loại ảnh có nhãn chỉ ở dạng hộp và ảnh có nội dung điểm ảnh trùng nhau.
+  \item Quan sát từng ảnh để phân nhóm theo mức độ nhìn rõ phương tiện, dựa vào kích thước xe trong ảnh,
+        mức che khuất và việc xe bị cắt ở mép ảnh. Đây là nhận định thủ công của nhóm, không phải thang đo độ khó chuẩn hoá;
+        số lượng xe trong ảnh không được dùng làm tiêu chí phân nhóm.
+  \item Chọn 100 ảnh gồm 70 ảnh được nhóm đánh giá là dễ (xe chính rõ hình dạng, ít che khuất),
+        20 ảnh mức trung bình và 10 ảnh được đánh giá là khó (xe nhỏ, bị che khuất nhiều hoặc bị cắt ở mép ảnh).
+        Hình dạng nhãn được giữ nguyên.
+\end{enumerate}
+Bộ đánh giá gồm 100 ảnh và 540 phương tiện. Trong đánh giá YOLO11-seg ở Mục~\ref{sec:model_select}, nhóm xếp xe bán tải vào lớp ô tô. Số nhãn theo quy ước này là 188 ô tô, 101 xe tải, 26 xe buýt và 225 xe máy. Các bảng hình học theo lớp ở Mục~\ref{sec:compactness} và~\ref{sec:beta45_iou} giữ cách phân lớp của lượt đo ban đầu, gồm 179 ô tô và 110 xe tải.
+Ảnh lấy từ cả ba phần của bộ nguồn (74 huấn luyện, 20 kiểm định, 6 kiểm tra).
+
+Video minh hoạ do nhóm cung cấp quay cảnh giao thông ban đêm, gồm 1\,647 khung hình ở độ phân giải $1280\times720$. Video không có nhãn chuẩn và chỉ dùng để minh hoạ đầu ra.
+
+% =====================================================================
+\section{Cấu hình thực nghiệm}
+
+\begin{table}[H]
+\centering
+\caption{Cấu hình inference và đánh giá (dùng chung cho mọi thí nghiệm trên ảnh)}
+\label{tab:config}
+\begin{tabular}{ll}
+\toprule
+Tham số & Giá trị \\
+\midrule
+Kích thước ảnh đầu vào (\texttt{imgsz}) & 960 \\
+Ngưỡng độ tin cậy cho P/R/F1 (chọn mô hình) & 0,20 \\
+Ngưỡng độ tin cậy trong Thí nghiệm 2 & 0,25 \\
+Số phát hiện tối đa mỗi ảnh & 300 \\
+Lớp giữ lại & Ô tô, xe tải, xe buýt, xe máy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với \texttt{imgsz=960}, ảnh gốc $640\times640$ được phóng lên khi inference.
+Đồ án chưa khảo sát ảnh hưởng của kích thước đầu vào đến chất lượng và tốc độ.
+
+% =====================================================================
+\section{So sánh sơ bộ và chọn mô hình}
+\label{sec:model_select}
+
+Trong bảng so sánh, số tham số phản ánh lượng giá trị mà mô hình đã học; GFLOPs là số tỉ phép tính cho một lần xử lý ảnh ở kích thước được ghi trong bảng.
+
+Mặt nạ là đầu vào để dựng bao, nên mặt nạ kém thì bao cũng kém theo. Vì vậy, trước các thí nghiệm, nhóm so sánh kích thước và chất lượng mặt nạ của hai mô hình trên 100 ảnh Việt Nam, rồi chọn một mô hình cho phần còn lại của chương.
+
+\begin{table}[H]
+\centering
+\caption[Chất lượng mặt nạ của hai mô hình YOLO11-seg]{So sánh sơ bộ hai mô hình: kích thước và chất lượng mặt nạ trên 100 ảnh Việt Nam (540 nhãn)}
+\label{tab:model_select}
+\begin{tabular}{lrr}
+\toprule
+Chỉ số & YOLO11-n & YOLO11-l \\
+\midrule
+Số tham số & 2,88 triệu & 27,68 triệu \\
+Số phép tính (GFLOPs, ảnh $640\times640$) & 9,9 & 132,9 \\
+\midrule
+Precision gộp & 65,3\% & 74,7\% \\
+Recall gộp & 58,0\% & 71,5\% \\
+F1 gộp & 61,4\% & 73,0\% \\
+\midrule
+Recall ô tô & 74,5\% & 79,3\% \\
+Recall xe tải & 59,4\% & 68,3\% \\
+Recall xe buýt & 76,9\% & 80,8\% \\
+Recall xe máy & 41,3\% & 65,3\% \\
+Recall trung bình theo lớp & 63,0\% & 73,4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Recall gộp là tỉ lệ tính trên tổng số nhãn. Recall trung bình theo lớp là trung bình số học của Recall bốn lớp. Bảng~\ref{tab:model_select} dùng để chọn mô hình: mặt nạ là đầu vào để trích tập điểm, nên được so trực tiếp với nhãn chuẩn. YOLO11-l có chất lượng mặt nạ cao hơn YOLO11-n ở mọi chỉ số, cách biệt rõ nhất ở recall của lớp xe máy. Đổi lại, mô hình này nặng hơn nhiều, cả về số tham số lẫn số phép tính.
+Đồ án ưu tiên chất lượng mặt nạ hơn tốc độ nên chọn YOLO11-l cho toàn bộ các thí nghiệm sau. Đây chỉ là phép so sơ bộ để chọn mô hình, không phải đánh giá đầy đủ hai mô hình.
+
+\paragraph{Ma trận đầu ra YOLO11-l.}
+Hình~\ref{fig:vn_class} trình bày cùng 409 cặp mặt nạ dự đoán và nhãn chuẩn ở hai dạng. Các cặp được ghép theo IoU mặt nạ từ $0{,}50$ trở lên và không xét lớp khi ghép. Trong số các cặp đã ghép, 378 cặp có cùng lớp, tương ứng $92{,}4\%$.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{vn_yolo11l_confusion_count.pdf}
+\caption{Số trường hợp}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{vn_yolo11l_confusion_percent.pdf}
+\caption{Tỉ lệ theo lớp nhãn chuẩn}
+\end{subfigure}
+\caption[Ma trận nhầm lẫn của YOLO11-l]{Ma trận nhầm lẫn của YOLO11-l trên các cặp đã ghép. Hàng là lớp nhãn chuẩn, cột là lớp dự đoán. Hình (b) chuẩn hóa theo tổng số cặp đã ghép của từng hàng.}
+\label{fig:vn_class}
+\end{figure}
+
+% =====================================================================
+\section{Thời gian dựng bao}
+\label{sec:exp_speed}
+
+Chỉ đo thời gian dựng bao (gồm các bước đưa đầu vào và đầu ra về cùng quy ước cho cả hai bản cài đặt) với hai bản cài đặt ở mục~\ref{sec:impl_hull}. Kết quả chỉ dùng để so sánh hai bản cài đặt được giảng viên cung cấp. Trung vị là giá trị ở giữa khi xếp các kết quả từ nhỏ đến lớn (nếu có hai giá trị ở giữa thì lấy trung bình của chúng). Phép đo sử dụng hai loại đầu vào:
+\begin{itemize}
+  \item Tổng hợp: $n \in \{100, 500, 1\,000, 2\,000, 5\,000, 10\,000\}$ điểm nguyên trong vùng $4000\times4000$,
+        theo hai phân bố: \emph{đều} trong hình vuông (bao có ít đỉnh) và \emph{trên đường tròn} (hầu hết các điểm
+        đều là đỉnh bao, trường hợp xấu).
+  \item Đường biên thật: biên đầy đủ của 540 mặt nạ nhãn Việt Nam (12--1\,768 điểm, trung vị 165),
+        mỗi xe lấy trung vị 5 lượt.
+\end{itemize}
+
+Hình~\ref{fig:synthetic_distributions} minh hoạ hai kiểu dữ liệu tổng hợp: phân bố đều là các điểm được lấy ngẫu nhiên khắp vùng vuông, còn dữ liệu đường tròn chỉ có điểm trên đường viền tròn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{synthetic_point_distributions.png}
+\caption[Phân bố điểm của dữ liệu tổng hợp]{Hai kiểu dữ liệu dùng để đo tốc độ, minh hoạ với 100 điểm mỗi kiểu trong vùng $4000\times4000$. Trái: điểm ngẫu nhiên theo phân bố đều trong hình vuông. Phải: điểm có góc ngẫu nhiên nằm trên đường tròn, sau đó làm tròn toạ độ về số nguyên.}
+\label{fig:synthetic_distributions}
+\end{figure}
+
+
+
+\begin{table}[H]
+\centering
+\caption{Thời gian dựng bao (ms, trung vị 30 lượt) trên tập điểm tổng hợp}
+\label{tab:speed_syn}
+\begin{tabular}{rrrrr}
+\toprule
+\multirow{2}{*}{$n$} & \multicolumn{2}{c}{Phân bố đều} & \multicolumn{2}{c}{Trên đường tròn} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Bản QuickHull & O-Graham & Bản QuickHull & O-Graham \\
+\midrule
+100    & 0,27  & 0,29  & 0,65  & 0,32 \\
+500    & 1,41  & 1,31  & 9,02  & 1,43 \\
+1\,000 & 2,21  & 2,35  & 31,2  & 2,80 \\
+2\,000 & 3,79  & 4,59  & 101,7 & 5,54 \\
+5\,000 & 9,14  & 11,66 & 404,6 & 12,7 \\
+10\,000& 22,5  & 25,8  & 918,9 & 22,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Thời gian dựng bao trên 540 đường biên xe thật}
+\label{tab:speed_real}
+\begin{tabular}{lrrr}
+\toprule
+Bản cài đặt & Trung vị (ms) & Trung bình (ms) & Tổng 540 xe (ms) \\
+\midrule
+Bản QuickHull & 0,648 & 1,509 & 815 \\
+O-Graham          & \textbf{0,458} & \textbf{0,658} & \textbf{356} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{hull_speed.png}
+\caption[Thời gian dựng bao theo số điểm]{Thời gian dựng bao theo số điểm; cả hai trục dùng thang logarit, tức các khoảng cách bằng nhau trên trục biểu diễn cùng một mức tăng theo tỉ lệ. Trái: phân bố đều; phải: trên đường tròn.}
+\label{fig:speed}
+\end{figure}
+
+Từ các kết quả trên có thể rút ra:
+\begin{itemize}
+  \item Với phân bố đều, thời gian hai bản cài đặt gần nhau; bản QuickHull nhanh hơn một chút ở $n$ lớn.
+  \item Với điểm trên đường tròn, thời gian của bản QuickHull tăng nhanh hơn nhiều so với mức tăng của số điểm.
+        Thời gian O-Graham vẫn tăng gần theo tỉ lệ với số điểm nên nhanh hơn rõ rệt khi $n$ lớn.
+  \item Trên đường biên xe thật, bản O-Graham có thời gian trung vị và trung bình thấp hơn bản QuickHull.
+  \item Mỗi cấu hình tổng hợp dùng một tập điểm cố định, được tạo với cùng giá trị khởi tạo bộ sinh số ngẫu nhiên (hạt giống), nên 30 lượt đo phản ánh biến thiên thời gian trên đầu vào đó, không phải trên nhiều tập điểm.
+  \item Hai bản QuickHull và O-Graham cho cùng vùng bao trên 540 đường biên xe thật. Trên một số tập tổng hợp lớn (đường tròn từ 500 điểm, phân bố đều 10\,000 điểm), danh sách đỉnh của hai bản khác nhau; nguyên nhân chưa được phân tích.
+\end{itemize}
+
+% =====================================================================
+\section{Giao vùng giữa các xe ở gần nhau}
+\label{sec:exp_split}
+
+\subsection{Đặt vấn đề}
+
+Hộp bao là hình chữ nhật ôm toàn bộ điểm của một xe. Khi hai xe đi gần nhau (làn kề, xe máy len giữa ô tô, xe nối đuôi ở góc nghiêng), hộp của chúng có thể đè nhau dù hai xe không chạm nhau: phần đè chỉ là góc thừa của hộp.
+Vì bao thường ôm sát đường biên hơn hộp, nhóm kiểm tra xem dùng bao trực giao ở $90^\circ$ có giảm các trường hợp đè giả hay không.
+
+\Needspace{9\baselineskip}
+\subsection{Thiết lập}
+
+\Needspace{7\baselineskip}
+\paragraph{Cặp xe gần nhau.} Trên 100 ảnh có nhãn, mỗi polygon nhãn là một xe thật, nên mọi cặp nhãn là hai xe khác nhau một cách độc lập với hộp và bao.
+Trong thí nghiệm này, nhóm tự đặt ngưỡng $g$ để chọn cặp xe cần xét: hai mặt nạ nhãn được xếp vào nhóm gần nhau nếu khoảng cách giữa chúng không quá $g$ điểm ảnh. Nhóm dùng $g=10$ và thử thêm $g=5$, $g=20$.
+Với $g=10$ có 278 cặp, trong đó 68 cặp có mặt nạ nhãn chung điểm ảnh (gọi là cặp \emph{chạm nhau}) và 210 cặp không chạm nhau.
+
+\paragraph{Hai cách biểu diễn vùng.}
+\begin{itemize}
+  \item \textbf{Hộp.} Đo xem hai hộp có giao nhau không. Để so hình học trên cùng đầu vào, nhóm dựng hộp và bao từ cùng tập điểm biên của mỗi mặt nạ. Trên dữ liệu dự đoán, hộp YOLO là một mốc so sánh bổ sung vì mô hình trả về hộp này trực tiếp.
+  \item \textbf{Bao riêng.} Dựng một bao cho mỗi xe và đo xem hai bao có giao nhau không.
+\end{itemize}
+
+\paragraph{Tiêu chí.}
+$\rho_B$ và $\rho_H$ là tỉ lệ cặp xe gần nhau có hai hộp hoặc hai bao giao nhau. Trên dự đoán YOLO11-l (độ tin cậy $\ge 0{,}25$, \texttt{imgsz=960}), nhóm ghép dự đoán với nhãn bằng IoU mặt nạ $\ge 0{,}5$, không xét lớp, sao cho mỗi dự đoán ghép với tối đa một nhãn chuẩn và ngược lại; chỉ xét cặp dự đoán ghép với hai xe thật khác nhau. Giao vùng không phải là tiêu chí đủ để quyết định hai dự đoán thuộc cùng một xe, nên thí nghiệm không dùng nó để gộp hoặc đếm xe.
+
+\subsection{Kết quả trên nhãn chuẩn}
+
+\paragraph{Câu hỏi và cách tính.} Trên 210 cặp xe gần nhau nhưng mặt nạ không chạm, nhóm dựng hộp và bao từ cùng đường biên nhãn chuẩn rồi đếm số cặp có vùng giao. Hộp giao ở 126/210 cặp (60,0\%); bao trực giao giao ở 20/210 cặp (9,5\%). Phép đo này đánh giá vùng biểu diễn, không phải số xe YOLO phát hiện.
+
+\begin{table}[H]
+\centering
+\caption{Tỉ lệ cặp xe gần nhau ($g=10$) có vùng biểu diễn giao nhau trên 278 cặp nhãn chuẩn}
+\label{tab:split_gt}
+\begin{tabular}{lrr}
+\toprule
+Quy tắc & Mọi cặp & Cặp không chạm \\
+\midrule
+Hộp ($\rho_B$) & 69,8\% & 60,0\% \\
+Bao riêng, $\beta=90^\circ$ & \textbf{31,7\%} & \textbf{9,5\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:split_gt} cho thấy bao trực giao giảm tỉ lệ giao trên nhãn chuẩn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{split_merge_examples.png}
+\caption[Giao vùng của hộp và bao trực giao]{Ba cặp xe trên nhãn chuẩn: hộp (đỏ) đè nhau, nhưng bao lồi trực giao (xanh) của hai xe tách rời.}
+\label{fig:split_examples}
+\end{figure}
+
+\subsection{Kết quả trên dự đoán của YOLO11-l}
+
+\paragraph{Vấn đề.} Kết quả trên nhãn chuẩn chưa cho biết bao còn hữu ích khi đầu vào là mặt nạ dự đoán của YOLO. Nhóm xét riêng các cặp mà YOLO đã trả ra hai dự đoán, nhưng hộp của chúng giao nhau. Phép đo chỉ so mức giao của các vùng biểu diễn; nó không làm YOLO phát hiện thêm xe hay thay đổi số dự đoán.
+
+\paragraph{Cách chọn cặp và tính tỉ lệ tách.} Với $g=10$, có 160 cặp dự đoán được ghép với \emph{hai nhãn xe khác nhau}; 125 cặp trong đó có hộp YOLO giao nhau. Trên chính 125 cặp này, nhóm dựng một bao từ mặt nạ của mỗi dự đoán và đếm 45 cặp có hai bao không giao nhau. Vì thế tỉ lệ tách trong nhóm hộp YOLO đã giao là $45/125=36{,}0\%$. Tỉ lệ tách của hộp YOLO ở nhóm này bằng 0\% theo điều kiện chọn mẫu, không phải một kết quả độc lập.
+
+
+\begin{table}[H]
+\centering
+\caption{Tỉ lệ cặp hai xe khác nhau có hai vùng biểu diễn không giao trên dự đoán YOLO11-l, $g=10$}
+\label{tab:split_pred}
+\begin{tabular}{lrr}
+\toprule
+Biểu diễn & \shortstack{Không giao\\(160 cặp)} & \shortstack{Không giao khi\\hộp YOLO giao (125 cặp)} \\
+\midrule
+Hộp YOLO & 21,9\% & 0\% \\
+Hộp từ tập điểm & 26,9\% & 6,4\% \\
+Bao riêng, $\beta=90^\circ$ & \textbf{50,0\%} & \textbf{36,0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Khi hộp và bao dựng từ cùng tập điểm biên, có 117 cặp xe khác nhau mà hộp giao nhau. Bao trực giao tách được 37 cặp (31,6\%). Với mốc hộp YOLO, có 125 cặp xe khác nhau mà hộp giao nhau và bao trực giao tách được 45 cặp (36,0\%).
+Kết quả cùng chiều ở các ngưỡng khác: tách đúng khi hộp YOLO giao là 31,6\% ($g=5$, 117 cặp) và 38,0\% ($g=20$, 129 cặp).
+Trên nhãn chuẩn, tỉ lệ giao của cặp không chạm nhau giảm từ 73,9\% xuống 12,7\% ($g=5$) và từ 41,9\% xuống 6,1\% ($g=20$) khi thay hộp bằng bao trực giao.
+
+Kết quả của thí nghiệm chỉ nói về \emph{giao hình học} giữa các vùng biểu diễn. Số xe vẫn lấy từ các dự đoán của YOLO; đồ án không áp dụng quy tắc gộp dựa trên giao vùng.
+
+% =====================================================================
+\section{Diện tích vùng bao theo lớp xe}
+\label{sec:compactness}
+
+\paragraph{Cách đo.} Với từng polygon nhãn trong 100 ảnh, tô polygon để có mặt nạ $M$, rồi từ cùng đường biên ngoài dựng hộp chữ nhật song song với hai trục $B$ và bao lồi trực giao $H$ bằng O-Graham ($\beta=90^\circ$). Diện tích $A$ của mỗi vùng là số điểm ảnh được phủ, kể cả biên. Với cả 540 nhãn, phép đo kiểm tra được $M\subseteq H\subseteq B$ trên lưới điểm ảnh. Độ cô đọng được thể hiện qua hai tỷ số $A(B)/A(M)$ và $A(H)/A(M)$. Tỷ số $1{,}25$ cho biết vùng biểu diễn có diện tích lớn hơn mặt nạ $25\%$. Mức giảm tính riêng trên từng xe là $100[A(B)-A(H)]/A(B)$, tức phần trăm diện tích hộp được bỏ đi. Nhãn lớp có sẵn dùng để chia nhóm.
+
+\begin{table}[H]
+\centering
+\caption{Độ cô đọng trên 540 mặt nạ nhãn. Mỗi ô số liệu ghi trung vị và khoảng từ tứ phân vị thứ nhất đến thứ ba trong ngoặc vuông. Mức giảm tính theo diện tích hộp.}
+\label{tab:compactness}
+\small
+\begin{tabular}{lrccc}
+\toprule
+Lớp xe & Số mẫu & $A(B)/A(M)$ & $A(H)/A(M)$ & Mức giảm (\%) \\
+\midrule
+Ô tô   & 179 & 1,32 [1,25--1,46] & 1,01 [1,00--1,04] & 22,4 [16,4--29,2] \\
+Xe tải & 110 & 1,32 [1,21--1,50] & 1,02 [1,01--1,05] & 20,9 [14,2--30,0] \\
+Xe buýt & 26 & 1,39 [1,16--1,57] & 1,02 [1,01--1,09] & 22,5 [13,0--33,3] \\
+Xe máy & 225 & 1,53 [1,38--1,76] & 1,04 [1,01--1,13] & 29,6 [24,2--35,1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bao nằm trong hộp nên diện tích luôn nhỏ hơn hoặc bằng diện tích hộp. Bảng~\ref{tab:compactness} cho biết mức giảm quan sát được. Trung vị là $29{,}6\%$ ở xe máy và từ $20{,}9\%$ đến $22{,}5\%$ ở ba lớp còn lại. Hình~\ref{fig:compactness_examples} minh hoạ các vùng bị bỏ đi, chẳng hạn khoảng trống quanh phần đầu và đuôi xe máy nhìn nghiêng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{vehicle_compactness_examples.png}
+\caption[Vùng nền giảm theo lớp xe]{Hộp (viền cam) và bao trực giao (viền xanh) dựng từ cùng đường biên mặt nạ nhãn của từng xe. Từ trái sang phải là ô tô, xe tải, xe buýt và xe máy. Vùng tô cam lần lượt chiếm $16{,}0\%$, $14{,}4\%$, $20{,}8\%$ và $35{,}0\%$ diện tích hộp.}
+\label{fig:compactness_examples}
+\end{figure}
+
+\paragraph{Ảnh hưởng của tập ảnh.} Khi chỉ xét 70 ảnh được nhóm xếp mức dễ, trung vị mức giảm lần lượt là $20{,}3\%$ trên 90 ô tô, $18{,}9\%$ trên 86 xe tải, $15{,}3\%$ trên 12 xe buýt và $29{,}7\%$ trên 138 xe máy. Xe máy vẫn có trung vị cao nhất trong nhóm ảnh này. Kết quả trên xe buýt thay đổi rõ khi đổi tập ảnh và số mẫu còn ít.
+
+\Needspace{5\baselineskip}
+Phép đo dùng toàn bộ polygon hiện có. Một số polygon chỉ phủ một phần xe hoặc gán nhãn sai, và ngay cả ảnh dễ vẫn có thể chứa các xe bị che khuất. Do đó, các tỷ số mô tả hình học của vùng được gán nhãn trong ảnh. Phối cảnh, góc nhìn và mức che khuất có thể ảnh hưởng đến khác biệt giữa các lớp.
+
+\section{So sánh hình học ở góc $45^\circ$ và $90^\circ$}
+\label{sec:beta45_iou}
+
+Để so hình học giữa hai góc trên cùng đầu vào, nhóm dùng 540 mặt nạ nhãn chuẩn $M$ trong 100 ảnh. Từ cùng đường biên mỗi $M$, nhóm dựng bao trực giao $H_{90}$ bằng bản O-Graham và bao $O_\beta$ $H_{45}$ bằng mã được cung cấp. Hai đa giác đầu ra được tô trên lưới điểm ảnh; với mỗi góc, tính $\operatorname{IoU}(H,M)=|H\cap M|/|H\cup M|$. IoU cao hơn nghĩa là vùng bao tô lên gần mặt nạ nhãn hơn theo phép đo này. Mỗi xe đóng góp một giá trị ở mỗi góc; Bảng~\ref{tab:beta45_iou} ghi trung vị theo lớp. Mã chạy lại: \texttt{python scripts/compare\_beta45\_90\_iou.py}.
+
+\begin{table}[H]
+\centering
+\caption{Trung vị IoU của bao với cùng mặt nạ nhãn chuẩn, trên 540 xe}
+\label{tab:beta45_iou}
+\begin{tabular}{lrrr}
+\toprule
+Lớp xe & Số xe & Bao $90^\circ$ & Bao $45^\circ$ \\
+\midrule
+Ô tô & 179 & 0,988 & 0,985 \\
+Xe tải & 110 & 0,979 & 0,982 \\
+Xe buýt & 26 & 0,981 & 0,979 \\
+Xe máy & 225 & 0,961 & 0,979 \\
+\midrule
+Tất cả & 540 & 0,977 & 0,982 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ở bộ nhãn này, trung vị IoU của góc $45^\circ$ cao hơn khi gộp mọi lớp, nhưng không cao hơn ở ô tô và xe buýt. Trên từng xe, 247 bao ở $45^\circ$ có IoU cao hơn, 149 bao có IoU thấp hơn và 144 bao bằng bao $90^\circ$. Cả hai cách tô bao đều phủ hết các điểm ảnh của mặt nạ nhãn trong phép đo này. Kết quả chỉ đánh giá độ khớp với \emph{mặt nạ nhãn chuẩn}; hai ảnh chụp đầu ra video ở Phụ lục~\ref{app:beta_video} chỉ minh họa cách hiển thị, không dùng để tính IoU.
+
+\section{Minh hoạ trên video}
+\label{sec:qualitative}
+
+Hệ thống dùng YOLO11-l kết hợp ByteTrack có sẵn trong Ultralytics để gắn ID, rồi dựng bao cho các xe có ID và mặt nạ. Hình~\ref{fig:video} được chọn ở khoảng giây thứ 5,2 của video ban đêm, sau khi xử lý một đoạn liên tiếp 36 khung hình bằng YOLO11-l và ByteTrack; bao được vẽ bằng bản O-Graham. Đây là minh hoạ chức năng, không phải phép đánh giá độ chính xác theo vết hay tốc độ toàn hệ thống; video không có nhãn ID chuẩn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{video_preview_night.jpg}
+\caption[Minh họa vùng bao trên video ban đêm]{Đầu ra YOLO11-l kết hợp ByteTrack trên video giao thông ban đêm do nhóm cung cấp; bao được vẽ bằng bản O-Graham. Mỗi xe được hiển thị ID, lớp, độ tin cậy và vùng bao. Các số đếm ở góc trên là số đối tượng đang được hiển thị trong khung hình, không phải tổng số xe đi qua.}
+\label{fig:video}
+\end{figure}
+
+% =====================================================================
+\section{Thảo luận}
+\label{sec:discussion}
+
+\paragraph{Lựa chọn bản cài đặt.} Hai bản cài đặt cho cùng một bao trên dữ liệu thử, nên lựa chọn dựa trên tốc độ. Trong hai bản được khảo sát,
+nhóm chọn O-Graham vì nhanh hơn trên đường biên xe và không chậm đi khi bao nhiều đỉnh. Đây là so sánh giữa hai bản cài đặt được giảng viên cung cấp,
+không phải kết luận về O-Quickhull gốc: bài báo~\cite{nguyen2022quickhull} cho thấy O-Quickhull nhanh hơn O-Graham trên phần lớn dữ liệu họ thử.
+
+\paragraph{Vai trò của bao.} Bao không thay YOLO trong việc phát hiện hay phân loại. Ích lợi đo được là khi hộp của hai xe khác nhau đè nhau, khoảng một phần ba số cặp có hai bao riêng rời nhau, tức phần đè của hộp ở các cặp này chỉ nằm ngoài bao của xe.
+Góc $90^\circ$ giữ bao của từng xe liền một mảnh trên bộ nhãn.
+
+\begin{samepage}
+\paragraph{Giới hạn của đánh giá.}
+\begin{itemize}
+  \item Bộ 100 ảnh Việt Nam được chọn có chủ đích (70\% ảnh dễ), nhiều ảnh trích từ cùng một video nên có tương quan;
+        kết quả không đại diện ngẫu nhiên cho giao thông Việt Nam.
+  \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng chưa ghi nhận cải thiện. Các thí nghiệm chạy YOLO sử dụng mô hình huấn luyện sẵn.
+  \item Chưa khảo sát ảnh hưởng của kích thước đầu vào: ảnh $640\times640$ được phóng lên \texttt{imgsz=960} khi inference.
+  \item Nhãn còn một số lỗi chưa sửa, được phát hiện khi xem trực quan: bộ Việt Nam có 7 xe van được gán nhãn ô tô,
+        khoảng 34 polygon nghi chỉ phủ một phần xe (22 ca là xe máy) và 4 nhãn đặt nhầm lên táp-lô hoặc gương xe. Polygon thiếu làm giảm recall xe máy:
+        tính theo hộp, YOLO11-l đạt 61,8\% ở ngưỡng IoU 0,5 và 68,9\% ở ngưỡng 0,3.
+\end{itemize}
+\end{samepage}
