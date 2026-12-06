@@ -49,47 +49,6 @@ Hệ thống có hai chế độ chạy:
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 
-\section{Cài đặt O-Quickhull}
-\label{sec:impl_hull}
-
-Tệp \texttt{src/vehicle\_pipeline/o\_quickhull.py} cài đặt Thuật toán~\ref{alg:oquickhull} và bước ghép ở Mục~5.2 của bài báo~\cite{nguyen2022quickhull}. Tên hàm bám theo ký hiệu của bài báo (Bảng~\ref{tab:oq_map}).
-
-\begin{table}[H]
-\centering
-\caption{Đối chiếu hàm trong mã nguồn với bài báo~\cite{nguyen2022quickhull}}
-\label{tab:oq_map}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{9.6cm}}
-\toprule
-\textbf{Hàm} & \textbf{Nội dung trong bài báo} \\
-\midrule
-\texttt{orient(a, b, c)} & Định thức $\operatorname{orient}(a,b,c)$, công thức~\eqref{eq:orient} \\
-\texttt{right\_vertex(a, b)} & Đỉnh $v$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~9) \\
-\texttt{on\_right(p, a, v, b)} & $p$ nằm bên phải $\mathcal{L}^v_R(a,b)$ (Định nghĩa~10) \\
-\texttt{odist2(p, v)} & Bình phương $\operatorname{Odist}$, tức bình phương độ dài $[p,v]$ (Định nghĩa~11) \\
-\texttt{o\_quickhull(a, b, P\_ab)} & Hàm O-Quickhull (Algorithm~1) \\
-\texttt{eight\_points(P)} & Tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (Định nghĩa~7, Hình~5) \\
-\texttt{coch\_extreme\_points(P)} & Công thức ghép $\operatorname{COCH}(P)$ ở Mục~5.2 \\
-\texttt{coch\_polygon(P)} & Nối hai điểm cực biên liên tiếp bằng $[a,v]$ và $[v,b]$ (Bổ đề~3) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Những điểm khác về mặt kỹ thuật so với cách viết trong bài báo:
-\begin{itemize}
-  \item Lời gọi đệ quy được thay bằng một ngăn xếp, để không vượt giới hạn độ sâu đệ quy của Python khi bao có nhiều điểm cực biên. Thứ tự các điểm trả về giống hệt cách viết đệ quy.
-  \item Điểm xa nhất được chọn theo bình phương độ dài $[p,v]$; phép bình phương không làm đổi điểm được chọn và tránh phép khai căn.
-  \item Bước tiền xử lý loại các điểm bên trong đa giác tạo bởi tám điểm đặc biệt không được làm riêng: tập $P_{q_iq'_i}$ được lấy trực tiếp theo Định nghĩa~10, nên các điểm đó không vào tập đầu vào của O-Quickhull.
-  \item Trục $y$ của ảnh hướng xuống, nên toạ độ được lật ($y\mapsto -y$) trước khi tính và lật lại sau khi tính, để các khái niệm trái, phải, cao, thấp đúng như trong bài báo.
-\end{itemize}
-
-\paragraph{Kiểm tra cài đặt.} Nhóm kiểm tra đầu ra theo bốn cách:
-(i) so với định nghĩa: vùng bao phải trùng tập các điểm lưới có điểm của $P$ ở cả bốn góc phần tư khi tập này liên thông, và phải liên thông, lồi trực giao, chứa $P$ (1\,000 tập điểm ngẫu nhiên có điểm trùng toạ độ);
-(ii) theo Bổ đề~5: tập điểm cực biên trả về phải bằng tập điểm tối đại $\mathcal{M}(P)$ tính bằng cách duyệt hết (300 tập ngẫu nhiên thoả (A));
-(iii) so với một cách dựng độc lập bằng sắp xếp và quét, chỉ dùng trong kiểm thử;
-(iv) trên dữ liệu thật: vùng bao trùng khớp ở cả 540 đường biên mặt nạ nhãn và 7\,887 mặt nạ do YOLO11-l dự đoán trên 100 ảnh đánh giá.
-Các số liệu về vùng bao ở Chương~\ref{chap:exp} được tính trước khi nhóm chuyển sang cài đặt O-Quickhull theo bài báo; do vùng bao trùng khớp trên toàn bộ dữ liệu ở (iv), các số liệu này không thay đổi.
-Các số liệu tách/gộp kế thừa từ phiên bản trước dùng mã Graham; phép đối chiếu ở (iv) xác nhận vùng bao của từng mặt nạ, còn các quy tắc và mẫu số đánh giá tách/gộp được trình bày riêng ở mục~\ref{sec:exp_split}.
-
 \section{Chi tiết cài đặt}
 
 Hệ thống được viết bằng Python. Toạ độ điểm biên được ép về số nguyên và loại điểm trùng trước khi dựng bao; dãy đỉnh của bao được khép kín bằng cách lặp lại đỉnh đầu ở cuối dãy.
