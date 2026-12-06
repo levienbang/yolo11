@@ -8,6 +8,14 @@
 
 YOLO11-seg nhận dạng ô tô, xe tải, xe buýt, xe máy (lớp COCO `car`, `truck`, `bus`, `motorcycle`); từ mặt nạ mỗi xe, chương trình dựng bao lồi trực giao liên thông bằng thuật toán O-Quickhull (Nguyen Kieu Linh, Phan Thanh An, Tran Van Hoai, *Applied Mathematics and Computation* 429 (2022) 127183), cài đặt theo giả mã của bài báo trong `src/vehicle_pipeline/o_quickhull.py`. Tuỳ chọn `--algorithm obeta --beta 45` dựng bao $O_\beta$ bằng mã do nhóm hướng dẫn cung cấp.
 
+## Báo cáo hiện hành
+
+- [PDF báo cáo (38 trang)](report/bao-cao-2026-12-06.pdf).
+- [Nguồn LaTeX tương ứng (ZIP)](report/bao-cao-2026-12-06-latex.zip).
+- Tệp chính để biên dịch: [report/overleaf/main.tex](report/overleaf/main.tex), dùng pdfLaTeX.
+
+Các thư mục `bao-cao-prism*` là bản lưu cũ. Xem [hướng dẫn báo cáo](report/README.md).
+
 ## Cài đặt
 
 Cần Python 3.11 (Windows hoặc macOS).
