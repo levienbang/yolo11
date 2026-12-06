@@ -59,10 +59,12 @@ def hull_panels(vs, out):
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.2))
     for ax, v, t in zip(axes, (car, moto, bad), titles):
         c = v['contour']
-        ax.fill(c[:, 0], c[:, 1], color=LIGHT, label='mặt nạ nhãn')
+        lo, hi = c.min(axis=0), c.max(axis=0)
+        box = np.array([lo, [hi[0], lo[1]], hi, [lo[0], hi[1]], lo])
+        ax.plot(box[:, 0], box[:, 1], color=GRAY, lw=1.1, ls='--', label='hộp chữ nhật')
         h90 = compute_hull(c, 'oquickhull'); h45 = compute_hull(c, 'obeta', 45)
-        ax.plot(h90[:, 0], h90[:, 1], color=NAVY, lw=1.4, label='bao π/2')
-        ax.plot(h45[:, 0], h45[:, 1], color=YELLOW, lw=1.6, label='bao π/4')
+        ax.plot(h90[:, 0], h90[:, 1], color=NAVY, lw=1.4, label='bao trực giao')
+        ax.plot(h45[:, 0], h45[:, 1], color=YELLOW, lw=1.6, label='beta hull (β = π/4)')
         ax.set_title(t, fontsize=11); ax.invert_yaxis(); ax.set_aspect('equal'); ax.axis('off')
     fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, fontsize=10, ncol=3, loc='lower center')
     fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(out / 'beta_hulls.png', dpi=200); plt.close(fig)

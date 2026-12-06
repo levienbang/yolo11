@@ -23,7 +23,7 @@ tiêu biểu là O-Graham \cite{an2021ograham} và O-Quickhull \cite{nguyen2022q
 Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và mặt nạ; mặt nạ là dữ liệu thô dùng để trích tập điểm biên $P$.
 Báo cáo so sánh sơ bộ YOLO11-n và YOLO11-l rồi chọn YOLO11-l cho các phép đo sau.
 Khi hộp bao của hai xe đè lên nhau, phần nền thừa trong hộp có thể dẫn tới gộp nhầm khi hậu xử lý (đếm xe, theo vết).
-Bao lồi trực giao và tổng quát hơn là bao $O_\beta$-lồi liên thông ($\beta$-hull) ôm sát tập điểm hơn, nên được khảo sát như một biểu diễn thay thế cho hộp.
+Bao lồi trực giao và tổng quát hơn là beta hull liên thông ôm sát tập điểm hơn, nên được khảo sát như một biểu diễn thay thế cho hộp.
 Các thí nghiệm về đặc trưng hình dạng chỉ khảo sát thông tin phân loại của bao; hệ thống vẫn dùng nhãn lớp do YOLO trả về.
 
 \section{Bài toán và câu hỏi nghiên cứu}
@@ -35,13 +35,13 @@ Cho một ảnh (hoặc một khung hình video) giao thông Việt Nam. Với m
   \item xuất hai sản phẩm: hình chữ nhật bao do YOLO trả về và bao lồi trực giao dựng từ $P$;
   \item với các cặp xe đi gần nhau, quyết định tách hay gộp dựa trên hộp hoặc dựa trên bao, rồi so với số xe thật;
   \item trên video, gán định danh (ID) cho từng phương tiện qua các khung hình bằng ByteTrack;
-  \item mở rộng: dựng bao $O_\beta$ với $\beta=\pi/4$ và khảo sát đặc trưng hình dạng của bao.
+  \item mở rộng: dựng beta hull với $\beta=\pi/4$ và khảo sát đặc trưng hình dạng của bao.
 \end{enumerate}
 
 Báo cáo trả lời ba câu hỏi (CH):
 \begin{enumerate}
   \item[CH1.] So với hình chữ nhật bao, bao lồi trực giao bớt được bao nhiêu nền thừa và phần chồng lấn giữa các xe đứng gần nhau; khi hộp của hai xe đè nhau, dùng bao có giúp quyết định tách/gộp đúng hơn không?
-  \item[CH2.] Với $\beta=\pi/4$, bao $O_\beta$ có duy nhất trên xe thật không, và cần chọn $\beta$ thế nào để bao của một xe không tự tách làm hai?
+  \item[CH2.] Với $\beta=\pi/4$, beta hull có duy nhất trên xe thật không, và cần chọn $\beta$ thế nào để bao của một xe không tự tách làm hai?
   \item[CH3.] Đặc trưng hình dạng lấy từ bao ($\pi/2$ và $\pi/4$) có giúp phân biệt bốn loại xe hơn đặc trưng của hình chữ nhật không?
 \end{enumerate}
 
@@ -51,8 +51,8 @@ Bao không sửa được lỗi phát hiện của YOLO. CH3 là thí nghiệm t
 \section{Mục tiêu}
 
 Đồ án nhằm xây dựng và đánh giá một chuỗi xử lý nhận dạng, phân đoạn phương tiện bằng YOLO11-seg và biểu diễn vùng xe bằng bao lồi trực giao.
-Về lý thuyết, đồ án trình bày tập lồi trực giao, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, bao $O_\beta$-lồi liên thông cùng khoảng duy nhất $U(P)$, mô hình YOLO11-seg và các độ đo IoU, Precision, Recall, F1.
-Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy được trên ảnh và video, cho ra hai sản phẩm (hình chữ nhật bao và bao lồi trực giao) và tuỳ chọn bao $O_\beta$ (tham số \texttt{-{}-beta}); kèm bộ kiểm thử tự động cho phần dựng bao và bộ thí nghiệm biểu diễn vùng, tách/gộp trên dữ liệu giao thông Việt Nam.
+Về lý thuyết, đồ án trình bày tập lồi trực giao, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, beta hull liên thông cùng khoảng duy nhất $U(P)$, mô hình YOLO11-seg và các độ đo IoU, Precision, Recall, F1.
+Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy được trên ảnh và video, cho ra hai sản phẩm (hình chữ nhật bao và bao lồi trực giao) và tuỳ chọn beta hull (tham số \texttt{-{}-beta}); kèm bộ kiểm thử tự động cho phần dựng bao và bộ thí nghiệm biểu diễn vùng, tách/gộp trên dữ liệu giao thông Việt Nam.
 
 \section{Phạm vi và giới hạn}
 \begin{itemize}
@@ -68,17 +68,17 @@ Về sản phẩm, đồ án xây dựng chuỗi xử lý bằng Python chạy �
 \paragraph{Giảng viên hướng dẫn.}
 \begin{itemize}
   \item \textbf{GS.~Phan Thành An}: định hướng đề tài dùng bao lồi trực giao liên thông cho bài toán nhận dạng phương tiện; là đồng tác giả của O-Graham~\cite{an2021ograham} và O-Quickhull~\cite{nguyen2022quickhull}; đề xuất thay $\beta=\pi/2$ bằng $\beta=\pi/4$ và nhận dạng các loại xe theo bao này; yêu cầu phần mềm có hướng dẫn cài đặt, dữ liệu chạy thử, danh sách thư viện kèm giấy phép, và ghi người hướng dẫn, lớp, trường, email liên hệ ở đầu mã nguồn.
-  \item \textbf{TS.~Phong Thị Thu Huyền}: đồng tác giả của O-Graham~\cite{an2021ograham}; hướng dẫn về bao $O_\beta$ (beta-hull). % TODO: nhóm kiểm tra và bổ sung phần hướng dẫn cụ thể của cô.
+  \item \textbf{TS.~Phong Thị Thu Huyền}: đồng tác giả của O-Graham~\cite{an2021ograham}; hướng dẫn về beta hull. % TODO: nhóm kiểm tra và bổ sung phần hướng dẫn cụ thể của cô.
   \item \textbf{ThS.~Trần Anh Dũng}: đề xuất tổ chức bước nhận dạng trên video thành hai sản phẩm (vẽ xe bằng hình chữ nhật bao và bằng bao lồi trực giao, không vẽ dữ liệu thô); góp ý trình bày báo cáo (lý thuyết và thuật toán theo đúng bài báo, thống nhất tên thuật toán, số liệu trung thực); đề xuất hai hướng ứng dụng bao: phân loại phương tiện bằng đặc trưng trích từ bao (tỉ lệ diện tích bao trên vùng thực, hai đường chéo của bao, phân bố diện tích bao theo các góc phần tư) và tách hai phương tiện chồng lấn, kèm tài liệu tham khảo về tiêu chí đánh giá.
-  \item Nhóm hướng dẫn cung cấp bản thảo và mã nguồn thuật toán dựng bao $O_\beta$~\cite{obeta2026}; nhóm sinh viên dùng nguyên phần thuật toán này.
+  \item Nhóm hướng dẫn cung cấp bản thảo và mã nguồn thuật toán dựng beta hull~\cite{obeta2026}; nhóm sinh viên dùng nguyên phần thuật toán này.
 \end{itemize}
 
-\paragraph{Nhóm sinh viên.} Cài đặt O-Quickhull theo bài báo~\cite{nguyen2022quickhull} và kiểm thử; xây dựng chuỗi xử lý YOLO11-seg, ByteTrack và dựng bao trên ảnh, video; ghép mã $O_\beta$ vào chuỗi xử lý; chuẩn bị bộ 100 ảnh có nhãn, thực hiện các thí nghiệm và viết báo cáo.
+\paragraph{Nhóm sinh viên.} Cài đặt O-Quickhull theo bài báo~\cite{nguyen2022quickhull} và kiểm thử; xây dựng chuỗi xử lý YOLO11-seg, ByteTrack và dựng bao trên ảnh, video; ghép mã beta hull vào chuỗi xử lý; chuẩn bị bộ 100 ảnh có nhãn, thực hiện các thí nghiệm và viết báo cáo.
 
 \section{Bố cục báo cáo}
 \begin{itemize}
   \item \textbf{Chương~\ref{chap:intro}} giới thiệu bối cảnh, bài toán, mục tiêu và phạm vi.
-  \item \textbf{Chương~\ref{chap:theory}} trình bày cơ sở lý thuyết: YOLO11-seg, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, bao $O_\beta$, ByteTrack để gắn ID trên video và các độ đo đánh giá.
+  \item \textbf{Chương~\ref{chap:theory}} trình bày cơ sở lý thuyết: YOLO11-seg, bao lồi trực giao liên thông và thuật toán O-Quickhull theo bài báo~\cite{nguyen2022quickhull}, beta hull, ByteTrack để gắn ID trên video và các độ đo đánh giá.
   \item \textbf{Chương~\ref{chap:design}} mô tả thiết kế hệ thống và cách cài đặt O-Quickhull.
   \item \textbf{Chương~\ref{chap:exp}} trình bày dữ liệu, thực nghiệm và thảo luận kết quả.
   \item \textbf{Chương~\ref{chap:conclusion}} kết luận và đề xuất hướng phát triển.

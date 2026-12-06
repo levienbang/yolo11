@@ -1,7 +1,7 @@
 \chapter{Thực nghiệm và đánh giá}
 \label{chap:exp}
 
-Chương này trả lời ba câu hỏi ở mục~\ref{sec:questions}: mục~\ref{sec:exp_shape} so sánh bao với hình chữ nhật và mục~\ref{sec:exp_split} kiểm tra tách/gộp khi hộp của hai xe đè nhau; mục~\ref{sec:exp_beta} khảo sát tính duy nhất của bao $O_\beta$ và thăm dò đặc trưng hình dạng để phân loại xe.
+Chương này trả lời ba câu hỏi ở mục~\ref{sec:questions}: mục~\ref{sec:exp_shape} so sánh bao với hình chữ nhật và mục~\ref{sec:exp_split} kiểm tra tách/gộp khi hộp của hai xe đè nhau; mục~\ref{sec:exp_beta} khảo sát tính duy nhất của beta hull và thăm dò đặc trưng hình dạng để phân loại xe.
 Chất lượng được đo trên 100 ảnh giao thông Việt Nam có nhãn, với YOLO11-l được chọn ở bước so sánh sơ bộ (mục~\ref{sec:model_select}).
 Video không có nhãn nên chỉ dùng để minh hoạ.
 
@@ -94,9 +94,17 @@ xe van và xe gầm cao; các ca xe tải $\rightarrow$ xe buýt chủ yếu là
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{vn_large_confusion.png}
-\caption{Ma trận nhầm lẫn của mặt nạ YOLO (YOLO11-l), chuẩn hoá theo hàng. Hàng ``nền'' là phân bố các dự đoán thừa theo lớp.
-}
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{vn_yolo11l_confusion_count.pdf}
+\caption{Số lượng}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{vn_yolo11l_confusion_percent.pdf}
+\caption{Tỉ lệ theo hàng}
+\end{subfigure}
+\caption{Ma trận nhầm lẫn của YOLO11-l trên các cặp mặt nạ đã ghép.}
 \label{fig:vn_class}
 \end{figure}
 
@@ -136,12 +144,12 @@ Số đỉnh trong bảng là giá trị trung bình trên từng xe; không tí
 Trên toàn bộ 540 xe, hình chữ nhật dùng 4 đỉnh; bao lồi thường dùng trung bình 17,8 đỉnh; bao trực giao dùng 96,2 đỉnh.
 Bao trực giao có IoU cao hơn nhưng cần nhiều đỉnh hơn để mô tả các đoạn bậc thang.
 
-Hình~\ref{fig:real_vehicle} minh hoạ trên nhãn của một xe máy. Nhãn này không bao trọn người lái, nên hình chỉ phản ánh độ khớp về hình học với nhãn đã cho.
+Hình~\ref{fig:real_vehicle} minh hoạ ba vùng được dựng từ cùng tập điểm biên của một xe máy.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{hull_real_vehicle.png}
-\caption{Bốn cách biểu diễn vùng của cùng một xe máy trong bộ dữ liệu Việt Nam}
+\caption{Hộp chữ nhật, bao lồi thường và bao lồi trực giao của cùng một xe máy.}
 \label{fig:real_vehicle}
 \end{figure}
 
@@ -162,7 +170,7 @@ Cách biểu diễn & Điểm ảnh bị $\ge 2$ xe phủ & Cặp xe có vùng g
 \midrule
 Hình chữ nhật bao & 4,6\% & 211 / 2\,010 (10,5\%) \\
 Bao trực giao $\pi/2$ & 1,26\% & 88 / 2\,010 (4,4\%) \\
-Bao $O_\beta$, $\beta=\pi/4$ & 1,24\% & 89 / 2\,010 (4,4\%) \\
+Beta hull, $\beta=\pi/4$ & 1,24\% & 89 / 2\,010 (4,4\%) \\
 Mặt nạ nhãn & 0,65\% & 68 / 2\,010 (3,4\%) \\
 \bottomrule
 \end{tabular}
@@ -289,13 +297,10 @@ Trên nhãn chuẩn, tỉ lệ giao của cặp không chạm nhau giảm từ 7
 Mọi quy tắc gộp đã thử đều làm sai số đếm tăng so với giữ nguyên đầu ra; bao riêng là quy tắc làm tăng ít nhất. Kết quả của thí nghiệm vì vậy là về \emph{giao hình học} giữa các xe, chưa phải một quy tắc đếm xe tốt hơn.
 
 % =====================================================================
-\section{Bao $O_\beta$ với $\beta=\pi/4$}
+\section{Beta hull với $\beta=\pi/4$}
 \label{sec:exp_beta}
 
-Thí nghiệm dùng lại 540 xe có mặt nạ nhãn. Đường biên được lấy bằng \texttt{cv2.findContours} với \texttt{CHAIN\_APPROX\_NONE},
-tức giữ mọi điểm ảnh trên biên. Nếu dùng \texttt{CHAIN\_APPROX\_SIMPLE}, các đoạn biên chéo chỉ còn hai đầu mút và bao có thể
-mất tính duy nhất vì cách lấy điểm, không phải vì hình dạng xe. Lệnh chạy lại: \texttt{python scripts/beta\_experiments.py};
-số liệu tham chiếu nằm trong \texttt{results/beta/}.
+Thí nghiệm dùng lại 540 xe có mặt nạ nhãn, giữ mọi điểm ảnh trên đường biên. Nếu chỉ giữ hai đầu mút của các đoạn biên chéo, beta hull có thể mất tính duy nhất do cách lấy điểm.
 
 \subsection{Tính duy nhất (CH2)}
 
@@ -305,7 +310,7 @@ Hình~\ref{fig:beta_unique} và Bảng~\ref{tab:beta_unique} cho kết quả.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{beta_uniqueness.png}
-\caption{Tỉ lệ xe có bao $O_\beta$ duy nhất theo $\beta$, 540 xe có nhãn. Hai vạch dọc đánh dấu $45^\circ$ và $90^\circ$.}
+\caption{Tỉ lệ xe có beta hull duy nhất theo $\beta$, 540 xe có nhãn. Hai vạch dọc đánh dấu $45^\circ$ và $90^\circ$.}
 \label{fig:beta_unique}
 \end{figure}
 
@@ -335,7 +340,7 @@ nghiêng bám theo dáng người lái; với ô tô và xe buýt, bao $\pi/2$ s
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{beta_hulls.png}
-\caption{Bao $\pi/2$ (đen) và bao $\pi/4$ (vàng) trên mặt nạ nhãn. Hình phải: bao $\pi/4$ không duy nhất; hai chuỗi bậc thang cắt nhau.}
+\caption{Hộp chữ nhật (nét đứt), bao trực giao (đen) và beta hull với $\beta=\pi/4$ (vàng). Hình phải: beta hull không duy nhất.}
 \label{fig:beta_hulls}
 \end{figure}
 
@@ -394,7 +399,7 @@ Hệ thống dùng YOLO11-l kết hợp ByteTrack có sẵn trong Ultralytics đ
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{video_three_products.jpg}
-\caption{Cùng một khung hình video ban đêm, YOLO11-l: hình chữ nhật bao (trái), bao trực giao $\pi/2$ (giữa), bao $O_\beta$ với $\beta=\pi/4$ (phải). Xanh: ô tô; trắng: xe máy.}
+\caption{Cùng một khung hình video ban đêm, YOLO11-l: hình chữ nhật bao (trái), bao trực giao $\pi/2$ (giữa), beta hull với $\beta=\pi/4$ (phải). Xanh: ô tô; trắng: xe máy.}
 \label{fig:video_products}
 \end{figure}
 

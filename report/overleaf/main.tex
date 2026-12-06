@@ -122,11 +122,11 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \end{acknowledgments}
 
 \begin{abstract}
-Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và bao $O_\beta$-lồi liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
+Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và beta hull liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
 
 Đồ án tập trung vào việc phân biệt hai xe khi hộp phát hiện giao nhau. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%. Trong lần chạy YOLO11-l đã lưu, bao riêng tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), còn 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên các kết quả này chỉ phản ánh giao hình học. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
 
-Bản mã hiện tại dựng bao lồi trực giao liên thông bằng O-Quickhull theo giả mã của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai, đồng thời giữ thuật toán dựng bao $O_\beta$ do nhóm hướng dẫn cung cấp. Số liệu tách/gộp đã lưu được tạo bằng bản Graham trước khi chuyển sang O-Quickhull; việc tái lập với bản mã mới cần được kiểm chứng riêng. Các thí nghiệm bổ sung đo nền thừa, giao nhau giữa các vùng và khả năng phân loại bằng đặc trưng hình dạng.
+Bản mã hiện tại dựng bao lồi trực giao liên thông bằng O-Quickhull theo giả mã của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai, đồng thời giữ thuật toán dựng beta hull do nhóm hướng dẫn cung cấp. Số liệu tách/gộp đã lưu được tạo bằng bản Graham trước khi chuyển sang O-Quickhull; việc tái lập với bản mã mới cần được kiểm chứng riêng. Các thí nghiệm bổ sung đo nền thừa, giao nhau giữa các vùng và khả năng phân loại bằng đặc trưng hình dạng.
 \end{abstract}
 
 \setcounter{tocdepth}{2}% Mục lục chỉ gồm chương, mục và tiểu mục

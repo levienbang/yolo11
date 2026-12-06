@@ -6,9 +6,9 @@
 Đồ án đã đưa bài toán tìm bao lồi trực giao liên thông vào ứng dụng phân đoạn phương tiện giao thông.
 
 \paragraph{Về lý thuyết.} Đồ án trình bày các khái niệm tập lồi trực giao, bao lồi trực giao liên thông, điểm cực biên và thuật toán O-Quickhull theo đúng bài báo~\cite{nguyen2022quickhull}, cùng quan hệ bao hàm của bao với hình chữ nhật bao (Nhận xét~\ref{rem:inclusion}).
-Đồ án cũng trình bày bao $O_\beta$, cách đưa nó về bao trực giao bằng phép biến đổi xiên, và tập góc $U(P)$ bảo đảm tính duy nhất của bao liên thông.
+Đồ án cũng trình bày beta hull, cách đưa nó về bao trực giao bằng phép biến đổi xiên, và tập góc $U(P)$ bảo đảm tính duy nhất của bao liên thông.
 
-\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao; tham số \texttt{-{}-beta} cho phép vẽ bao $O_\beta$ (trong đồ án dùng $\beta=\pi/4$).
+\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao; tham số \texttt{-{}-beta} cho phép vẽ beta hull (trong đồ án dùng $\beta=\pi/4$).
 
 \paragraph{Về thực nghiệm.}
 \begin{itemize}
@@ -19,7 +19,7 @@
         Trên dự đoán YOLO11-l, bao tách được 45/125 cặp hai xe khác nhau có hộp YOLO giao nhau (36,0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp; đây là các ca trùng dễ vì hai mặt nạ hầu như luôn có điểm ảnh chung.
         Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
         Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng so với giữ nguyên đầu ra YOLO; kết quả hiện tại phản ánh giao hình học, chưa chứng minh cải thiện đếm xe.
-  \item \textbf{CH2.} Trên 540 đường biên nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe. Bao $O_\beta$ duy nhất với 100\% xe ở $\beta=\pi/2$ và 96,5\% ở $\beta=\pi/4$; xe máy giảm nhiều nhất (93,3\%).
+  \item \textbf{CH2.} Trên 540 đường biên nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe. Beta hull duy nhất với 100\% xe ở $\beta=\pi/2$ và 96,5\% ở $\beta=\pi/4$; xe máy giảm nhiều nhất (93,3\%).
         Bao $\pi/4$ ôm xe máy sát hơn bao $\pi/2$ (94,1\% so với 92,6\%).
   \item \textbf{CH3 (thăm dò).} Chỉ dùng đặc trưng hình dạng, macro-F1 phân loại bốn loại xe là 45,4\% với hình chữ nhật, 59,5\% khi thêm bao $\pi/2$
         và 60,9\% khi thêm cả bao $\pi/4$. Bao mang thêm thông tin về loại xe; phần đóng góp riêng của $\pi/4$ nằm trong sai số.
@@ -31,7 +31,7 @@
   \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích; thí nghiệm tách/gộp làm trên ảnh tĩnh, chưa có video được gán nhãn số xe.
   \item Ngưỡng ``gần nhau'' và các lưới quét $\beta$ do nhóm chọn; tính duy nhất được kiểm trên các đường biên đã lấy mẫu.
   \item Video không có nhãn, nên hai sản phẩm trên video chỉ được so sánh bằng hình ảnh; số liệu chồng lấn được đo trên 100 ảnh có nhãn.
-  \item Khi bao $O_\beta$ không duy nhất, đa giác vẽ ra tự cắt; chưa có cách hiển thị phù hợp cho trường hợp này.
+  \item Khi beta hull không duy nhất, đa giác vẽ ra tự cắt; chưa có cách hiển thị phù hợp cho trường hợp này.
   \item Thí nghiệm phân loại chỉ có 540 xe, trong đó 26 xe buýt; kết quả về $\beta=\pi/4$ cần thêm dữ liệu để kết luận.
   \item Chưa đánh giá tốc độ toàn chuỗi xử lý sau khi tích hợp ByteTrack.
   \item Thuật toán viết bằng Python thuần, chưa tối ưu.

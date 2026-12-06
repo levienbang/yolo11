@@ -1,0 +1,136 @@
+{
+  "points": {
+    "a": [
+      9,
+      9
+    ],
+    "b": [
+      1,
+      1
+    ],
+    "c": [
+      3,
+      7
+    ],
+    "d": [
+      7,
+      8
+    ],
+    "e": [
+      2,
+      4
+    ],
+    "f": [
+      8,
+      8
+    ],
+    "u": [
+      5,
+      5
+    ],
+    "w": [
+      6,
+      3
+    ]
+  },
+  "trace": {
+    "a": "a",
+    "b": "b",
+    "corner": [
+      9,
+      1
+    ],
+    "candidates": [
+      "c",
+      "d",
+      "e",
+      "f",
+      "u",
+      "w"
+    ],
+    "pivot": "c",
+    "distance_squared": {
+      "c": 72,
+      "d": 53,
+      "e": 58,
+      "f": 50,
+      "u": 32,
+      "w": 13
+    },
+    "excluded": [
+      "u",
+      "w"
+    ],
+    "left": {
+      "a": "a",
+      "b": "c",
+      "corner": [
+        9,
+        7
+      ],
+      "candidates": [
+        "d",
+        "f"
+      ],
+      "pivot": "d",
+      "distance_squared": {
+        "d": 5,
+        "f": 2
+      },
+      "excluded": [
+        "f"
+      ],
+      "left": {
+        "a": "a",
+        "b": "d",
+        "candidates": [],
+        "output": []
+      },
+      "right": {
+        "a": "d",
+        "b": "c",
+        "candidates": [],
+        "output": []
+      },
+      "output": [
+        "d"
+      ]
+    },
+    "right": {
+      "a": "c",
+      "b": "b",
+      "corner": [
+        3,
+        1
+      ],
+      "candidates": [
+        "e"
+      ],
+      "pivot": "e",
+      "distance_squared": {
+        "e": 10
+      },
+      "excluded": [],
+      "left": {
+        "a": "c",
+        "b": "e",
+        "candidates": [],
+        "output": []
+      },
+      "right": {
+        "a": "e",
+        "b": "b",
+        "candidates": [],
+        "output": []
+      },
+      "output": [
+        "e"
+      ]
+    },
+    "output": [
+      "d",
+      "c",
+      "e"
+    ]
+  }
+}

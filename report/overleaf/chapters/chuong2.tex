@@ -220,6 +220,10 @@ Nếu hai điểm $a,b$ thuộc Trường hợp $j$ ($j=1,2,3,4$) thì đầu ra
 Giả sử $P_{ab}$ gồm $n$ điểm; độ phức tạp xấu nhất của O-Quickhull là $O(n^2)$ và độ phức tạp kỳ vọng là $O(n\log n)$.
 \end{trichdan}
 
+Hình~\ref{fig:oquickhull_steps} minh hoạ một lời gọi trên chuỗi Tây Bắc. Điểm $c$ được chọn theo khoảng cách đến góc gấp $v$, rồi hai lời gọi con xử lý riêng $P_{ac}$ và $P_{cb}$. Trong ví dụ này, $c$ không phải điểm cao nhất hoặc trái nhất của tập đang xét. Sau khi các tập con rỗng, dãy điểm được ghép theo thứ tự trái--điểm chọn--phải; bước vẽ biên mới chèn các góc nối ngang--dọc. Đây là ví dụ theo dõi một nhánh của mã, không dùng để khẳng định tính duy nhất của bao cho toàn bộ tập điểm minh hoạ.
+
+\input{figs/oquickhull_steps.tex}
+
 \paragraph{Ghép bốn đường bậc thang (Mục~5.2 trong~\cite{nguyen2022quickhull}).}
 Các điểm nằm bên trong hoặc trên cạnh của đa giác trực giao tạo bởi tám điểm $q_1,q'_1,\dots,q_4,q'_4$ (trừ chính tám điểm này) không thuộc $\operatorname{ext}(\operatorname{COCH}(P))$, nên được loại ở bước tiền xử lý.
 Theo Bổ đề~3, $\operatorname{COCH}(P)$ là đa giác lồi trực giao có biên là hợp của các đoạn trực giao $[q'_i,q_{i+1}]$ và các đường bậc thang $\mathcal{P}_{q_iq'_i}$ (tạo bởi các điểm cực biên cùng loại) nối $q_i$ với $q'_i$, $i=1,2,3,4$ (chỉ số lấy theo vòng). O-Quickhull được áp dụng cho tập $P_{q_1q'_1}$ nếu $q_1\neq q'_1$, cho $P_{q_2q'_2}$ nếu $q_2\neq q'_2$, cho $P_{q_3q'_3}$ nếu $q_3\neq q'_3$ và cho $P_{q_4q'_4}$ nếu $q_4\neq q'_4$. Khi đó
@@ -250,16 +254,16 @@ Diện tích của đa giác bao được tính từ toạ độ các đỉnh, c
 Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích bao chia cho diện tích hộp phát hiện YOLO, cho biết vùng bao chiếm bao nhiêu phần của hộp. Các đối tượng có dựng bao được lưu những đặc trưng này vào tệp CSV.
 
 % =====================================================================
-\section{Bao $O_\beta$}
+\section{Beta hull}
 \label{sec:obeta}
 
-Phần này là phần mở rộng theo đề xuất của GS.~Phan Thành An. Khái niệm bao $O_\beta$ được giới thiệu trong~\cite{alegria2018ohull}; bài báo~\cite{nguyen2022quickhull} cũng nêu rằng có thể xây dựng thuật toán tương tự cho bao $O_\beta$. Bao lồi trực giao chỉ đòi hỏi tập lồi theo hai hướng: ngang và dọc. Bao $O_\beta$~\cite{alegria2018ohull,obeta2026} giữ hướng ngang
+Phần này giới thiệu beta hull như một mở rộng của bao trực giao theo đề xuất của GS.~Phan Thành An. Khái niệm beta hull được giới thiệu trong~\cite{alegria2018ohull}; bài báo~\cite{nguyen2022quickhull} cũng nêu rằng có thể xây dựng thuật toán tương tự cho beta hull. Bao lồi trực giao chỉ đòi hỏi tập lồi theo hai hướng: ngang và dọc. Beta hull~\cite{alegria2018ohull,obeta2026} giữ hướng ngang
 nhưng thay hướng dọc bằng một hướng nghiêng góc $\beta\in(0,\pi)$ so với trục hoành.
-Một tập là \emph{$O_\beta$-lồi} nếu mọi đường thẳng ngang và mọi đường thẳng theo hướng $\beta$ cắt nó thành rỗng, một điểm hoặc một đoạn liền.
+Một tập là \emph{lồi theo hai hướng ngang và $\beta$} nếu mọi đường thẳng ngang và mọi đường thẳng theo hướng $\beta$ cắt nó thành rỗng, một điểm hoặc một đoạn liền.
 Bao lồi trực giao là trường hợp $\beta=\pi/2$. Với $\beta=\pi/4$, các bậc thang của bao gồm cạnh ngang và cạnh nghiêng $45^\circ$
 thay cho cạnh đứng (Hình~\ref{fig:beta_hulls}).
 
-Ký hiệu $O_\beta H(P)$ là giao của mọi tập $O_\beta$-lồi chứa $P$. Tập này có thể \emph{không liên thông}; khi đó $P$ có nhiều bao $O_\beta$-lồi liên thông hợp lệ, tức bao không duy nhất.
+Beta hull của $P$, ký hiệu $O_\beta H(P)$, là giao của mọi tập lồi theo hai hướng ngang và $\beta$ chứa $P$. Tập này có thể \emph{không liên thông}; khi đó $P$ có nhiều beta hull liên thông hợp lệ, tức bao không duy nhất.
 Bản thảo~\cite{obeta2026} chứng minh:
 \begin{itemize}
   \item \textbf{Khoảng duy nhất.} Tập các góc $\beta$ mà $O_\beta H(P)$ liên thông là một khoảng $U(P)=[\beta_-,\beta_+]$. Với $\beta\in U(P)$, bao liên thông của $P$ là duy nhất (định lý \emph{dichotomy}).
@@ -267,7 +271,7 @@ Bản thảo~\cite{obeta2026} chứng minh:
   \item \textbf{Thuật toán kiểu Graham} (Algorithm 1 của bản thảo) dựng bốn ``front'', kiểm tra tính liên thông và trả về bốn chuỗi bậc thang trong thời gian $O(n\log n)$.
         Với toạ độ nguyên và vector hướng nguyên (ví dụ $(1,1)$ cho $45^\circ$), mọi phép tính là số nguyên chính xác.
 \end{itemize}
-Đồ án dùng nguyên mã Algorithm 1 do TS. Phong Thị Thu Huyền cung cấp (\texttt{obeta\_graham.py}); mã này tự kiểm tra trên 3\,000 tập điểm ngẫu nhiên, không sai khác so với định nghĩa.
+Đồ án dùng nguyên mã Algorithm 1 do TS. Phong Thị Thu Huyền cung cấp; mã này tự kiểm tra trên 3\,000 tập điểm ngẫu nhiên, không sai khác so với định nghĩa.
 
 Hệ quả cho ứng dụng: nếu chọn $\beta$ tuỳ ý, bao của \emph{một} xe có thể bị đứt thành nhiều mảnh, tức hệ thống tự tách nhầm một xe làm hai. Vì vậy $\beta$ cần được chọn trong $\bigcap_i U(P_i)$ của các xe đang xét.
 
@@ -276,11 +280,11 @@ Hệ quả cho ứng dụng: nếu chọn $\beta$ tuỳ ý, bao của \emph{mộ
 \[
 x^\beta = x - y\cot\beta, \qquad y^\beta = \frac{y}{\sin\beta}.
 \]
-Phép biến đổi này đưa hướng $\beta$ về hướng thẳng đứng và giữ nguyên hướng ngang, nên bao $O_\beta$ của $P$ chính là
+Phép biến đổi này đưa hướng $\beta$ về hướng thẳng đứng và giữ nguyên hướng ngang, nên beta hull của $P$ chính là
 bao trực giao của tập điểm sau khi biến đổi, rồi biến đổi ngược lại. Khi $\cot\beta$ là số hữu tỉ, chẳng hạn
 $\beta=\pi/4$ ($\cot\beta=1$), có thể dùng vector hướng nguyên và mọi phép tính trên toạ độ điểm ảnh đều là số nguyên.
 
-\paragraph{Thuật toán dựng bao $O_\beta$ của nhóm hướng dẫn.} Bản thảo và mã nguồn~\cite{obeta2026} do nhóm giảng viên hướng dẫn cung cấp; nhóm sinh viên dùng nguyên phần thuật toán, không viết lại. Thuật toán sắp xếp các điểm theo $(x^\beta,y^\beta)$ rồi dùng một ngăn xếp
+\paragraph{Thuật toán dựng beta hull của nhóm hướng dẫn.} Bản thảo và mã nguồn~\cite{obeta2026} do nhóm giảng viên hướng dẫn cung cấp; nhóm sinh viên dùng nguyên phần thuật toán, không viết lại. Thuật toán sắp xếp các điểm theo $(x^\beta,y^\beta)$ rồi dùng một ngăn xếp
 để tìm bốn đường bậc thang theo cách của O-Graham~\cite{an2021ograham}, với độ phức tạp $O(n\log n)$. Điểm mới so với O-Graham là thuật toán
 kiểm tra được bao liên thông có \emph{duy nhất} hay không. Khi không duy nhất, nó trả về một cặp điểm làm chứng chỉ ra chỗ
 bao bị tách thành hai phần. Với $\beta=\pi/2$ và tập điểm là đường biên của một mặt nạ liền khối, trường hợp không duy nhất
