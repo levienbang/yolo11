@@ -6,8 +6,8 @@
 \label{sec:yolo}
 
 \emph{Phát hiện đối tượng} (object detection) xác định vị trí (hình chữ nhật bao) và nhãn lớp của từng đối tượng trong ảnh.
-\emph{Phân đoạn thực thể} (instance segmentation) đi xa hơn: với mỗi đối tượng, mô hình trả về một mặt nạ nhị phân
-$M \in \{0, 1\}^{H \times W}$, tức một bảng có $H$ hàng và $W$ cột tương ứng với chiều cao và chiều rộng ảnh: giá trị 1 đánh dấu điểm ảnh thuộc đối tượng, giá trị 0 là không thuộc đối tượng đó. Mỗi xe có mặt nạ riêng nên hai xe cùng lớp đứng cạnh nhau vẫn được phân biệt.
+\emph{Phân đoạn thực thể} (instance segmentation) đi xa hơn: với mỗi đối tượng, mô hình trả về một mặt nạ dự đoán ở dạng nhị phân
+$M \in \{0, 1\}^{H \times W}$, tức một bảng có $H$ hàng và $W$ cột tương ứng với chiều cao và chiều rộng ảnh: giá trị 1 đánh dấu điểm ảnh thuộc đối tượng, giá trị 0 là không thuộc đối tượng đó. Mỗi xe có mặt nạ dự đoán riêng nên hai xe cùng lớp đứng cạnh nhau vẫn được phân biệt.
 
 YOLO (You Only Look Once)~\cite{redmon2016yolo} xử lý toàn ảnh để dự đoán trực tiếp vị trí và lớp của các đối tượng:
 mạng dùng các bộ lọc để trích thông tin từ ảnh, rồi dự đoán đồng thời toạ độ hộp, độ tin cậy và điểm của từng lớp, nên phù hợp với yêu cầu xử lý nhanh; tốc độ thực tế còn phụ thuộc ảnh đầu vào, mô hình và phần cứng.
@@ -54,14 +54,14 @@ Proto & Sinh 32 \emph{mặt nạ nguyên mẫu}, là các mẫu trung gian dùng
 \end{table}
 
 Sau khi mô hình dự đoán, Non-Maximum Suppression (NMS) loại bỏ các dự đoán trùng nhau trên cùng một xe.
-Mỗi xe còn lại có 32 hệ số riêng, cho biết mức đóng góp của từng mặt nạ nguyên mẫu. Mặt nạ của xe được tạo bằng cách cộng các nguyên mẫu theo những hệ số này, rồi cắt theo hộp bao, phóng về kích thước ảnh gốc và giữ các điểm ảnh có giá trị từ 0,5 trở lên.
+Mỗi xe còn lại có 32 hệ số riêng, cho biết mức đóng góp của từng mặt nạ nguyên mẫu. Mặt nạ dự đoán của xe được tạo bằng cách cộng các nguyên mẫu theo những hệ số này, rồi cắt theo hộp bao, phóng về kích thước ảnh gốc và giữ các điểm ảnh có giá trị từ 0,5 trở lên.
 
 Đồ án so sánh sơ bộ hai mô hình huấn luyện sẵn là YOLO11n-seg (nano) và YOLO11l-seg (large), rồi chọn một mô hình cho các thí nghiệm (mục~\ref{sec:model_select}). Hai mô hình có cùng sơ đồ khối ở Hình~\ref{fig:yolo11-arch}, chỉ khác về độ lớn~\cite{yolo11}.
 Bản large có số tham số gấp gần 10 lần bản nano, nên nhận dạng tốt hơn nhưng chạy chậm hơn.
 
 COCO (Common Objects in Context)~\cite{lin2014coco} là bộ dữ liệu ảnh công khai gồm 80 lớp đối tượng thường gặp, được dùng rộng rãi để huấn luyện và so sánh các mô hình. Bộ này chứa sẵn các lớp \texttt{car}, \texttt{truck}, \texttt{bus}, \texttt{motorcycle}, nên đồ án có thể dùng mô hình huấn luyện sẵn và chỉ giữ bốn lớp này khi inference (chạy mô hình để dự đoán).
 
-Thư viện Ultralytics cung cấp tập điểm biên của từng mặt nạ qua thuộc tính \texttt{masks.xy}; đồ án sử dụng tập điểm này làm đầu vào cho thuật toán dựng bao lồi trực giao.
+Từ kết quả phân đoạn của YOLO, đồ án trích tập điểm biên dự đoán của từng xe làm đầu vào cho thuật toán dựng bao lồi trực giao. Trong các phép đo trên nhãn chuẩn, đầu vào tương ứng là tập điểm biên của nhãn chuẩn; nhãn chuẩn và đầu ra dự đoán được phân biệt theo nguồn dữ liệu.
 
 % =====================================================================
 \section{Bao lồi trực giao liên thông}
@@ -287,8 +287,8 @@ $\beta=\pi/4$ ($\cot\beta=1$), có thể dùng vector hướng nguyên và mọi
 \paragraph{Thuật toán dựng beta hull của nhóm hướng dẫn.} Bản thảo và mã nguồn~\cite{obeta2026} do nhóm giảng viên hướng dẫn cung cấp; nhóm sinh viên dùng nguyên phần thuật toán, không viết lại. Thuật toán sắp xếp các điểm theo $(x^\beta,y^\beta)$ rồi dùng một ngăn xếp
 để tìm bốn đường bậc thang theo cách của O-Graham~\cite{an2021ograham}, với độ phức tạp $O(n\log n)$. Điểm mới so với O-Graham là thuật toán
 kiểm tra được bao liên thông có \emph{duy nhất} hay không. Khi không duy nhất, nó trả về một cặp điểm làm chứng chỉ ra chỗ
-bao bị tách thành hai phần. Với $\beta=\pi/2$ và tập điểm là đường biên của một mặt nạ liền khối, trường hợp không duy nhất
-không xảy ra trên dữ liệu của đồ án; với $\beta$ khác thì có thể xảy ra (mục~\ref{sec:exp_beta}).
+bao bị tách thành hai phần. Với $\beta=\pi/2$, trường hợp không duy nhất
+không xảy ra trên các tập điểm biên của nhãn chuẩn trong dữ liệu của đồ án; với $\beta$ khác thì có thể xảy ra (mục~\ref{sec:exp_beta}).
 
 
 % =====================================================================

@@ -12,16 +12,16 @@
 
 \paragraph{Về thực nghiệm.}
 \begin{itemize}
-  \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho mặt nạ tốt hơn YOLO11-n ở mọi chỉ số đã đo: recall chung 71,7\% so với 57,8\%, recall tăng ở cả bốn loại xe và nhiều nhất ở xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
-  \item \textbf{CH1.} Mặt nạ nằm trong bao và bao nằm trong hình chữ nhật, nên chiều so sánh đã biết; thực nghiệm đo mức chênh. Với mặt nạ nhãn, IoU là 94,8\% với bao trực giao
+  \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho kết quả phân đoạn tốt hơn YOLO11-n ở mọi chỉ số đã đo: recall chung 71,7\% so với 57,8\%, recall tăng ở cả bốn loại xe và nhiều nhất ở xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
+  \item \textbf{CH1.} Vùng nhãn chuẩn nằm trong bao dựng từ tập điểm biên của nhãn chuẩn, và bao nằm trong hình chữ nhật, nên chiều so sánh đã biết; thực nghiệm đo mức chênh. So với vùng nhãn chuẩn, IoU là 94,8\% với bao trực giao
         và 70,1\% với hình chữ nhật. Điểm ảnh bị hai xe cùng phủ giảm từ 4,6\% xuống 1,26\%, số cặp xe có vùng giao nhau giảm từ 10,5\% xuống 4,4\%.
         Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%.
-        Trên dự đoán YOLO11-l, bao tách được 45/125 cặp hai xe khác nhau có hộp YOLO giao nhau (36,0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp; đây là các ca trùng dễ vì hai mặt nạ hầu như luôn có điểm ảnh chung.
+        Trên dự đoán YOLO11-l, bao tách được 45/125 cặp hai xe khác nhau có hộp YOLO giao nhau (36,0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp; đây là các ca trùng dễ vì hai vùng dự đoán hầu như luôn có điểm ảnh chung.
         Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
         Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng so với giữ nguyên đầu ra YOLO; kết quả hiện tại phản ánh giao hình học, chưa chứng minh cải thiện đếm xe.
-  \item \textbf{CH2.} Trên 540 đường biên nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe. Beta hull duy nhất với 100\% xe ở $\beta=\pi/2$ và 96,5\% ở $\beta=\pi/4$; xe máy giảm nhiều nhất (93,3\%).
+  \item \textbf{CH2.} Trên 540 tập điểm biên của nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe. Beta hull duy nhất với 100\% xe ở $\beta=\pi/2$ và 96,5\% ở $\beta=\pi/4$; xe máy giảm nhiều nhất (93,3\%).
         Bao $\pi/4$ ôm xe máy sát hơn bao $\pi/2$ (94,1\% so với 92,6\%).
-  \item \textbf{CH3 (thăm dò).} Chỉ dùng đặc trưng hình dạng, macro-F1 phân loại bốn loại xe là 45,4\% với hình chữ nhật, 59,5\% khi thêm bao $\pi/2$
+  \item \textbf{CH3 (thăm dò).} Với đặc trưng hình dạng tính trên vùng nhãn chuẩn, macro-F1 phân loại bốn loại xe là 45,4\% với hình chữ nhật, 59,5\% khi thêm bao $\pi/2$
         và 60,9\% khi thêm cả bao $\pi/4$. Bao mang thêm thông tin về loại xe; phần đóng góp riêng của $\pi/4$ nằm trong sai số.
 \end{itemize}
 
@@ -44,6 +44,6 @@
   \item \textbf{Fine-tune mô hình} YOLO11-seg trên dữ liệu giao thông Việt Nam (đặc biệt là xe máy), với tách tập
         huấn luyện/kiểm tra theo video để ảnh từ cùng một video không xuất hiện ở cả tập huấn luyện và tập kiểm tra.
   \item \textbf{Cài đặt hiệu năng cao}: viết lại phần dựng bao bằng C++/Numba, hoặc xử lý đồng thời bốn đường bậc thang và các đối tượng khác nhau.
-  \item \textbf{Dùng đặc trưng bao để kiểm tra lại nhãn của YOLO}, nhất là các ca ô tô--xe tải hay nhầm, và thử thêm các góc $\beta$ khác trên bộ dữ liệu lớn hơn.
+  \item \textbf{Dùng đặc trưng bao để kiểm tra lại lớp dự đoán của YOLO}, nhất là các ca ô tô--xe tải hay nhầm, và thử thêm các góc $\beta$ khác trên bộ dữ liệu lớn hơn.
   \item \textbf{Đo độ ổn định theo thời gian} của vùng xe (cùng ID) qua các khung hình, khi có video được gán nhãn.
 \end{enumerate}

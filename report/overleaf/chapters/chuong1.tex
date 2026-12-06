@@ -10,7 +10,7 @@ xác định chính xác \emph{vùng} mà mỗi phương tiện chiếm trong �
 Cách biểu diễn phổ biến nhất là hình chữ nhật bao (bounding box) do các mô hình phát hiện đối tượng như YOLO
 \cite{redmon2016yolo} trả về. Hình chữ nhật dễ tính toán nhưng chứa nhiều nền thừa, nhất là với xe máy có người
 ngồi và các xe nằm chéo trong khung hình. Ở chiều ngược lại, mô hình phân đoạn thực thể (instance segmentation)
-như YOLO11-seg \cite{yolo11} trả về mặt nạ (mask) riêng cho từng xe, đánh dấu những điểm ảnh thuộc xe đó. Mặt nạ sát vật thể nhưng biên thường răng cưa, có lỗ, có thể bị đứt thành nhiều mảnh,
+như YOLO11-seg \cite{yolo11} trả về mặt nạ dự đoán (mask) riêng cho từng xe, đánh dấu những điểm ảnh được mô hình xác định là thuộc xe đó. Mặt nạ dự đoán sát vật thể nhưng biên thường răng cưa, có lỗ, có thể bị đứt thành nhiều mảnh,
 và cần nhiều điểm để mô tả.
 
 Giữa hai thái cực này, \emph{bao lồi trực giao} (orthogonal convex hull) là một biểu diễn trung gian đáng chú ý:
@@ -20,7 +20,8 @@ Các thuật toán tìm bao lồi trực giao liên thông của tập điểm h
 tiêu biểu là O-Graham \cite{an2021ograham} và O-Quickhull \cite{nguyen2022quickhull}.
 Đồ án dùng thuật toán O-Quickhull, cài đặt theo đúng giả mã và các định nghĩa trong bài báo~\cite{nguyen2022quickhull}, để biểu diễn vùng phương tiện giao thông.
 
-Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và mặt nạ; mặt nạ là dữ liệu thô dùng để trích tập điểm biên $P$.
+Với mỗi xe, YOLO11-seg trả về hộp bao, nhãn lớp, độ tin cậy và kết quả phân đoạn, từ đó trích tập điểm biên dự đoán của YOLO để dựng bao.
+Trong báo cáo, \emph{nhãn chuẩn} là đa giác được gán cho từng xe để đối chiếu; \emph{tập điểm biên của nhãn chuẩn} được trích từ vùng đa giác này, còn \emph{tập điểm biên dự đoán của YOLO} được trích từ kết quả phân đoạn của mô hình. Ký hiệu $P$ chỉ tập điểm đầu vào của thuật toán dựng bao; nguồn điểm được nêu theo từng thí nghiệm.
 Báo cáo so sánh sơ bộ YOLO11-n và YOLO11-l rồi chọn YOLO11-l cho các phép đo sau.
 Khi hộp bao của hai xe đè lên nhau, phần nền thừa trong hộp có thể dẫn tới gộp nhầm khi hậu xử lý (đếm xe, theo vết).
 Bao lồi trực giao và tổng quát hơn là beta hull liên thông ôm sát tập điểm hơn, nên được khảo sát như một biểu diễn thay thế cho hộp.
@@ -31,7 +32,7 @@ Các thí nghiệm về đặc trưng hình dạng chỉ khảo sát thông tin 
 
 Cho một ảnh (hoặc một khung hình video) giao thông Việt Nam. Với mỗi phương tiện thuộc bốn loại ô tô, xe tải, xe buýt và xe máy:
 \begin{enumerate}
-  \item phát hiện và phân đoạn phương tiện bằng YOLO11-seg, thu được mặt nạ và tập điểm biên $P$;
+  \item phát hiện và phân đoạn phương tiện bằng YOLO11-seg, rồi trích tập điểm biên dự đoán $P$;
   \item xuất hai sản phẩm: hình chữ nhật bao do YOLO trả về và bao lồi trực giao dựng từ $P$;
   \item với các cặp xe đi gần nhau, quyết định tách hay gộp dựa trên hộp hoặc dựa trên bao, rồi so với số xe thật;
   \item trên video, gán định danh (ID) cho từng phương tiện qua các khung hình bằng ByteTrack;
@@ -45,7 +46,7 @@ Báo cáo trả lời ba câu hỏi (CH):
   \item[CH3.] Đặc trưng hình dạng lấy từ bao ($\pi/2$ và $\pi/4$) có giúp phân biệt bốn loại xe hơn đặc trưng của hình chữ nhật không?
 \end{enumerate}
 
-Mặt nạ YOLO là đầu vào để dựng bao. Các phép đánh giá tách/gộp so sánh hai sản phẩm (hộp và bao), dùng nhãn độc lập là số xe thật trong ảnh.
+Tập điểm biên trích từ kết quả phân đoạn của YOLO là đầu vào để dựng bao. Các phép đánh giá tách/gộp so sánh hai sản phẩm (hộp và bao), dùng nhãn độc lập là số xe thật trong ảnh.
 Bao không sửa được lỗi phát hiện của YOLO. CH3 là thí nghiệm thăm dò về thông tin hình dạng; việc dùng thông tin này để sửa nhãn của YOLO chưa nằm trong báo cáo.
 
 \section{Mục tiêu}

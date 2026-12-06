@@ -122,7 +122,7 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 \end{acknowledgments}
 
 \begin{abstract}
-Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, rồi biểu diễn mỗi xe bằng hai sản phẩm dựng từ tập điểm biên: hộp bao và beta hull liên thông (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn polygon.
+Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, xuất hộp bao và beta hull liên thông dựng từ tập điểm biên dự đoán của YOLO (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn chuẩn dạng đa giác.
 
 Đồ án tập trung vào việc phân biệt hai xe khi hộp phát hiện giao nhau. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%. Trong lần chạy YOLO11-l đã lưu, bao riêng tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), còn 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên các kết quả này chỉ phản ánh giao hình học. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
 

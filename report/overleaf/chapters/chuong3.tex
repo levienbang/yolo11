@@ -4,22 +4,22 @@
 \section{Kiến trúc tổng thể}
 
 Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho từng ảnh hoặc từng khung hình video
-(Hình~\ref{fig:pipeline}). Trên video, thư viện Ultralytics kết hợp YOLO11-seg với ByteTrack để trả về hộp, lớp, độ tin cậy, ID và mặt nạ của từng xe. Phần dựng bao chỉ nhận tập điểm biên, nên có thể dùng với mô hình khác nếu mô hình đó cũng cung cấp mặt nạ đối tượng.
+(Hình~\ref{fig:pipeline}). Trên video, thư viện Ultralytics kết hợp YOLO11-seg với ByteTrack để trả về hộp, lớp, độ tin cậy, ID và kết quả phân đoạn của từng xe. Tập điểm biên dự đoán được trích từ kết quả phân đoạn rồi đưa vào bước dựng bao; bước này có thể dùng với mô hình khác nếu cũng trích được tập điểm biên của từng đối tượng.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[grp/.style={draw, dashed, rounded corners, inner sep=5pt}]
   \node (in)   [blk] at (0,0)      {Ảnh / khung hình video};
   \node (yolo) [bb]  at (0,-1.3)   {YOLO11-seg (large)\\ lọc 4 lớp, NMS};
-  \node (det)  [bb]  at (0,-2.6)   {Hộp, lớp, độ tin cậy\\ + mặt nạ từng đối tượng};
+  \node (det)  [bb]  at (0,-2.6)   {Hộp, lớp, độ tin cậy\\ + kết quả phân đoạn};
   % Chế độ video
   \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
-  \node (pv)   [nk]  at (-3.2,-5.9) {Đường biên mặt nạ\\ $\rightarrow$ tập điểm $P$\\ (thiếu mặt nạ: vẽ hộp)};
+  \node (pv)   [nk]  at (-3.2,-5.9) {Trích tập điểm biên\\ dự đoán $P$\\ (thiếu: vẽ hộp)};
   \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng O-Quickhull\\ hoặc beta hull};
   \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID + bao;\\ CSV đặc trưng};
   % Chế độ đánh giá
-  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và dự đoán\\ trên ảnh (không theo vết)};
-  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm $\rightarrow$ hộp\\ và bao của từng xe};
+  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và phân đoạn\\ dự đoán (không theo vết)};
+  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm biên $\rightarrow$ hộp\\ và bao của từng xe};
   \node (ge)   [nk]  at (3.2,-7.4)  {Cặp xe gần nhau: quyết định\\ tách/gộp, so với số xe thật};
   \node (oe)   [hd]  at (3.2,-8.8)  {Tỉ lệ $\rho_B,\rho_H,\tau_H$,\\ tỉ lệ tách/gộp đúng};
   \draw [arrow] (in) -- (yolo);
@@ -43,8 +43,8 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
 
 Hệ thống có hai chế độ chạy:
 \begin{enumerate}
-  \item \textbf{Chế độ video}: gọi \texttt{model.track()} để chạy YOLO11-seg cùng ByteTrack, rồi chỉ dựng bao cho các đối tượng
-        đã có ID. Đối tượng thiếu mặt nạ được vẽ bằng hộp. Tuỳ chọn \texttt{-{}-algorithm} cho phép dựng bao trực giao bằng \texttt{oquickhull} hoặc beta hull bằng \texttt{obeta -{}-beta}. Kết quả được vẽ ra các video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
+  \item \textbf{Chế độ video}: kết hợp YOLO11-seg với ByteTrack, rồi chỉ dựng bao cho các đối tượng
+        đã có ID. Đối tượng thiếu kết quả phân đoạn được vẽ bằng hộp. Tuỳ chọn \texttt{-{}-algorithm} cho phép dựng bao trực giao bằng \texttt{oquickhull} hoặc beta hull bằng \texttt{obeta -{}-beta}. Kết quả được vẽ ra các video riêng và đặc trưng hình học của từng đối tượng được ghi ra CSV.
   \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao (\texttt{scripts/split\_merge\_experiment.py}), cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của beta hull.
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
@@ -53,9 +53,9 @@ Do chế độ video chỉ dựng bao cho các đối tượng có ID, số li�
 
 Hệ thống được viết bằng Python. Toạ độ điểm biên được ép về số nguyên và loại điểm trùng trước khi dựng bao; dãy đỉnh của bao được khép kín bằng cách lặp lại đỉnh đầu ở cuối dãy.
 Sau đó, hệ thống tính diện tích, chu vi, tỉ lệ lấp đầy so với hộp và số đỉnh của bao.
-Trên video, ID được lấy từ \texttt{result.boxes.id}; hộp, lớp, độ tin cậy và mặt nạ được đọc theo cùng chỉ số trong kết quả do Ultralytics trả về. Nhờ đó, bao được dựng từ mặt nạ tương ứng với ID đang hiển thị.
+Trên video, ID được ghép với hộp, lớp, độ tin cậy và kết quả phân đoạn của cùng đối tượng. Từ kết quả phân đoạn đó, hệ thống trích tập điểm biên dự đoán để dựng bao tương ứng với ID đang hiển thị.
 
-Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ được chia cho chiều rộng và chiều cao ảnh để đưa về khoảng từ 0 đến 1): mỗi polygon được nhân với kích thước ảnh, làm tròn rồi tô thành mặt nạ tại độ phân giải gốc; ảnh có nhãn phương tiện chỉ ở dạng hộp bị loại.
+Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ được chia cho chiều rộng và chiều cao ảnh để đưa về khoảng từ 0 đến 1): toạ độ mỗi polygon được nhân với kích thước ảnh, làm tròn rồi tô thành vùng nhãn chuẩn trên lưới điểm ảnh tại độ phân giải gốc; ảnh có nhãn phương tiện chỉ ở dạng hộp bị loại.
 
 \section{Hai sản phẩm trên video và tuỳ chọn beta hull}
 \label{sec:products}
@@ -63,10 +63,10 @@ Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ đượ
 Bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
 \begin{enumerate}
   \item \textbf{Sản phẩm 1:} mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
-  \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ đường biên mặt nạ. Mặt nạ thô không được vẽ ra; nó chỉ là dữ liệu để dựng bao.
+  \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ tập điểm biên dự đoán của YOLO. Kết quả phân đoạn chỉ dùng để trích tập điểm, không được vẽ trực tiếp.
 \end{enumerate}
 Phần mở rộng thêm tuỳ chọn \texttt{-{}-algorithm obeta -{}-beta 45} để vẽ beta hull với $\beta=\pi/4$, và tuỳ chọn
-\texttt{-{}-algorithm oquickhull-obeta} để xuất cùng lúc video bao $\pi/2$ và video bao $\beta$ từ cùng các mặt nạ.
+\texttt{-{}-algorithm oquickhull-obeta} để xuất cùng lúc video bao $\pi/2$ và video bao $\beta$ từ cùng các tập điểm biên dự đoán.
 
 Mã của thuật toán beta hull được nhóm giữ nguyên phần thuật toán. Nhóm viết thêm hàm ghép bốn chuỗi bậc thang
 thành một đa giác khép kín theo thứ tự phải $\to$ trên $\to$ trái $\to$ dưới. Trục $y$ của ảnh hướng xuống, nên toạ độ được lật trước khi tính

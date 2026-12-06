@@ -102,7 +102,7 @@ def overlap_scene(dataset, vs, out):
 
 
 def classification(summary, out):
-    names = {'box': 'chỉ hình chữ nhật', 'box+mask_fill (ref)': 'hình chữ nhật\n+ tỉ lệ mặt nạ',
+    names = {'box': 'chỉ hình chữ nhật', 'box+mask_fill (ref)': 'hình chữ nhật\n+ tỉ lệ vùng nhãn chuẩn',
              'box+hull90': 'hình chữ nhật\n+ bao π/2', 'box+hull90+hull45': 'hình chữ nhật\n+ bao π/2 + π/4'}
     keys = list(names)
     res = summary['classification']
