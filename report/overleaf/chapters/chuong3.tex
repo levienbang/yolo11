@@ -60,7 +60,7 @@ Nhãn chuẩn ở định dạng YOLO polygon (đa giác có toạ độ đượ
 \section{Hai sản phẩm trên video và tuỳ chọn beta hull}
 \label{sec:products}
 
-Theo góp ý của ThS.~Trần Anh Dũng, bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
+Bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
 \begin{enumerate}
   \item \textbf{Sản phẩm 1:} mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
   \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ đường biên mặt nạ. Mặt nạ thô không được vẽ ra; nó chỉ là dữ liệu để dựng bao.
