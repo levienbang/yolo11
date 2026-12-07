@@ -1,14 +1,15 @@
 \chapter{Mã nguồn và hướng dẫn chạy}
 \label{app:run}
+\begingroup
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.05}
 
-\section{Mã nguồn, dữ liệu và thông tin liên hệ}
+\section{Mã nguồn và dữ liệu}
 
 \begin{itemize}
   \item Mã nguồn: \url{https://github.com/levienbang/yolo11}.
   \item Video gốc và video kết quả: thư mục Google Drive của nhóm, \url{https://drive.google.com/drive/folders/1CjUl9a-p3tbMNJWYn6L_yz9xegSC3brM}.
   \item 100 ảnh đánh giá có nhãn chuẩn dạng polygon nằm sẵn trong thư mục \path{datasets/vietnam-seg-review-100} của mã nguồn.
-  \item Đầu mỗi tệp mã ghi tên đề tài, lớp UD24KDL1, Khoa Khoa học Ứng dụng, Trường Đại học Bách Khoa TP.~Hồ Chí Minh,
-        giảng viên hướng dẫn (GS.~Phan Thành An, TS.~Phong Thị Thu Huyền, ThS.~Trần Anh Dũng), sinh viên thực hiện và email liên hệ \texttt{bang.le18@hcmut.edu.vn}.
 \end{itemize}
 
 \section{Hướng dẫn chạy}
@@ -19,7 +20,8 @@ Hướng dẫn cài đặt, chạy trên ảnh và video, cùng cách tái lập
 
 \begin{table}[H]
 \centering
-\caption{Thư viện chính được sử dụng}
+\small
+\caption[Thư viện sử dụng]{Thư viện chính được sử dụng}
 \begin{tabular}{llll}
 \toprule
 Thư viện & Phiên bản & Dùng để & Giấy phép \\
@@ -33,35 +35,9 @@ PyYAML & 6.0.3 & đọc cấu hình dữ liệu & MIT \\
 Matplotlib & 3.10.8 & vẽ biểu đồ & giấy phép Matplotlib (kiểu BSD) \\
 lap & 0.5.13 & ghép cặp trong ByteTrack & BSD-2-Clause \\
 SciPy & (theo Ultralytics) & ghép cặp trong ByteTrack & BSD-3-Clause \\
-scikit-learn & tuỳ chọn & thí nghiệm phân loại & BSD-3-Clause \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Vì dùng Ultralytics (AGPL-3.0), toàn bộ mã của đồ án được phát hành theo AGPL-3.0, ghi ở dòng đầu mỗi tệp mã.
-OpenCV dùng giấy phép Apache-2.0, tương thích với AGPL-3.0. Giấy phép của bản cài đặt beta hull do nhóm hướng dẫn cung cấp cần tác giả mã gốc xác nhận.
-Bản cài đặt O-Quickhull được nhóm viết từ giả mã và định nghĩa trong bài báo~\cite{nguyen2022quickhull}, không sao chép mã từ kho mã của tác giả~\cite{oconvexhullcode} (kho mã này không ghi giấy phép).
-
-\chapter{Kết quả chi tiết}
-\label{app:results}
-
-\section{Ảnh hưởng của ngưỡng độ tin cậy}
-
-\begin{table}[H]
-\centering
-\caption{Precision / Recall của kết quả phân đoạn YOLO11-l theo ngưỡng độ tin cậy}
-\begin{tabular}{rc}
-\toprule
-Ngưỡng & Precision / Recall \\
-\midrule
-0,05 & 45,0\% / 79,6\% \\
-0,10 & 59,1\% / 75,6\% \\
-0,20 & 74,9\% / 71,7\% \\
-0,30 & 82,6\% / 66,9\% \\
-0,50 & 89,2\% / 55,2\% \\
-0,70 & 94,1\% / 38,5\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ngưỡng 0,20 được chọn làm điểm cân bằng giữa Precision và Recall.
+Mã do nhóm viết phát hành theo AGPL-3.0. Nhóm cài đặt O-Quickhull từ giả mã trong bài báo~\cite{nguyen2022quickhull}. Bản cài đặt beta hull do giảng viên hướng dẫn cung cấp~\cite{obeta2026}.
+\endgroup

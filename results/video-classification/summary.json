@@ -1,0 +1,414 @@
+{
+ "video": "videos/traffic-night.mp4",
+ "frames": 1647,
+ "detections_total": 9883,
+ "tracks_total": 285,
+ "tracks_dropped_lt3_matched": 67,
+ "tracks_kept": 218,
+ "detections_kept": 9632,
+ "tracks_per_class": {
+  "car": 84,
+  "motorcycle": 127,
+  "truck": 4,
+  "bus": 3
+ },
+ "detections_per_class": {
+  "car": 3923,
+  "motorcycle": 5661,
+  "truck": 23,
+  "bus": 25
+ },
+ "teacher_vs_yolo_agreement": {
+  "track_majority": 0.9587155963302753,
+  "detection": 0.9664659468438538,
+  "confusion_teacher_rows_yolo_cols": {
+   "bus": {
+    "bus": 1,
+    "car": 0,
+    "motorcycle": 0,
+    "truck": 0
+   },
+   "car": {
+    "bus": 1,
+    "car": 79,
+    "motorcycle": 0,
+    "truck": 2
+   },
+   "motorcycle": {
+    "bus": 0,
+    "car": 0,
+    "motorcycle": 127,
+    "truck": 0
+   },
+   "truck": {
+    "bus": 1,
+    "car": 5,
+    "motorcycle": 0,
+    "truck": 2
+   }
+  }
+ },
+ "features_hull_only": [
+  "fill_ratio",
+  "iou_hull_box",
+  "concavity",
+  "box_aspect",
+  "box_logarea",
+  "diag1",
+  "diag2",
+  "diag_ratio",
+  "n_vertices",
+  "mask_pts_over_hull",
+  "grid_00",
+  "grid_01",
+  "grid_02",
+  "grid_03",
+  "grid_04",
+  "grid_05",
+  "grid_06",
+  "grid_07",
+  "grid_08",
+  "grid_09",
+  "grid_10",
+  "grid_11",
+  "grid_12",
+  "grid_13",
+  "grid_14",
+  "grid_15",
+  "quad_0",
+  "quad_1",
+  "quad_2",
+  "quad_3"
+ ],
+ "features_hull_plus_yolo": [
+  "yolo_car",
+  "yolo_truck",
+  "yolo_bus",
+  "yolo_motorcycle",
+  "conf"
+ ],
+ "track_split_stratified": true,
+ "split_by_track": {
+  "train_tracks": {
+   "car": 67,
+   "motorcycle": 101,
+   "truck": 3,
+   "bus": 3
+  },
+  "test_tracks": {
+   "motorcycle": 26,
+   "car": 17,
+   "truck": 1
+  },
+  "train_dets": {
+   "car": 3081,
+   "motorcycle": 4466,
+   "truck": 20,
+   "bus": 25
+  },
+  "test_dets": {
+   "motorcycle": 1195,
+   "car": 842,
+   "truck": 3
+  },
+  "detection": {
+   "yolo": {
+    "n": 2040,
+    "accuracy": 0.8980392156862745,
+    "macro_f1": 0.4669950932089709,
+    "recall": {
+     "car": 0.7897862232779097,
+     "truck": 0.3333333333333333,
+     "bus": null,
+     "motorcycle": 0.9757322175732217
+    }
+   },
+   "rf_hull": {
+    "n": 2040,
+    "accuracy": 0.9568627450980393,
+    "macro_f1": 0.4811063794486077,
+    "recall": {
+     "car": 0.9465558194774347,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 0.9665271966527197
+    }
+   },
+   "rf_hull+yolo": {
+    "n": 2040,
+    "accuracy": 0.9715686274509804,
+    "macro_f1": 0.48834938560283103,
+    "recall": {
+     "car": 0.9691211401425178,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 0.9757322175732217
+    }
+   },
+   "hgb_hull": {
+    "n": 2040,
+    "accuracy": 0.9553921568627451,
+    "macro_f1": 0.4813560632466174,
+    "recall": {
+     "car": 0.9323040380047506,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 0.9740585774058578
+    }
+   },
+   "hgb_hull+yolo": {
+    "n": 2040,
+    "accuracy": 0.9696078431372549,
+    "macro_f1": 0.48773591020150997,
+    "recall": {
+     "car": 0.9643705463182898,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 0.9757322175732217
+    }
+   }
+  },
+  "track": {
+   "yolo": {
+    "n": 44,
+    "accuracy": 0.9545454545454546,
+    "macro_f1": 0.4852941176470588,
+    "recall": {
+     "car": 0.9411764705882353,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 1.0
+    }
+   },
+   "rf_hull": {
+    "n": 44,
+    "accuracy": 0.9772727272727273,
+    "macro_f1": 0.4928571428571429,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 1.0
+    }
+   },
+   "rf_hull+yolo": {
+    "n": 44,
+    "accuracy": 0.9772727272727273,
+    "macro_f1": 0.4928571428571429,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 1.0
+    }
+   },
+   "hgb_hull": {
+    "n": 44,
+    "accuracy": 0.9772727272727273,
+    "macro_f1": 0.4928571428571429,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 1.0
+    }
+   },
+   "hgb_hull+yolo": {
+    "n": 44,
+    "accuracy": 0.9772727272727273,
+    "macro_f1": 0.4928571428571429,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": null,
+     "motorcycle": 1.0
+    }
+   }
+  },
+  "rf_hull+yolo_vs_yolo_detection": {
+   "errors_fixed": 165,
+   "correct_broken": 15
+  },
+  "rf_hull+yolo_vs_yolo_track": {
+   "errors_fixed": 1,
+   "correct_broken": 0
+  },
+  "hgb_hull+yolo_vs_yolo_detection": {
+   "errors_fixed": 159,
+   "correct_broken": 13
+  },
+  "hgb_hull+yolo_vs_yolo_track": {
+   "errors_fixed": 1,
+   "correct_broken": 0
+  },
+  "yolo_conf": {
+   "mean_correct": 0.7007159093907306,
+   "mean_wrong": 0.6555404257602416
+  }
+ },
+ "time_split": {
+  "cut_frame": 1317,
+  "tracks_crossing_dropped": 5,
+  "train_tracks": {
+   "car": 63,
+   "motorcycle": 102,
+   "truck": 2
+  },
+  "test_tracks": {
+   "car": 20,
+   "motorcycle": 21,
+   "truck": 2,
+   "bus": 3
+  },
+  "train_dets": {
+   "car": 2936,
+   "motorcycle": 4649,
+   "truck": 12
+  },
+  "test_dets": {
+   "car": 751,
+   "motorcycle": 725,
+   "truck": 11,
+   "bus": 25
+  },
+  "detection": {
+   "yolo": {
+    "n": 1512,
+    "accuracy": 0.8644179894179894,
+    "macro_f1": 0.5179223560371101,
+    "recall": {
+     "car": 0.7603195739014648,
+     "truck": 0.36363636363636365,
+     "bus": 0.28,
+     "motorcycle": 1.0
+    }
+   },
+   "rf_hull": {
+    "n": 1512,
+    "accuracy": 0.9292328042328042,
+    "macro_f1": 0.4701768180810097,
+    "recall": {
+     "car": 0.9174434087882823,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 0.9875862068965517
+    }
+   },
+   "rf_hull+yolo": {
+    "n": 1512,
+    "accuracy": 0.9761904761904762,
+    "macro_f1": 0.494148244473342,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   },
+   "hgb_hull": {
+    "n": 1512,
+    "accuracy": 0.921957671957672,
+    "macro_f1": 0.4664177900473254,
+    "recall": {
+     "car": 0.8988015978695073,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 0.9917241379310345
+    }
+   },
+   "hgb_hull+yolo": {
+    "n": 1512,
+    "accuracy": 0.9702380952380952,
+    "macro_f1": 0.4911000976774814,
+    "recall": {
+     "car": 0.9880159786950732,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   }
+  },
+  "track": {
+   "yolo": {
+    "n": 46,
+    "accuracy": 0.8913043478260869,
+    "macro_f1": 0.6011904761904762,
+    "recall": {
+     "car": 0.95,
+     "truck": 0.0,
+     "bus": 0.3333333333333333,
+     "motorcycle": 1.0
+    }
+   },
+   "rf_hull": {
+    "n": 46,
+    "accuracy": 0.8695652173913043,
+    "macro_f1": 0.46009513742071884,
+    "recall": {
+     "car": 0.95,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   },
+   "rf_hull+yolo": {
+    "n": 46,
+    "accuracy": 0.8913043478260869,
+    "macro_f1": 0.4722222222222222,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   },
+   "hgb_hull": {
+    "n": 46,
+    "accuracy": 0.8695652173913043,
+    "macro_f1": 0.46009513742071884,
+    "recall": {
+     "car": 0.95,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   },
+   "hgb_hull+yolo": {
+    "n": 46,
+    "accuracy": 0.8913043478260869,
+    "macro_f1": 0.4722222222222222,
+    "recall": {
+     "car": 1.0,
+     "truck": 0.0,
+     "bus": 0.0,
+     "motorcycle": 1.0
+    }
+   }
+  },
+  "rf_hull+yolo_vs_yolo_detection": {
+   "errors_fixed": 180,
+   "correct_broken": 11
+  },
+  "rf_hull+yolo_vs_yolo_track": {
+   "errors_fixed": 1,
+   "correct_broken": 1
+  },
+  "hgb_hull+yolo_vs_yolo_detection": {
+   "errors_fixed": 172,
+   "correct_broken": 12
+  },
+  "hgb_hull+yolo_vs_yolo_track": {
+   "errors_fixed": 1,
+   "correct_broken": 1
+  },
+  "yolo_conf": {
+   "mean_correct": 0.6820848860536355,
+   "mean_wrong": 0.6596278391233305
+  }
+ },
+ "runtime": {
+  "yolo_track_s": 358.4,
+  "rtdetr_s": 733.1,
+  "features_s": 28.7
+ }
+}

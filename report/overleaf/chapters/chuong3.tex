@@ -20,8 +20,8 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
   % Chế độ đánh giá
   \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và phân đoạn\\ dự đoán (không theo vết)};
   \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm biên $\rightarrow$ hộp\\ và bao của từng xe};
-  \node (ge)   [nk]  at (3.2,-7.4)  {Cặp xe gần nhau: quyết định\\ tách/gộp, so với số xe thật};
-  \node (oe)   [hd]  at (3.2,-8.8)  {Tỉ lệ $\rho_B,\rho_H,\tau_H$,\\ tỉ lệ tách/gộp đúng};
+  \node (ge)   [nk]  at (3.2,-7.4)  {So sánh các dạng bao\\ Kiểm tra tính liên thông};
+  \node (oe)   [hd]  at (3.2,-8.8)  {IoU, nền thừa, chồng lấn\\ và kết quả trên mask rời};
   \draw [arrow] (in) -- (yolo);
   \draw [arrow] (yolo) -- (det);
   \draw [arrow] (det.south) -- (trk.north);
@@ -37,7 +37,7 @@ Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho 
     \node [grp, fit=(pe)(oe), label={[font=\small\bfseries]below:Chế độ đánh giá}] {};
   \end{scope}
 \end{tikzpicture}
-\caption{Sơ đồ hai chế độ chạy của hệ thống}
+\caption[Hai chế độ chạy của hệ thống]{Sơ đồ hai chế độ chạy của hệ thống}
 \label{fig:pipeline}
 \end{figure}
 
@@ -45,7 +45,7 @@ Hệ thống có hai chế độ chạy:
 \begin{enumerate}
   \item \textbf{Chế độ video}: kết hợp YOLO11-seg với ByteTrack, rồi chỉ dựng bao cho các đối tượng
         đã có ID. Đối tượng thiếu kết quả phân đoạn được vẽ bằng hộp. Từ tập điểm biên dự đoán, hệ thống dựng bao trực giao hoặc beta hull để biểu diễn vùng xe.
-  \item \textbf{Chế độ đánh giá}: chạy trên tập ảnh có nhãn polygon chuẩn, không qua bộ theo vết. Gồm đánh giá để chọn mô hình, khảo sát nền thừa và chồng lấn, thí nghiệm tách/gộp so sánh hộp với bao, cùng thí nghiệm về tính duy nhất và đặc trưng hình dạng của beta hull.
+  \item \textbf{Chế độ đánh giá}: dùng nhãn polygon chuẩn để so sánh các dạng bao và khảo sát góc $\beta$. Trên mặt nạ dự đoán, trích điểm biên của mọi mảnh thuộc cùng một đối tượng, kiểm tra tính duy nhất ở $90^\circ$ rồi dựng bao bằng O-Quickhull khi đủ điều kiện.
 \end{enumerate}
 Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
 
@@ -60,8 +60,8 @@ Nhãn chuẩn là đa giác được gán sẵn trong bộ dữ liệu. Khi đá
 
 Bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
 \begin{enumerate}
-  \item \textbf{Sản phẩm 1:} mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
-  \item \textbf{Sản phẩm 2:} mỗi xe được vẽ bằng bao lồi trực giao dựng từ tập điểm biên dự đoán của YOLO. Kết quả phân đoạn chỉ dùng để trích tập điểm, không được vẽ trực tiếp.
+  \item \textbf{Sản phẩm 1:} Mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
+  \item \textbf{Sản phẩm 2:} Mỗi xe được vẽ bằng bao lồi trực giao dựng từ tập điểm biên dự đoán của YOLO. Kết quả phân đoạn chỉ dùng để trích tập điểm, không được vẽ trực tiếp.
 \end{enumerate}
 Phần mở rộng khảo sát beta hull với $\beta=\pi/4$, bên cạnh bao trực giao ở $\beta=\pi/2$. Hai cách dựng dùng cùng tập điểm biên dự đoán để quan sát ảnh hưởng của hướng cạnh đến hình dạng bao.
 

@@ -1,9 +1,9 @@
 # Báo cáo đồ án
 
-Bản hiện hành là báo cáo 38 trang sau lần hoàn tác và bỏ danh sách thuật toán.
+Bản hiện hành ngày 07/12/2026 gồm 31 trang. Báo cáo so sánh khả năng biểu diễn vùng xe, khảo sát góc beta và kiểm tra tính liên thông của bao dựng từ mặt nạ YOLO bị phân mảnh.
 
-- PDF: [bao-cao-2026-12-06.pdf](bao-cao-2026-12-06.pdf).
-- Nguồn LaTeX tương ứng: [bao-cao-2026-12-06-latex.zip](bao-cao-2026-12-06-latex.zip). Giải nén, chọn `main.tex` ở thư mục gốc và biên dịch bằng pdfLaTeX.
-- Nguồn chỉnh sửa trong repo: [overleaf/main.tex](overleaf/main.tex), kèm các chương và hình trong `overleaf/`.
+- [PDF báo cáo](bao-cao-2026-12-07-final.pdf).
+- [Nguồn LaTeX cho Overleaf](bao-cao-2026-12-07-final-latex.zip). Tải ZIP lên Overleaf, chọn `main.tex` và biên dịch bằng pdfLaTeX.
+- [Tệp chính để chỉnh sửa trong repo](overleaf/main.tex). Các chương, hình và tệp tài liệu tham khảo nằm trong dự án `overleaf/`.
 
-Các thư mục `bao-cao-prism*` và những ZIP khác được giữ làm bản lưu cũ; nội dung có thể khác bản hiện hành. Khi pull repo, dùng nguồn trong `report/overleaf/`.
+Bản lưu ngày 06/12 gồm [PDF 38 trang](bao-cao-2026-12-06.pdf) và [nguồn LaTeX](bao-cao-2026-12-06-latex.zip). Các thư mục `bao-cao-prism*` và các ZIP trước đó là những bản lưu của đồ án.

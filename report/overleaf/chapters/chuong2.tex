@@ -5,47 +5,46 @@
 \section{Tổng quan YOLO và phân đoạn thực thể với YOLO11-seg}
 \label{sec:yolo}
 
-\emph{Phát hiện đối tượng} (object detection) xác định vị trí (hình chữ nhật bao) và nhãn lớp của từng đối tượng trong ảnh.
-\emph{Phân đoạn thực thể} (instance segmentation) đi xa hơn: với mỗi đối tượng, mô hình trả về một mặt nạ dự đoán ở dạng nhị phân
-$M \in \{0, 1\}^{H \times W}$, tức một bảng có $H$ hàng và $W$ cột tương ứng với chiều cao và chiều rộng ảnh: giá trị 1 đánh dấu điểm ảnh thuộc đối tượng, giá trị 0 là không thuộc đối tượng đó. Mỗi xe có mặt nạ dự đoán riêng nên hai xe cùng lớp đứng cạnh nhau vẫn được phân biệt.
+\emph{Phát hiện đối tượng} (object detection) là bài toán xác định vị trí và nhãn lớp của từng đối tượng trong ảnh. Trong các mô hình sử dụng hình chữ nhật bao, vị trí của đối tượng được biểu diễn bằng toạ độ của hình chữ nhật bao quanh đối tượng đó. Cách biểu diễn này không xác định những điểm ảnh nào bên trong hình chữ nhật thuộc đối tượng.
 
-YOLO (You Only Look Once)~\cite{redmon2016yolo} xử lý toàn ảnh để dự đoán trực tiếp vị trí và lớp của các đối tượng:
-mạng dùng các bộ lọc để trích thông tin từ ảnh, rồi dự đoán đồng thời toạ độ hộp, độ tin cậy và điểm của từng lớp, nên phù hợp với yêu cầu xử lý nhanh; tốc độ thực tế còn phụ thuộc ảnh đầu vào, mô hình và phần cứng.
-YOLO11~\cite{yolo11} là phiên bản do Ultralytics phát hành năm 2024, hỗ trợ nhiều tác vụ; đồ án sử dụng phiên bản phân đoạn thực thể YOLO11-seg.
+\emph{Phân đoạn thực thể} (instance segmentation) là bài toán xác định vùng điểm ảnh của từng đối tượng và phân biệt các đối tượng riêng biệt trong ảnh. Kết quả phân đoạn của mỗi đối tượng được biểu diễn bằng một mặt nạ riêng. Với mặt nạ nhị phân $M \in \{0, 1\}^{H \times W}$, $H$ và $W$ lần lượt là chiều cao và chiều rộng của ảnh; giá trị 1 biểu thị điểm ảnh được dự đoán thuộc đối tượng, còn giá trị 0 biểu thị điểm ảnh không thuộc đối tượng. Việc gán mặt nạ riêng cho từng đối tượng cho phép biểu diễn riêng biệt các phương tiện thuộc cùng một lớp.
+
+YOLO (You Only Look Once)~\cite{redmon2016yolo} là họ mô hình phát hiện đối tượng dự đoán vị trí và nhãn lớp của các đối tượng trong một lần truyền ảnh qua mạng. Mô hình trích xuất đặc trưng từ ảnh đầu vào, rồi từ các đặc trưng này dự đoán đồng thời toạ độ hình chữ nhật bao, độ tin cậy và điểm của từng lớp. Thời gian xử lý phụ thuộc vào phiên bản mô hình, kích thước ảnh đầu vào và phần cứng sử dụng.
+YOLO11~\cite{yolo11} là phiên bản do Ultralytics phát hành năm 2024 và hỗ trợ nhiều tác vụ. Đồ án sử dụng YOLO11-seg, phiên bản phân đoạn thực thể của YOLO11; mặt nạ dự đoán của từng phương tiện được dùng để trích tập điểm biên cho bước dựng bao lồi trực giao.
 
 \subsection{Kiến trúc YOLO11-seg}
 
-Kiến trúc gồm ba phần~\cite{khanam2024yolov11}, xử lý nối tiếp nhau:
+Kiến trúc YOLO11-seg gồm ba phần xử lý nối tiếp nhau~\cite{yolo11}:
 \begin{itemize}
   \setlength{\itemsep}{0.35em}
-  \item \textbf{Backbone} (phần trích đặc trưng): thu nhỏ ảnh dần qua nhiều tầng. Tầng nông giữ chi tiết như cạnh, góc; tầng sâu nhìn được vùng rộng hơn và nhận ra đối tượng.
-  \item \textbf{Neck} (phần trộn đặc trưng): kết hợp thông tin giữa các tầng, để phát hiện được cả xe nhỏ ở xa lẫn xe lớn ở gần.
-  \item \textbf{Head} (phần dự đoán): từ đặc trưng đã trộn, đưa ra hộp bao, lớp xe và thông tin để dựng mặt nạ.
+  \item \textbf{Backbone} (trích xuất đặc trưng): Backbone tạo các bản đồ đặc trưng từ ảnh đầu vào và giảm dần độ phân giải qua nhiều tầng. Các tầng đầu trích xuất đặc trưng cục bộ như cạnh và góc; các tầng sâu kết hợp thông tin từ những vùng ảnh rộng hơn để tạo biểu diễn phục vụ nhận dạng đối tượng.
+  \item \textbf{Neck} (kết hợp đặc trưng): Neck kết hợp các bản đồ đặc trưng ở nhiều mức phân giải. Việc kết hợp này hỗ trợ mô hình xử lý các đối tượng có kích thước khác nhau trong ảnh.
+  \item \textbf{Head} (dự đoán đầu ra): Head sử dụng các đặc trưng đã kết hợp để dự đoán hình chữ nhật bao, điểm của từng lớp và các hệ số cần thiết để tạo mặt nạ cho từng đối tượng.
 \end{itemize}
 
 Hình~\ref{fig:yolo11-arch} mô tả kiến trúc ở mức khối, trong đó P3, P4, P5 là ba mức đặc trưng từ chi tiết đến khái quát.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{yolo11_seg_architecture.png}
+\includegraphics[width=0.64\linewidth]{yolo11_seg_architecture.png}
 \caption[Kiến trúc YOLO11-seg]{Kiến trúc YOLO11-seg, trích từ Hình~1 trong~\cite{wang2026lggyoloseg}. Kích thước ảnh đầu vào minh hoạ là $640 \times 640$.}
 \label{fig:yolo11-arch}
 \end{figure}
 
-Trong hình, CBS gồm ba bước: Conv dùng bộ lọc để trích đặc trưng; BN điều chỉnh thang giá trị của các đặc trưng; SiLU biến đổi các giá trị qua hàm kích hoạt để mạng học được các quan hệ phức tạp. CBS tương ứng với khối Conv trong Bảng~\ref{tab:yolo_blocks}. Các ảnh đầu vào và đầu ra là ví dụ phân đoạn quặng của tài liệu nguồn. Bảng~\ref{tab:yolo_blocks} giải thích vai trò các khối chính của YOLO11-seg, theo tài liệu của Ultralytics~\cite{ultralytics_arch} và mã nguồn~\cite{yolo11}.
+Trong hình, CBS gồm ba bước: Conv dùng bộ lọc để trích đặc trưng; BN điều chỉnh thang giá trị của các đặc trưng; SiLU biến đổi các giá trị qua hàm kích hoạt để mạng học được các quan hệ phức tạp. CBS tương ứng với khối Conv trong Bảng~\ref{tab:yolo_blocks}. Các ảnh đầu vào và đầu ra là ví dụ phân đoạn quặng của tài liệu nguồn. Bảng~\ref{tab:yolo_blocks} giải thích vai trò các khối chính của YOLO11-seg, theo tài liệu và mã nguồn của Ultralytics~\cite{yolo11}.
 
 \begin{table}[H]
 \centering
-\caption{Vai trò của các khối trong YOLO11-seg}
+\caption[Vai trò các khối trong YOLO11-seg]{Vai trò của các khối trong YOLO11-seg}
 \label{tab:yolo_blocks}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{11.8cm}}
 \toprule
 \textbf{Khối} & \textbf{Vai trò} \\
 \midrule
 Conv & Đơn vị cơ bản, lọc ảnh để lấy đặc trưng. Khi đặt bước nhảy 2, khối này giảm một nửa chiều cao và chiều rộng. \\
-C3k2 & Khối lặp chính: cho một phần dữ liệu đi qua nhiều lớp xử lý, phần còn lại giữ nguyên rồi ghép lại, nhờ đó học được nhiều mà tốn ít phép tính. \\
-SPPF & Gom thông tin từ các vùng rộng dần quanh mỗi vị trí, để mô hình nắm được ngữ cảnh xung quanh. \\
-C2PSA & Dùng cơ chế chú ý (attention) để mỗi vị trí có thể tham khảo toàn ảnh và tập trung vào vùng có đối tượng. \\
+C3k2 & Khối xử lý chính của Backbone và Neck. Khối này tách bản đồ đặc trưng thành hai nhánh: một nhánh đi qua các khối con xử lý tiếp, nhánh còn lại được giữ nguyên; đầu ra của hai nhánh được ghép lại để tạo bản đồ đặc trưng cho tầng tiếp theo. \\
+SPPF & Gộp đặc trưng trên các vùng có kích thước tăng dần quanh mỗi vị trí bằng các phép max pooling nối tiếp, nhờ đó bổ sung thông tin ngữ cảnh xung quanh vị trí đó. \\
+C2PSA & Sử dụng cơ chế chú ý (attention) để kết hợp thông tin giữa các vị trí trong bản đồ đặc trưng. \\
 Upsample, Concat & Phóng to bản đồ đặc trưng rồi ghép với bản đồ cùng kích thước. Neck dùng cách này theo hai chiều: đưa thông tin nhận dạng từ tầng sâu xuống và đưa thông tin vị trí từ tầng nông lên. \\
 Segment & Tại mỗi vị trí trên ba mức đặc trưng, dự đoán hộp bao, điểm của từng lớp và 32 hệ số để dựng mặt nạ. \\
 Proto & Sinh 32 \emph{mặt nạ nguyên mẫu}, là các mẫu trung gian dùng chung để tạo mặt nạ riêng cho từng đối tượng, không phải các lớp xe. \\
@@ -57,26 +56,25 @@ Sau khi mô hình dự đoán, Non-Maximum Suppression (NMS) loại bỏ các d�
 Mỗi xe còn lại có 32 hệ số riêng, cho biết mức đóng góp của từng mặt nạ nguyên mẫu. Mặt nạ dự đoán của xe được tạo bằng cách cộng các nguyên mẫu theo những hệ số này, rồi cắt theo hộp bao, phóng về kích thước ảnh gốc và giữ các điểm ảnh có giá trị từ 0,5 trở lên.
 
 Đồ án so sánh sơ bộ hai mô hình huấn luyện sẵn là YOLO11n-seg (nano) và YOLO11l-seg (large), rồi chọn một mô hình cho các thí nghiệm (mục~\ref{sec:model_select}). Hai mô hình có cùng sơ đồ khối ở Hình~\ref{fig:yolo11-arch}, chỉ khác về độ lớn~\cite{yolo11}.
-Bản large có số tham số gấp gần 10 lần bản nano, nên nhận dạng tốt hơn nhưng chạy chậm hơn.
+Bản large có số tham số lớn hơn gần 10 lần bản nano. Để lựa chọn mô hình, nhóm so sánh hai phiên bản trên cùng bộ dữ liệu và cùng cấu hình đánh giá; kết quả so sánh được trình bày tại mục~\ref{sec:model_select}.
 
-COCO (Common Objects in Context)~\cite{lin2014coco} là bộ dữ liệu ảnh công khai gồm 80 lớp đối tượng thường gặp, được dùng rộng rãi để huấn luyện và so sánh các mô hình. Bộ này chứa sẵn các lớp \texttt{car}, \texttt{truck}, \texttt{bus}, \texttt{motorcycle}, nên đồ án có thể dùng mô hình huấn luyện sẵn và chỉ giữ bốn lớp này khi inference (chạy mô hình để dự đoán).
+COCO (Common Objects in Context)~\cite{lin2014coco} là bộ dữ liệu ảnh công khai gồm 80 lớp đối tượng thường gặp, được dùng để huấn luyện và so sánh các mô hình phát hiện và phân đoạn. Bộ dữ liệu này có sẵn các lớp \texttt{car}, \texttt{truck}, \texttt{bus} và \texttt{motorcycle}. Vì vậy, đồ án sử dụng mô hình đã huấn luyện trên COCO và chỉ giữ lại bốn lớp này khi chạy mô hình để dự đoán (inference).
 
-Từ kết quả phân đoạn của YOLO, đồ án trích tập điểm biên dự đoán của từng xe làm đầu vào cho thuật toán dựng bao lồi trực giao. Trong các phép đo trên nhãn chuẩn, đầu vào tương ứng là tập điểm biên của nhãn chuẩn; nhãn chuẩn và đầu ra dự đoán được phân biệt theo nguồn dữ liệu.
+Trong hệ thống, mặt nạ dự đoán của từng phương tiện được chuyển thành tập điểm biên để đưa vào thuật toán dựng bao. Ngoài nguồn điểm từ YOLO, các thí nghiệm hình học còn sử dụng tập điểm biên trích từ nhãn chuẩn, nhằm đánh giá các dạng bao mà không chịu ảnh hưởng của sai số phân đoạn. Phương pháp dựng bao được trình bày trong mục tiếp theo.
 
 % =====================================================================
 \section{Bao lồi trực giao liên thông}
 \label{sec:och}
 
-Mục này trình bày các khái niệm và thuật toán O-Quickhull theo bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull}.
-Định nghĩa, bổ đề và thuật toán được dịch sát nguyên văn và giữ đúng số hiệu trong bài báo để tiện đối chiếu; thuật ngữ gốc tiếng Anh được ghi trong ngoặc.
-Báo cáo không đưa thêm khái niệm riêng. Với $p,q\in\mathbb{R}^2$, ký hiệu $[p,q]$ là đoạn thẳng nối $p$ và $q$; $x_p$, $y_p$ là hoành độ và tung độ của $p$.
+Mục này trình bày các khái niệm cần thiết để mô tả bao lồi trực giao liên thông và điều kiện áp dụng thuật toán O-Quickhull. Nội dung lần lượt giới thiệu tập lồi trực giao, bao lồi trực giao liên thông, điểm tối đại và điểm cực biên, rồi đến thuật toán dựng bao.
+Các định nghĩa, bổ đề và thuật toán được dịch sát nguyên văn từ bài báo của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull}, với số hiệu gốc được giữ lại để thuận tiện đối chiếu; thuật ngữ gốc tiếng Anh được ghi trong ngoặc. Với $p,q\in\mathbb{R}^2$, ký hiệu $[p,q]$ là đoạn thẳng nối $p$ và $q$; $x_p$, $y_p$ là hoành độ và tung độ của $p$.
 
 \subsection{Các khái niệm}
 
 \begin{trichdan}{Định nghĩa 1 trong~\cite{nguyen2022quickhull}}
 Tập $S\subset\mathbb{R}^2$ là \emph{tập lồi trực giao} (orthogonal convex set, viết tắt o. convex) khi và chỉ khi với mọi $c\in\mathbb{R}$, các tập
 \[
-\{S\cap(x,c):x\in\mathbb{R}\}\quad\text{và}\quad\{S\cap(c,y):y\in\mathbb{R}\}
+S\cap\{(x,c):x\in\mathbb{R}\}\quad\text{và}\quad S\cap\{(c,y):y\in\mathbb{R}\}
 \]
 là tập lồi. Tập $S$ được gọi là \emph{tập lồi trực giao liên thông} (connected orthogonal convex set, viết tắt c.o. convex) nếu $S$ vừa liên thông vừa lồi trực giao.
 \end{trichdan}
@@ -85,7 +83,7 @@ là tập lồi. Tập $S$ được gọi là \emph{tập lồi trực giao liê
 \emph{Bao lồi trực giao liên thông} (connected orthogonal convex hull, viết tắt c.o. convex hull) của $S$ là một tập lồi trực giao liên thông tối tiểu chứa $S$.
 \end{trichdan}
 
-Khác với bao lồi thông thường, bao lồi trực giao liên thông của một tập có thể không duy nhất; Hình~1 trong~\cite{nguyen2022quickhull} cho ba bao lồi trực giao liên thông khác nhau của cùng một tập hai điểm.
+Bao lồi trực giao liên thông của một tập có thể không duy nhất.
 
 Một đường thẳng (nửa đường thẳng, đoạn thẳng) song song với trục $x$ hoặc trục $y$ được gọi là đường thẳng (nửa đường thẳng, đoạn thẳng) \emph{trực giao} (rectilinear).
 Với $p,q\in\mathbb{R}^2$, $x_p\neq x_q$, $y_p\neq y_q$, \emph{đường trực giao} (orthogonal line, o. line) $\mathrm{l}(p,q)$ qua $p,q$ là hợp của hai nửa đường thẳng trực giao có cùng điểm gốc, một nửa đi qua $p$ và nửa kia đi qua $q$. Nếu $x_p=x_q$ hoặc $y_p=y_q$ thì $\mathrm{l}(p,q)$ chính là đường thẳng qua $p$ và $q$. Điểm gốc chung của hai nửa đường thẳng được gọi là \emph{đỉnh} (vertex) $v$ của $\mathrm{l}(p,q)$, và ký hiệu $\mathrm{l}^v(p,q)$.
@@ -135,7 +133,7 @@ $\operatorname{COCH}(P)$ là một đa giác lồi trực giao có biên là h�
 Cho $P$ thoả giả thiết (A). Khi đó một điểm của $\mathcal{M}(P)$ là một điểm thuộc $\operatorname{ext}(\operatorname{COCH}(P))$ và ngược lại. Do đó $\mathcal{M}(P)=\operatorname{ext}(\operatorname{COCH}(P))$.
 \end{trichdan}
 
-Điểm tối đại là khái niệm trên tập điểm $P$, còn điểm cực biên là khái niệm trên bao $\operatorname{COCH}(P)$; dưới giả thiết (A) hai tập này trùng nhau (Bổ đề~5).
+Điểm tối đại được xác định trên tập điểm đầu vào $P$, còn điểm cực biên được xác định trên bao $\operatorname{COCH}(P)$. Theo Bổ đề~5, khi giả thiết (A) được thoả mãn, tập điểm tối đại $\mathcal{M}(P)$ trùng với tập điểm cực biên $\operatorname{ext}(\operatorname{COCH}(P))$.
 Trong phần còn lại của báo cáo, các điểm của $P$ mà thuật toán giữ lại trên biên bao được gọi là \emph{điểm cực biên}.
 
 \begin{trichdan}{Định nghĩa 7 trong~\cite{nguyen2022quickhull}}
@@ -147,7 +145,7 @@ Theo Hình~5 trong~\cite{nguyen2022quickhull}, tám điểm đặc biệt đư�
 \begin{figure}[H]
 \centering
 \input{figs/four_staircase_chains.tex}
-\caption[Tám điểm đặc biệt và bốn đường bậc thang của biên bao]{Tám điểm đặc biệt $q_i,q'_i$ (Định nghĩa~7 trong~\cite{nguyen2022quickhull}) và bốn đường bậc thang $\mathcal{P}_{q_iq'_i}$ nối $q_i$ với $q'_i$, $i=1,2,3,4$ (mỗi màu một đường). Chấm đen là các điểm cực biên giữa hai đầu; các đoạn xám là các đoạn trực giao $[q'_i,q_{i+1}]$. Khung nét đứt là hình chữ nhật nhỏ nhất chứa $P$. Hình do nhóm vẽ lại theo mô tả ở Mục~5.2 của bài báo.}
+\caption[Tám điểm đặc biệt và bốn đường bậc thang]{Tám điểm đặc biệt $q_i,q'_i$ (Định nghĩa~7 trong~\cite{nguyen2022quickhull}) và bốn đường bậc thang $\mathcal{P}_{q_iq'_i}$ nối $q_i$ với $q'_i$, $i=1,2,3,4$ (mỗi màu một đường). Chấm đen là các điểm cực biên giữa hai đầu; các đoạn xám là các đoạn trực giao $[q'_i,q_{i+1}]$. Khung nét đứt là hình chữ nhật nhỏ nhất chứa $P$. Hình do nhóm vẽ lại theo mô tả ở Mục~5.2 của bài báo.}
 \label{fig:four_chains}
 \end{figure}
 
@@ -194,7 +192,7 @@ Cho $a,b$ ($x_a\neq x_b$, $y_a\neq y_b$) là hai điểm cực biên phân biệ
 \subsection{Thuật toán O-Quickhull}
 \label{sec:oquickhull}
 
-Thuật toán Quickhull tìm bao lồi của tập điểm hữu hạn do Eddy (1977) và Bykat (1978) đề xuất độc lập~\cite{eddy1977}. Dựa trên ý tưởng này, bài báo~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull tìm $\operatorname{COCH}(P)$ dưới giả thiết (A).
+Dựa trên ý tưởng của thuật toán Quickhull tìm bao lồi, bài báo~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull tìm $\operatorname{COCH}(P)$ dưới giả thiết (A).
 Bước đầu của O-Quickhull là tìm hai điểm cực biên phân biệt $a$ và $b$ của $\operatorname{COCH}(P)$. Gọi $\mathcal{L}^v_R(a,b)$ là đường trực giao phải với đỉnh $v$ từ $a$ đến $b$; $P_{ab}$ là tập mọi điểm nằm bên phải $\mathcal{L}^v_R(a,b)$. Từ $P_{ab}$, tìm điểm $c$ xa nhất đến $\mathcal{L}^v_R(a,b)$; theo Mệnh đề~3, $c\in\operatorname{ext}(\operatorname{COCH}(P))$. Gọi $\mathcal{L}^{v_1}_R(a,c)$ ($\mathcal{L}^{v_2}_R(c,b)$) là đường trực giao phải với đỉnh $v_1$ ($v_2$) từ $a$ đến $c$ (từ $c$ đến $b$). Mệnh đề~3(ii) cho phép không xét các điểm $t\in o_v(c)\cap(P_{ab}\setminus\{c\})$. Vì vậy, để tìm các điểm cực biên tiếp theo, ta thay $\mathcal{L}^v_R(a,b)$ bằng $\mathcal{L}^{v_1}_R(a,c)$ và $\mathcal{L}^{v_2}_R(c,b)$ rồi tiếp tục đệ quy~\cite{nguyen2022quickhull}.
 Thuật toán~\ref{alg:oquickhull} là hàm O-Quickhull$(a,b,P_{ab})$, dịch từ Algorithm~1 trong~\cite{nguyen2022quickhull}; ký hiệu ``$\cup$'' là phép nối danh sách.
 
@@ -220,7 +218,8 @@ Nếu hai điểm $a,b$ thuộc Trường hợp $j$ ($j=1,2,3,4$) thì đầu ra
 Giả sử $P_{ab}$ gồm $n$ điểm; độ phức tạp xấu nhất của O-Quickhull là $O(n^2)$ và độ phức tạp kỳ vọng là $O(n\log n)$.
 \end{trichdan}
 
-Hình~\ref{fig:oquickhull_steps} minh hoạ một lời gọi trên chuỗi Tây Bắc. Điểm $c$ được chọn theo khoảng cách đến góc gấp $v$, rồi hai lời gọi con xử lý riêng $P_{ac}$ và $P_{cb}$. Trong ví dụ này, $c$ không phải điểm cao nhất hoặc trái nhất của tập đang xét. Sau khi các tập con rỗng, dãy điểm được ghép theo thứ tự trái--điểm chọn--phải; bước vẽ biên mới chèn các góc nối ngang--dọc. Đây là ví dụ theo dõi một nhánh của mã, không dùng để khẳng định tính duy nhất của bao cho toàn bộ tập điểm minh hoạ.
+Hình~\ref{fig:oquickhull_steps} minh hoạ một lời gọi O-Quickhull trên chuỗi Tây Bắc. Điểm $c$ được chọn là điểm có khoảng cách trực giao lớn nhất đến đỉnh $v$; sau đó hai lời gọi con xử lý riêng $P_{ac}$ và $P_{cb}$. Trong ví dụ này, $c$ không phải điểm cao nhất hay điểm trái nhất của tập đang xét.
+Khi tập điểm của một lời gọi đệ quy rỗng, lời gọi đó kết thúc. Kết quả được ghép theo thứ tự: dãy điểm do lời gọi trên $(a,c)$ trả về, điểm $c$, rồi dãy điểm do lời gọi trên $(c,b)$ trả về. Sau khi có thứ tự các điểm cực biên, bước dựng đường biên bổ sung các đỉnh nối để tạo những đoạn thẳng song song với hai trục toạ độ. Ví dụ chỉ theo dõi một nhánh thực thi của thuật toán và không dùng để khẳng định tính duy nhất của bao cho toàn bộ tập điểm minh hoạ.
 
 \input{figs/oquickhull_steps.tex}
 
@@ -233,12 +232,12 @@ Theo Bổ đề~3, $\operatorname{COCH}(P)$ là đa giác lồi trực giao có 
 \end{align*}
 Nếu không xảy ra trường hợp nào (tức $q_1=q'_1$, $q_2=q'_2$, $q_3=q'_3$, $q_4=q'_4$) thì hình chữ nhật $q_1q_2q_3q_4$ là bao lồi trực giao liên thông cần tìm~\cite{nguyen2022quickhull}.
 
-Công thức trên cho dãy điểm cực biên theo thứ tự quanh biên. Để vẽ biên, mỗi cặp điểm cực biên liên tiếp $a,b$ có $x_a\neq x_b$, $y_a\neq y_b$ được nối bằng hai đoạn $[a,v]$ và $[v,b]$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$, giống bước vẽ trong mã của các tác giả~\cite{oconvexhullcode}. Hình~\ref{fig:hull_illus} minh hoạ kết quả trên một tập 28 điểm.
+Công thức trên cho dãy điểm cực biên theo thứ tự quanh biên. Để vẽ biên, mỗi cặp điểm cực biên liên tiếp $a,b$ có $x_a\neq x_b$, $y_a\neq y_b$ được nối bằng hai đoạn $[a,v]$ và $[v,b]$ của đường trực giao phải $\mathcal{L}^v_R(a,b)$. Hình~\ref{fig:hull_illus} minh hoạ kết quả trên một tập 28 điểm.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth]{hull_illustration.png}
-\caption{Một tập điểm (trái), bao lồi thông thường (giữa) và bao lồi trực giao liên thông (phải); nét đứt là hình
+\caption[Bao lồi thường và bao lồi trực giao của một tập điểm]{Một tập điểm (trái), bao lồi thông thường (giữa) và bao lồi trực giao liên thông (phải); nét đứt là hình
 chữ nhật nhỏ nhất chứa tập điểm. Đoạn thẳng đứng ở góc dưới phải nối điểm thấp nhất vào phần còn lại của bao; đa giác trực giao trong~\cite{nguyen2022quickhull} cho phép có các đoạn thẳng như vậy.}
 \label{fig:hull_illus}
 \end{figure}
@@ -250,8 +249,7 @@ Bao lồi trực giao liên thông không phải lúc nào cũng nằm trong bao
 khi các điểm thẳng hàng theo đường chéo, bao lồi chỉ là một đoạn thẳng, còn đường nối trực giao phải đi ra ngoài đoạn đó.
 \end{nhanxet}
 
-Diện tích của đa giác bao được tính từ toạ độ các đỉnh, còn chu vi là tổng độ dài các cạnh.
-Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích bao chia cho diện tích hộp phát hiện YOLO, cho biết vùng bao chiếm bao nhiêu phần của hộp. Các đối tượng có dựng bao được lưu những đặc trưng này vào tệp CSV.
+Diện tích của đa giác bao được tính từ toạ độ các đỉnh, còn chu vi là tổng độ dài các cạnh. Tỉ lệ lấp đầy được định nghĩa là diện tích bao chia cho diện tích hình chữ nhật bao do YOLO dự đoán; đại lượng này cho biết vùng bao chiếm bao nhiêu phần diện tích của hình chữ nhật bao. Đối với mỗi đối tượng dựng được bao, hệ thống lưu các đặc trưng hình học này vào tệp CSV (Chương~\ref{chap:design}).
 
 % =====================================================================
 \section{Beta hull}
@@ -259,7 +257,7 @@ Trong đầu ra video, tỉ lệ lấp đầy được tính bằng diện tích
 
 Phần này giới thiệu beta hull như một mở rộng của bao trực giao. Khái niệm beta hull được giới thiệu trong~\cite{alegria2018ohull}; bài báo~\cite{nguyen2022quickhull} cũng nêu rằng có thể xây dựng thuật toán tương tự cho beta hull. Bao lồi trực giao chỉ đòi hỏi tập lồi theo hai hướng: ngang và dọc. Beta hull~\cite{alegria2018ohull,obeta2026} giữ hướng ngang
 nhưng thay hướng dọc bằng một hướng nghiêng góc $\beta\in(0,\pi)$ so với trục hoành.
-Một tập là \emph{lồi theo hai hướng ngang và $\beta$} nếu mọi đường thẳng ngang và mọi đường thẳng theo hướng $\beta$ cắt nó thành rỗng, một điểm hoặc một đoạn liền.
+Một tập được gọi là \emph{lồi theo hai hướng ngang và $\beta$} nếu giao của tập đó với mỗi đường thẳng theo một trong hai hướng này là tập rỗng, một điểm hoặc một đoạn thẳng.
 Bao lồi trực giao là trường hợp $\beta=\pi/2$. Với $\beta=\pi/4$, các bậc thang của bao gồm cạnh ngang và cạnh nghiêng $45^\circ$
 thay cho cạnh đứng (Hình~\ref{fig:beta_hulls}).
 
@@ -267,29 +265,18 @@ Beta hull của $P$, ký hiệu $O_\beta H(P)$, là giao của mọi tập lồi
 Bản thảo~\cite{obeta2026} chứng minh:
 \begin{itemize}
   \item \textbf{Khoảng duy nhất.} Tập các góc $\beta$ mà $O_\beta H(P)$ liên thông là một khoảng $U(P)=[\beta_-,\beta_+]$. Với $\beta\in U(P)$, bao liên thông của $P$ là duy nhất (định lý \emph{dichotomy}).
-  \item \textbf{Chứng chỉ.} Khi $\beta\notin U(P)$, thuật toán chỉ ra một cặp điểm (\emph{witness pair}) gây ra chỗ đứt.
-  \item \textbf{Thuật toán kiểu Graham} (Algorithm 1 của bản thảo) dựng bốn ``front'', kiểm tra tính liên thông và trả về bốn chuỗi bậc thang trong thời gian $O(n\log n)$.
-        Với toạ độ nguyên và vector hướng nguyên (ví dụ $(1,1)$ cho $45^\circ$), mọi phép tính là số nguyên chính xác.
+  \item \textbf{Chứng chỉ.} Khi $\beta\notin U(P)$, thuật toán trả về một cặp điểm làm chứng (\emph{witness pair}) cho việc $O_\beta H(P)$ không liên thông.
+  \item \textbf{Thuật toán kiểu Graham} (Algorithm~1 trong tài liệu~\cite{obeta2026}) dựng bốn đường bậc thang và kiểm tra tính liên thông trong thời gian $O(n\log n)$.
 \end{itemize}
-Đồ án dùng nguyên mã Algorithm 1 do TS. Phong Thị Thu Huyền cung cấp; mã này tự kiểm tra trên 3\,000 tập điểm ngẫu nhiên, không sai khác so với định nghĩa.
-
-Hệ quả cho ứng dụng: nếu chọn $\beta$ tuỳ ý, bao của \emph{một} xe có thể bị đứt thành nhiều mảnh, tức hệ thống tự tách nhầm một xe làm hai. Vì vậy $\beta$ cần được chọn trong $\bigcap_i U(P_i)$ của các xe đang xét.
-
+Đồ án sử dụng nguyên mã cài đặt Algorithm~1 trong~\cite{obeta2026} do TS. Phong Thị Thu Huyền cung cấp. Mã này kèm một chương trình tự kiểm thử trên 3\,000 tập điểm ngẫu nhiên, mỗi tập gồm 1 đến 14 điểm với toạ độ nguyên hoặc thực và góc $\beta$ chọn ngẫu nhiên. Với mỗi tập, chương trình xác định $O_\beta H(P)$ trực tiếp từ định nghĩa trên một lưới điểm đại diện (một điểm thuộc bao khi và chỉ khi cả bốn góc phần tư đóng tại điểm đó đều chứa điểm của $P$), rồi đối chiếu với đầu ra của thuật toán theo năm tiêu chí: kết luận liên thông, tập điểm thuộc bao, tập điểm cực biên, cặp điểm làm chứng và toạ độ các đỉnh bậc thang. Khi nhóm chạy lại chương trình này, không ghi nhận sai khác nào trong cả năm tiêu chí.
 
 \paragraph{Đưa về bao trực giao bằng phép biến đổi xiên.} Đặt
 \[
 x^\beta = x - y\cot\beta, \qquad y^\beta = \frac{y}{\sin\beta}.
 \]
-Phép biến đổi này đưa hướng $\beta$ về hướng thẳng đứng và giữ nguyên hướng ngang, nên beta hull của $P$ chính là
-bao trực giao của tập điểm sau khi biến đổi, rồi biến đổi ngược lại. Khi $\cot\beta$ là số hữu tỉ, chẳng hạn
-$\beta=\pi/4$ ($\cot\beta=1$), có thể dùng vector hướng nguyên và mọi phép tính trên toạ độ điểm ảnh đều là số nguyên.
+Phép biến đổi giữ hướng ngang và đưa hướng $\beta$ về phương thẳng đứng. Để dựng beta hull, dựng bao trực giao trong hệ toạ độ mới rồi áp dụng phép biến đổi ngược.
 
-\paragraph{Thuật toán dựng beta hull của nhóm hướng dẫn.} Bản thảo và mã nguồn~\cite{obeta2026} do nhóm giảng viên hướng dẫn cung cấp; nhóm sinh viên dùng nguyên phần thuật toán, không viết lại. Thuật toán sắp xếp các điểm theo $(x^\beta,y^\beta)$ rồi dùng một ngăn xếp
-để tìm bốn đường bậc thang theo cách của O-Graham~\cite{an2021ograham}, với độ phức tạp $O(n\log n)$. Điểm mới so với O-Graham là thuật toán
-kiểm tra được bao liên thông có \emph{duy nhất} hay không. Khi không duy nhất, nó trả về một cặp điểm làm chứng chỉ ra chỗ
-bao bị tách thành hai phần. Với $\beta=\pi/2$, trường hợp không duy nhất
-không xảy ra trên các tập điểm biên của nhãn chuẩn trong dữ liệu của đồ án; với $\beta$ khác thì có thể xảy ra (mục~\ref{sec:exp_beta}).
-
+Algorithm~1 trong tài liệu~\cite{obeta2026} sắp xếp điểm theo $(x^\beta,y^\beta)$ và dùng ngăn xếp để tìm bốn đường bậc thang theo cách của O-Graham~\cite{an2021ograham}. O-Quickhull là Algorithm~1 trong tài liệu~\cite{nguyen2022quickhull} và được trình bày ở mục~\ref{sec:oquickhull}.
 
 % =====================================================================
 \section{Các công trình liên quan}
@@ -299,47 +286,54 @@ Phan Thanh An, Phong Thi Thu Huyen và Nguyen Thi Le~\cite{an2021ograham} đề 
 
 Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai~\cite{nguyen2022quickhull} đề xuất thuật toán O-Quickhull (mục~\ref{sec:oquickhull}), tìm các điểm cực biên của bao bằng cách chọn điểm xa nhất đến đường trực giao phải rồi chia đôi bài toán. Đồ án dùng O-Quickhull để dựng bao lồi trực giao liên thông.
 
-Nguyen Kieu Linh~\cite{linh2025parallel} tiếp tục nghiên cứu cách dựng bao hiệu quả cho tập điểm lớn, kết hợp loại bớt điểm không cần xét và xử lý song song. Đồ án chỉ tham khảo hướng phát triển này, chưa cài đặt phương pháp của bài báo.
 
-Đồ án không so sánh tốc độ giữa các thuật toán dựng bao; phần đánh giá tập trung vào việc dùng bao để biểu diễn vùng phương tiện.
+Các công trình trên cung cấp cơ sở lý thuyết và thuật toán cho bước dựng bao trong đồ án. Trong phạm vi thực hiện, nhóm sử dụng O-Quickhull để dựng bao lồi trực giao liên thông từ tập điểm biên của phương tiện và sử dụng Algorithm~1 trong~\cite{obeta2026} cho beta hull; các phương pháp còn lại được giới thiệu để xác định bối cảnh nghiên cứu và các hướng có thể tiếp tục khảo sát.
 
 % =====================================================================
 \section{Theo vết trên video bằng ByteTrack}
 \label{sec:tracker}
 
-Theo vết là ghép các phát hiện của cùng một xe qua nhiều khung hình để duy trì một mã định danh (ID). Đồ án sử dụng ByteTrack~\cite{zhang2022bytetrack} có sẵn trong thư viện Ultralytics~\cite{yolo11} để gắn ID cho từng xe; nhóm không tự xây dựng bộ theo vết.
+Theo vết đối tượng (object tracking) là quá trình liên kết các phát hiện qua nhiều khung hình để duy trì một mã định danh (ID) cho từng đối tượng. Đồ án sử dụng ByteTrack~\cite{zhang2022bytetrack} có sẵn trong thư viện Ultralytics~\cite{yolo11} để gắn ID cho từng phương tiện; nhóm không tự xây dựng bộ theo vết.
 
-ByteTrack ước lượng vị trí tiếp theo và ghép các hộp dựa trên mức chồng lấp. Các phát hiện có độ tin cậy cao được ghép trước; phát hiện có độ tin cậy thấp vẫn có thể được dùng để nối lại vết đang có. Trong đồ án, tracking chỉ hỗ trợ gắn ID cho phần minh hoạ video, không phải nội dung nghiên cứu chính và không tham gia các phép đánh giá trên ảnh.
+ByteTrack dự đoán vị trí của mỗi vết ở khung hình tiếp theo, rồi liên kết vết với phát hiện dựa trên mức độ chồng lấp giữa các hình chữ nhật bao. Các phát hiện có độ tin cậy cao được liên kết trước; các phát hiện có độ tin cậy thấp hơn được xét ở bước liên kết tiếp theo để duy trì những vết chưa được ghép. Trong đồ án, ID được sử dụng để vẽ các sản phẩm trên video và để liên kết các quan sát của cùng một phương tiện qua các khung hình; theo vết không tham gia các phép đánh giá trên ảnh.
+
+% =====================================================================
+\section{Phân loại phương tiện bằng rừng ngẫu nhiên}
+\label{sec:rf}
+
+Rừng ngẫu nhiên (random forest)~\cite{breiman2001rf} là phương pháp phân loại kết hợp nhiều cây quyết định. Mỗi cây được huấn luyện trên một mẫu bootstrap lấy từ tập huấn luyện, và tại mỗi nút, phép tách được chọn trong một tập con đặc trưng lấy ngẫu nhiên. Với một mẫu mới, mỗi cây cho một phân bố xác suất trên các lớp; rừng lấy trung bình các phân bố này và chọn lớp có xác suất trung bình lớn nhất. Xác suất trung bình của lớp được chọn được dùng làm độ tin cậy của mô hình. Việc kết hợp nhiều cây được huấn luyện trên các mẫu khác nhau làm giảm phương sai so với một cây quyết định đơn lẻ.
+
+Trong đồ án, rừng ngẫu nhiên được sử dụng để kiểm tra khả năng phân loại bốn loại phương tiện chỉ từ các đặc trưng hình học của bao lồi trực giao. Đầu vào của mô hình là vectơ đặc trưng mô tả hình dạng bao so với hình chữ nhật bao, không bao gồm lớp và điểm độ tin cậy do YOLO trả về. Cách xây dựng đặc trưng và kết quả thí nghiệm được trình bày tại mục~\ref{sec:video_cls}.
 
 % =====================================================================
 \section{Độ đo đánh giá}
 \label{sec:metrics}
 
-Phần này giải thích các chỉ số dùng trong báo cáo. Các chỉ số đều có giá trị từ 0 đến 1 (hoặc 0\% đến 100\%), càng cao càng tốt.
+Mục này định nghĩa các độ đo được sử dụng để đánh giá kết quả phát hiện và phân loại phương tiện. IoU, Precision, Recall và F1 có giá trị trong đoạn $[0,1]$ và có thể được biểu diễn dưới dạng phần trăm; giá trị lớn hơn tương ứng với kết quả tốt hơn. Các độ đo hình học dùng để đánh giá mức chồng lấn giữa các bao và phần nền bị bao phủ được định nghĩa riêng trong Chương~\ref{chap:exp}.
 
-\paragraph{IoU: hai vùng trùng nhau bao nhiêu.} IoU (Intersection over Union) lấy phần chung của hai vùng chia cho toàn bộ phần chúng phủ.
-Với vùng dự đoán $A$ và vùng nhãn chuẩn $B$, tính trên điểm ảnh:
+\paragraph{Độ đo giao trên hợp (IoU).} Độ đo giao trên hợp (Intersection over Union, IoU) đánh giá mức trùng khớp giữa hai vùng bằng tỉ số giữa diện tích phần giao và diện tích phần hợp của chúng.
+Với vùng dự đoán $A$ và vùng nhãn chuẩn $B$, diện tích được tính theo số điểm ảnh:
 \begin{equation}
   \operatorname{IoU}(A, B) = \frac{|A\cap B|}{|A\cup B|}.
 \end{equation}
-IoU bằng 1 khi hai vùng trùng khít, bằng 0 khi không chồng lên nhau. Ví dụ, phần chung 80 điểm ảnh và phần phủ 100 điểm ảnh cho IoU bằng 0,8.
+IoU bằng 1 khi hai vùng trùng nhau hoàn toàn và bằng 0 khi hai vùng không giao nhau. Ví dụ, nếu phần giao gồm 80 điểm ảnh và phần hợp gồm 100 điểm ảnh thì IoU bằng 0,8.
 
-\paragraph{Đúng, sai và bỏ sót.} Mỗi dự đoán của mô hình có một \emph{độ tin cậy}, cho biết mô hình chắc chắn đến đâu; dự đoán dưới ngưỡng đã chọn bị bỏ qua.
-Khi tính Precision, Recall và F1 trong báo cáo, một dự đoán được tính là đúng nếu cùng lớp với một nhãn và có IoU với nhãn đó từ 0,5 trở lên; mỗi nhãn chỉ được ghép với một dự đoán, ưu tiên dự đoán có độ tin cậy cao hơn. Trong đánh giá phát hiện đối tượng, báo cáo sử dụng ba loại kết quả TP, FP và FN:
+\paragraph{Quy tắc ghép dự đoán với nhãn chuẩn.} Mỗi dự đoán của mô hình đi kèm một \emph{điểm độ tin cậy} (confidence score) do mô hình cung cấp; các dự đoán có điểm độ tin cậy thấp hơn ngưỡng đã chọn bị loại trước khi đánh giá.
+Một dự đoán được ghép với một nhãn chuẩn khi hai đối tượng có cùng lớp và có IoU không nhỏ hơn 0,5. Việc ghép được thực hiện theo quan hệ một--một: mỗi nhãn chuẩn được ghép với nhiều nhất một dự đoán, và các dự đoán có điểm độ tin cậy cao hơn được xét trước. Dựa trên kết quả ghép, mỗi đối tượng được xếp vào một trong ba loại:
 \begin{itemize}
-  \item \textbf{TP} (true positive): dự đoán đúng;
-  \item \textbf{FP} (false positive): dự đoán sai, tức báo có xe nhưng không ghép được với nhãn nào;
-  \item \textbf{FN} (false negative): bỏ sót, tức có nhãn xe nhưng không dự đoán nào ghép được.
+  \item \textbf{TP} (true positive): dự đoán được ghép với một nhãn chuẩn;
+  \item \textbf{FP} (false positive): dự đoán không được ghép với nhãn chuẩn nào;
+  \item \textbf{FN} (false negative): nhãn chuẩn không được ghép với dự đoán nào.
 \end{itemize}
 
-\paragraph{Precision, Recall và F1.} \emph{Precision} trả lời: trong các xe mô hình báo, bao nhiêu phần là đúng? \emph{Recall} trả lời: trong các xe thật, mô hình tìm được bao nhiêu phần?
-Hai chỉ số này thường đánh đổi nhau: báo nhiều hơn thì ít bỏ sót hơn nhưng dễ báo sai hơn. \emph{F1} gộp cả hai thành một số, và chỉ cao khi cả hai cùng cao.
+\paragraph{Precision, Recall và F1.} \emph{Precision} là tỉ lệ dự đoán đúng trong tổng số dự đoán được giữ lại. \emph{Recall} là tỉ lệ nhãn chuẩn được mô hình phát hiện đúng trong tổng số nhãn chuẩn.
+Khi hạ ngưỡng độ tin cậy, số dự đoán được giữ lại tăng lên; Recall thường tăng nhưng Precision có thể giảm do xuất hiện thêm dự đoán sai. \emph{F1} là trung bình điều hoà của Precision và Recall, do đó F1 chỉ đạt giá trị cao khi cả hai độ đo cùng cao.
 \begin{equation}
   \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\qquad
   \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\qquad
   F_1 = \frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
 \end{equation}
 
-\paragraph{Hai ngưỡng có vai trò khác nhau.}
-Ngưỡng \emph{độ tin cậy} (confidence) quyết định giữ lại dự đoán nào; ngưỡng \emph{IoU} quyết định một dự đoán khớp nhãn đến mức nào thì được tính là đúng.
-Precision, Recall và F1 được tính tại một ngưỡng confidence cố định.
+\paragraph{Vai trò của hai ngưỡng.}
+Ngưỡng độ tin cậy xác định những dự đoán được giữ lại để đánh giá, còn ngưỡng IoU xác định mức trùng khớp tối thiểu để một dự đoán được ghép với nhãn chuẩn.
+Trong báo cáo, Precision, Recall và F1 được tính tại một ngưỡng độ tin cậy cố định; các giá trị ngưỡng được liệt kê trong Bảng~\ref{tab:config}.

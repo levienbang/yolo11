@@ -1,49 +1,35 @@
-\chapter{Kết luận và hướng phát triển}
+\chapter{Kết luận}
 \label{chap:conclusion}
 
 \section{Kết quả đạt được}
 
-Đồ án đã đưa bài toán tìm bao lồi trực giao liên thông vào ứng dụng phân đoạn phương tiện giao thông.
+Đồ án đánh giá bao lồi trực giao để giảm nền thừa và chồng lấn giữa các phương tiện, đồng thời khảo sát cách biểu diễn liên thông cho mặt nạ phân đoạn bị phân mảnh.
 
 \paragraph{Về lý thuyết.} Đồ án trình bày các khái niệm tập lồi trực giao, bao lồi trực giao liên thông, điểm cực biên và thuật toán O-Quickhull theo đúng bài báo~\cite{nguyen2022quickhull}, cùng quan hệ bao hàm của bao với hình chữ nhật bao (Nhận xét~\ref{rem:inclusion}).
 Đồ án cũng trình bày beta hull, cách đưa nó về bao trực giao bằng phép biến đổi xiên, và tập góc $U(P)$ bảo đảm tính duy nhất của bao liên thông.
 
-\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao; phần mở rộng minh hoạ beta hull với $\beta=\pi/4$.
+\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao.
 
 \paragraph{Về thực nghiệm.}
 \begin{itemize}
   \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho kết quả phân đoạn tốt hơn YOLO11-n ở mọi chỉ số đã đo: recall chung 71,7\% so với 57,8\%, recall tăng ở cả bốn loại xe và nhiều nhất ở xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
-  \item \textbf{CH1.} Vùng nhãn chuẩn nằm trong bao dựng từ tập điểm biên của nhãn chuẩn, và bao nằm trong hình chữ nhật, nên chiều so sánh đã biết; thực nghiệm đo mức chênh. So với vùng nhãn chuẩn, IoU là 94,8\% với bao trực giao
-        và 70,1\% với hình chữ nhật. Điểm ảnh bị hai xe cùng phủ giảm từ 4,6\% xuống 1,26\%, số cặp xe có vùng giao nhau giảm từ 10,5\% xuống 4,4\%.
-        Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%.
-        Trên dự đoán YOLO11-l, bao tách được 45/125 cặp hai xe khác nhau có hộp YOLO giao nhau (36,0\%), trong khi 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp; đây là các ca trùng dễ vì hai vùng dự đoán hầu như luôn có điểm ảnh chung.
-        Kết luận cùng chiều với các ngưỡng ``gần nhau'' 5, 10 và 20 điểm ảnh. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
-        Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng so với giữ nguyên đầu ra YOLO; kết quả hiện tại phản ánh giao hình học, chưa chứng minh cải thiện đếm xe.
-  \item \textbf{CH2.} Trên 540 tập điểm biên của nhãn chuẩn, chỉ $\beta=\pi/2$ thuộc $U(P)$ của mọi xe. Beta hull duy nhất với 100\% xe ở $\beta=\pi/2$ và 96,5\% ở $\beta=\pi/4$; xe máy giảm nhiều nhất (93,3\%).
-        Bao $\pi/4$ ôm xe máy sát hơn bao $\pi/2$ (94,1\% so với 92,6\%).
-  \item \textbf{CH3 (thăm dò).} Với đặc trưng hình dạng tính trên vùng nhãn chuẩn, macro-F1 phân loại bốn loại xe là 45,4\% với hình chữ nhật, 59,5\% khi thêm bao $\pi/2$
-        và 60,9\% khi thêm cả bao $\pi/4$. Bao mang thêm thông tin về loại xe; phần đóng góp riêng của $\pi/4$ nằm trong sai số.
+  \item \textbf{CH1.} Vùng nhãn chuẩn nằm trong bao dựng từ tập điểm biên của nhãn chuẩn, và bao nằm trong hình chữ nhật, nên chiều so sánh đã biết; thực nghiệm đo mức chênh:
+  \begin{itemize}
+    \item \textbf{Độ khớp:} So với vùng nhãn chuẩn, IoU là 94,8\% với bao trực giao và 70,1\% với hình chữ nhật.
+    \item \textbf{Chồng lấn:} Điểm ảnh bị hai xe cùng phủ giảm từ 4,59\% xuống 1,26\%, số cặp xe có vùng giao nhau giảm từ 10,5\% xuống 4,4\%.
+  \end{itemize}
+  \item \textbf{CH2.} Trong các góc đã khảo sát, $90^\circ$ là góc duy nhất cho bao liên thông duy nhất trên cả 540 tập điểm biên nhãn chuẩn. Có 91 trong 467 mặt nạ YOLO bị phân mảnh; cả 91 trường hợp đều được gộp thành một vùng bao liên thông chứa toàn bộ các mảnh đầu vào.
+  \item \textbf{CH3.} Trên 20\% thời lượng cuối của video ban đêm (1\,512 lượt phát hiện), mô hình rừng ngẫu nhiên dùng đặc trưng hình học của bao đạt độ chính xác 93,7\%, so với 86,4\% của YOLO, khi đối chiếu với nhãn do RT-DETR-x gán. Kết quả này mới được kiểm tra trên một video; xe tải và xe buýt có quá ít mẫu nên mô hình chưa học được hai lớp này.
 \end{itemize}
 
 \section{Hạn chế}
 \begin{itemize}
   \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng kết quả chưa cải thiện. Lượng dữ liệu còn ít so với số lượng tham số của mô hình; xe máy vẫn bị bỏ sót nhiều.
-  \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích; thí nghiệm tách/gộp làm trên ảnh tĩnh, chưa có video được gán nhãn số xe.
-  \item Ngưỡng ``gần nhau'' và các lưới quét $\beta$ do nhóm chọn; tính duy nhất được kiểm trên các đường biên đã lấy mẫu.
-  \item Video không có nhãn, nên hai sản phẩm trên video chỉ được so sánh bằng hình ảnh; số liệu chồng lấn được đo trên 100 ảnh có nhãn.
-  \item Khi beta hull không duy nhất, đa giác vẽ ra tự cắt; chưa có cách hiển thị phù hợp cho trường hợp này.
-  \item Thí nghiệm phân loại chỉ có 540 xe, trong đó 26 xe buýt; kết quả về $\beta=\pi/4$ cần thêm dữ liệu để kết luận.
+  \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích.
+  \item Kết quả quét góc áp dụng cho các điểm biên nhãn chuẩn đã khảo sát. Bao dựng từ mặt nạ phân mảnh biểu diễn tập điểm dự đoán và chưa được đánh giá về độ khớp với phần xe bị che.
+  \item Video chưa có nhãn do người gán; nhãn dùng để so sánh trên video do RT-DETR-x gán, và chỉ có một video.
+  \item Khi bao liên thông không duy nhất, cách nối các chuỗi biên thành một đa giác để hiển thị trên video có thể tạo đường biên tự cắt. Miền beta hull khi đó gồm các thành phần rời rạc.
   \item Chưa đánh giá tốc độ toàn chuỗi xử lý sau khi tích hợp ByteTrack.
   \item Thuật toán viết bằng Python thuần, chưa tối ưu.
 \end{itemize}
 
-\section{Hướng phát triển}
-\begin{enumerate}
-  \item \textbf{Đánh giá trên video:} gán nhãn số xe theo khung hình cho các video giao thông TP.HCM, đo tỉ lệ đè giả và lỗi đổi ID của ByteTrack khi dùng hộp và khi dùng bao.
-  \item \textbf{Tính $U(P)$ bằng công thức đóng} của bản thảo thay cho quét lưới, và chọn $\beta$ theo từng khung hình.
-  \item \textbf{Fine-tune mô hình} YOLO11-seg trên dữ liệu giao thông Việt Nam (đặc biệt là xe máy), với tách tập
-        huấn luyện/kiểm tra theo video để ảnh từ cùng một video không xuất hiện ở cả tập huấn luyện và tập kiểm tra.
-  \item \textbf{Cài đặt hiệu năng cao}: viết lại phần dựng bao bằng C++/Numba, hoặc xử lý đồng thời bốn đường bậc thang và các đối tượng khác nhau.
-  \item \textbf{Dùng đặc trưng bao để kiểm tra lại lớp dự đoán của YOLO}, nhất là các ca ô tô--xe tải hay nhầm, và thử thêm các góc $\beta$ khác trên bộ dữ liệu lớn hơn.
-  \item \textbf{Đo độ ổn định theo thời gian} của vùng xe (cùng ID) qua các khung hình, khi có video được gán nhãn.
-\end{enumerate}

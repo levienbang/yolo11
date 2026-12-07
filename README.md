@@ -10,8 +10,8 @@ YOLO11-seg nhận dạng ô tô, xe tải, xe buýt, xe máy (lớp COCO `car`, 
 
 ## Báo cáo hiện hành
 
-- [PDF báo cáo (38 trang)](report/bao-cao-2026-12-06.pdf).
-- [Nguồn LaTeX tương ứng (ZIP)](report/bao-cao-2026-12-06-latex.zip).
+- [PDF báo cáo (35 trang)](report/bao-cao-2026-12-07-final.pdf).
+- [Nguồn LaTeX tương ứng (ZIP)](report/bao-cao-2026-12-07-final-latex.zip).
 - Tệp chính để biên dịch: [report/overleaf/main.tex](report/overleaf/main.tex), dùng pdfLaTeX.
 
 Các thư mục `bao-cao-prism*` là bản lưu cũ. Xem [hướng dẫn báo cáo](report/README.md).

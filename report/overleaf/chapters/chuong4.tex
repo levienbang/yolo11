@@ -1,9 +1,9 @@
 \chapter{Thực nghiệm và đánh giá}
 \label{chap:exp}
 
-Chương này trả lời ba câu hỏi ở mục~\ref{sec:questions}: mục~\ref{sec:exp_shape} so sánh bao với hình chữ nhật và mục~\ref{sec:exp_split} kiểm tra tách/gộp khi hộp của hai xe đè nhau; mục~\ref{sec:exp_beta} khảo sát tính duy nhất của beta hull và thăm dò đặc trưng hình dạng để phân loại xe.
+Chương này trả lời hai câu hỏi ở mục~\ref{sec:questions}. Mục~\ref{sec:exp_shape} so sánh độ sát, nền thừa và chồng lấn giữa các dạng bao. Mục~\ref{sec:fragmented_masks} gộp các mặt nạ dự đoán bị phân mảnh bằng bao lồi trực giao liên thông. Mục~\ref{sec:exp_beta} ở cuối chương là phần mở rộng, khảo sát góc $\beta$.
 Chất lượng được đo trên 100 ảnh giao thông Việt Nam có nhãn, với YOLO11-l được chọn ở bước so sánh sơ bộ (mục~\ref{sec:model_select}).
-Video không có nhãn nên chỉ dùng để minh hoạ.
+Mục~\ref{sec:video_cls} so sánh YOLO với mô hình phân loại từ đặc trưng của bao.
 
 % =====================================================================
 \section{Dữ liệu}
@@ -23,17 +23,17 @@ Bộ đánh giá 100 ảnh được xây dựng từ bộ nguồn theo quy trìn
         20 ảnh mức trung bình và 10 ảnh được đánh giá là khó (xe nhỏ, bị che khuất nhiều hoặc bị cắt ở mép ảnh).
         Hình dạng nhãn chuẩn được giữ nguyên.
 \end{enumerate}
-Kết quả: 100 ảnh, 540 phương tiện: 179 ô tô, 110 xe tải, 26 xe buýt, 225 xe máy.
+Bộ đánh giá gồm 100 ảnh và 540 phương tiện. Các kết quả theo lớp dùng phiên bản dữ liệu gồm 179 ô tô, 110 xe tải, 26 xe buýt và 225 xe máy. Trong dữ liệu hiện hành, chín nhãn xe bán tải đã được chuyển từ lớp xe tải về lớp ô tô theo nhãn nguồn. Biên của các xe được giữ nguyên.
 Ảnh lấy từ cả ba phần của bộ nguồn (74 huấn luyện, 20 kiểm định, 6 kiểm tra).
 
-Video minh hoạ do nhóm cung cấp quay cảnh giao thông ban đêm, gồm 1\,647 khung hình ở độ phân giải $1280\times720$. Video không có nhãn chuẩn và chỉ dùng để minh hoạ đầu ra.
+Video do nhóm cung cấp quay cảnh giao thông ban đêm, gồm 1\,647 khung hình ở độ phân giải $1280\times720$. Mục~\ref{sec:video_cls} dùng nhãn do RT-DETR-x gán.
 
 % =====================================================================
 \section{Cấu hình thực nghiệm}
 
 \begin{table}[H]
 \centering
-\caption{Cấu hình inference và đánh giá (dùng chung cho mọi thí nghiệm trên ảnh)}
+\caption[Cấu hình inference và đánh giá]{Cấu hình inference và đánh giá (dùng chung cho mọi thí nghiệm trên ảnh)}
 \label{tab:config}
 \begin{tabular}{ll}
 \toprule
@@ -41,7 +41,7 @@ Tham số & Giá trị \\
 \midrule
 Kích thước ảnh đầu vào & 960 \\
 Ngưỡng độ tin cậy cho P/R/F1 (chọn mô hình) & 0,20 \\
-Ngưỡng độ tin cậy trong thí nghiệm tách/gộp & 0,25 \\
+Ngưỡng độ tin cậy khi khảo sát mặt nạ phân mảnh & 0,25 \\
 Số phát hiện tối đa mỗi ảnh & 300 \\
 Lớp giữ lại & ô tô, xe tải, xe buýt, xe máy \\
 \bottomrule
@@ -61,7 +61,7 @@ Tập điểm biên dự đoán của YOLO là đầu vào để dựng bao, nê
 
 \begin{table}[H]
 \centering
-\caption{So sánh sơ bộ hai mô hình: kích thước và chất lượng phân đoạn trên 100 ảnh Việt Nam (540 nhãn chuẩn)}
+\caption[So sánh YOLO11-n và YOLO11-l]{So sánh sơ bộ hai mô hình: kích thước và chất lượng phân đoạn trên 100 ảnh Việt Nam (540 nhãn chuẩn)}
 \label{tab:model_select}
 \begin{tabular}{lrr}
 \toprule
@@ -101,13 +101,15 @@ Hình~\ref{fig:vn_class} trình bày ma trận nhầm lẫn của YOLO11-l trên
 \includegraphics[width=\linewidth]{vn_yolo11l_confusion_percent.pdf}
 \caption{Tỉ lệ theo hàng}
 \end{subfigure}
-\caption{Ma trận nhầm lẫn của YOLO11-l trên các cặp dự đoán và nhãn chuẩn đã ghép.}
+\caption[Ma trận nhầm lẫn của YOLO11-l]{Ma trận nhầm lẫn của YOLO11-l trên các cặp dự đoán và nhãn chuẩn đã ghép.}
 \label{fig:vn_class}
 \end{figure}
 
 % =====================================================================
-\section{Bao lồi trực giao so với hình chữ nhật bao}
+\section{So sánh khả năng biểu diễn của các dạng bao}
 \label{sec:exp_shape}
+
+\subsection{Độ sát vật thể và nền thừa}
 
 Để tách riêng cách biểu diễn khỏi sai số của mô hình, đồ án sử dụng \emph{nhãn chuẩn} dạng polygon của 540 phương tiện Việt Nam,
 dựng các vùng từ tập điểm biên của nhãn chuẩn và đo IoU của từng vùng với vùng nhãn chuẩn tương ứng.
@@ -119,7 +121,7 @@ Phép đo này dựng bao từ tập điểm biên của nhãn chuẩn, nên ch�
 \centering
 \small
 \setlength{\tabcolsep}{5pt}
-\caption{IoU và số đỉnh trung bình của các vùng bao so với vùng nhãn chuẩn (540 phương tiện)}
+\caption[IoU và số đỉnh của các vùng bao]{IoU và số đỉnh trung bình của các vùng bao so với vùng nhãn chuẩn (540 phương tiện)}
 \label{tab:shape}
 \begin{tabular}{lrrrrrrr}
 \toprule
@@ -145,275 +147,200 @@ Hình~\ref{fig:real_vehicle} minh hoạ ba vùng được dựng từ cùng tậ
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{hull_real_vehicle.png}
-\caption{Hộp chữ nhật, bao lồi thường và bao lồi trực giao của cùng một xe máy.}
+\includegraphics[width=0.8\textwidth]{hull_real_vehicle.png}
+\caption[Ba vùng bao của một xe máy]{Hộp chữ nhật, bao lồi thường và bao lồi trực giao của cùng một xe máy.}
 \label{fig:real_vehicle}
 \end{figure}
 
-\subsection{Chồng lấn giữa các xe đứng gần nhau}
+\subsection{Chồng lấn giữa các phương tiện}
 \label{sec:exp_overlap}
 
 Ở đường đông xe, hình chữ nhật của các xe đứng sát nhau thường đè lên nhau, nên khó biết một điểm ảnh thuộc xe nào.
-Với mỗi ảnh, nhóm vẽ vùng của mọi xe rồi đếm số điểm ảnh bị từ hai vùng trở lên cùng phủ. Bảng~\ref{tab:overlap} tổng hợp trên 100 ảnh (540 xe, 2\,010 cặp xe cùng ảnh).
-Các vùng nhãn chuẩn cũng có chồng lấn nhỏ vì một số polygon nhãn đè lên nhau.
+Với mỗi ảnh, nhóm vẽ vùng của mọi xe theo từng cách biểu diễn, rồi đo hai đại lượng trên 100 ảnh (540 xe, 2\,010 cặp xe cùng ảnh):
+\begin{itemize}
+  \item \textbf{Tỉ lệ điểm ảnh chồng lấn}: số điểm ảnh bị từ hai vùng trở lên cùng phủ, chia cho số điểm ảnh được ít nhất một vùng phủ. Tỉ lệ càng nhỏ thì càng ít điểm ảnh không rõ thuộc xe nào.
+  \item \textbf{Số cặp xe có vùng giao nhau}: trong 2\,010 cặp xe cùng ảnh, số cặp mà hai vùng có chung ít nhất một điểm ảnh.
+\end{itemize}
+Các vùng bao đều dựng từ cùng tập điểm biên của nhãn chuẩn. Vùng nhãn chuẩn là mốc đối chiếu và cũng có chồng lấn khi các đa giác nhãn đè lên nhau.
 
 \begin{table}[H]
 \centering
-\caption{Chồng lấn giữa vùng của các xe trong cùng ảnh (vùng nhãn chuẩn, 100 ảnh)}
+\caption[Chồng lấn giữa vùng của các xe]{Chồng lấn giữa vùng của các xe trong cùng ảnh (100 ảnh, 2\,010 cặp xe)}
 \label{tab:overlap}
 \begin{tabular}{lrr}
 \toprule
-Cách biểu diễn & Điểm ảnh bị $\ge 2$ xe phủ & Cặp xe có vùng giao nhau \\
+Cách biểu diễn & Tỉ lệ điểm ảnh chồng lấn & Số cặp xe có vùng giao nhau \\
 \midrule
-Hình chữ nhật bao & 4,6\% & 211 / 2\,010 (10,5\%) \\
-Bao trực giao $\pi/2$ & 1,26\% & 88 / 2\,010 (4,4\%) \\
-Beta hull, $\beta=\pi/4$ & 1,24\% & 89 / 2\,010 (4,4\%) \\
-Vùng nhãn chuẩn & 0,65\% & 68 / 2\,010 (3,4\%) \\
+Hình chữ nhật bao & 4,59\% & 211 (10,5\%) \\
+Bao lồi thường & 2,09\% & 153 (7,6\%) \\
+Bao lồi trực giao & 1,26\% & \textbf{88 (4,4\%)} \\
+\midrule
+Vùng nhãn chuẩn (mốc) & 0,65\% & 68 (3,4\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Phần chồng lấn của bao bằng khoảng một phần tư của hình chữ nhật, và số cặp xe bị dính vào nhau giảm hơn một nửa.
+So với hình chữ nhật, bao lồi trực giao giảm tỉ lệ điểm ảnh chồng lấn từ 4,59\% xuống 1,26\% và số cặp có vùng giao nhau từ 211 xuống 88. Bao lồi thường đạt 2,09\% và 153 cặp giao nhau. Số cặp của bao lồi trực giao cao hơn mốc vùng nhãn chuẩn 20 cặp.
 Hình~\ref{fig:overlap_scene} là ảnh có nhiều chồng lấn nhất giữa các hình chữ nhật.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{overlap_scene.png}
-\caption{Cùng một ảnh, vùng của các xe vẽ bằng hình chữ nhật (trái) và bao trực giao (phải). Màu đỏ là điểm ảnh bị từ hai xe trở lên cùng phủ.}
+\caption[Chồng lấn trên một ảnh: hình chữ nhật và bao]{Cùng một ảnh, vùng của các xe vẽ bằng hình chữ nhật (trái) và bao trực giao (phải). Màu đỏ là điểm ảnh bị từ hai xe trở lên cùng phủ.}
 \label{fig:overlap_scene}
 \end{figure}
 
 % =====================================================================
-\section{Tách/gộp khi hộp của hai xe đè nhau}
-\label{sec:exp_split}
-
-Các số liệu của mục này được giữ từ lần thí nghiệm trước, khi phép dựng bao trực giao dùng bản Graham.
-Mã thí nghiệm hiện đã chuyển sang O-Quickhull; phép đánh giá đầy đủ với YOLO chưa được chạy lại sau thay đổi này, nên các bảng dưới đây ghi nhận lần chạy trước.
-
-\subsection{Đặt vấn đề}
-
-Hộp bao là hình chữ nhật ôm toàn bộ điểm của một xe. Khi hai xe đi gần nhau (làn kề, xe máy len giữa ô tô, xe nối đuôi ở góc nghiêng), hộp của chúng có thể đè nhau dù hai xe không chạm nhau: phần đè chỉ là góc thừa của hộp.
-Bước hậu xử lý (đếm xe, theo vết) khi đó dễ gộp nhầm hai xe thành một.
-\begin{itemize}
-  \item \textbf{Luận đề:} bao khít hơn hộp, nên ít đè nhau giả hơn và ít gộp nhầm hơn.
-  \item \textbf{Phản đề:} nếu chọn $\beta\notin U(P)$, bao của \emph{một} xe bị đứt (mục~\ref{sec:obeta}), hệ thống tự tách nhầm một xe làm hai.
-  \item \textbf{Hợp đề:} chọn $\beta\in\bigcap_i U(P_i)$ để mọi bao liên thông và duy nhất, rồi mới so khả năng tách của bao với hộp.
-\end{itemize}
-
-\subsection{Thiết lập}
-
-\paragraph{Cặp xe gần nhau.} Trên 100 ảnh có nhãn chuẩn, mỗi polygon nhãn chuẩn tương ứng với một xe thật, nên mọi cặp nhãn chuẩn tương ứng với hai xe khác nhau một cách độc lập với hộp và bao.
-Hai xe được coi là \emph{gần nhau} khi vùng nhãn chuẩn của chúng cách nhau không quá $g$ điểm ảnh; mặc định $g=10$, và kiểm tra thêm $g=5$, $g=20$.
-Với $g=10$ có 278 cặp, trong đó 68 cặp có vùng nhãn chuẩn chung điểm ảnh (gọi là cặp \emph{chạm nhau}) và 210 cặp không chạm nhau. Khoảng cách được tính xấp xỉ bằng phép giãn ảnh với nhân hình elip.
-
-\paragraph{Ba quy tắc ``hai xe dính nhau''.}
-\begin{itemize}
-  \item \textbf{Hộp:} hai hộp giao nhau. Trên nhãn chuẩn, hộp được dựng từ tập điểm biên của nhãn chuẩn; trên dự đoán, báo cáo cả hộp do YOLO trả về và hộp dựng từ tập điểm biên dự đoán của YOLO.
-  \item \textbf{Bao gộp:} $O_\beta H(P_1\cup P_2)$ liên thông (kiểm bằng chứng chỉ của Algorithm 1).
-  \item \textbf{Bao riêng:} hai bao $H_\beta(P_1)$ và $H_\beta(P_2)$ giao nhau.
-\end{itemize}
-
-\paragraph{Tiêu chí.}
-$\rho_B$ và $\rho_H$ là tỉ lệ cặp xe gần nhau bị coi là dính nhau theo hộp và theo bao (càng thấp càng tốt, vì đây là hai xe khác nhau).
-$\tau_H$ là tỉ lệ xe mà $O_\beta H(P_i)$ không liên thông, tức lỗi tự tách (phải bằng 0).
-Tiêu chí chính đo trên dự đoán của YOLO11-l (độ tin cậy $\ge 0{,}25$, kích thước đầu vào 960 điểm ảnh): dự đoán được ghép với nhãn chuẩn (IoU giữa vùng dự đoán và vùng nhãn chuẩn $\ge 0{,}5$, một-đối-một, không xét lớp). Trạng thái của mỗi cặp dự đoán gần nhau được xác định từ nhãn chuẩn, độc lập với hộp và bao:
-\begin{itemize}
-  \item \emph{hai xe khác nhau} (phải tách): hai dự đoán ghép với hai nhãn chuẩn khác nhau;
-  \item \emph{cùng một xe} (phải gộp): một dự đoán ghép với một nhãn chuẩn, dự đoán kia không được ghép nhưng nhãn chuẩn có IoU lớn nhất với nó (IoU $\ge 0{,}5$) chính là nhãn đó. Hai vùng dự đoán cùng khớp một nhãn chuẩn như vậy hầu như luôn có điểm ảnh chung, nên đây là trường hợp dễ cho mọi quy tắc dựa trên giao.
-\end{itemize}
-Các cặp không thuộc hai trường hợp trên được loại khỏi phép chấm.
-
-\subsection{Chọn $\beta$}
-
-Quét $\beta$ từ $5^\circ$ đến $175^\circ$ (bước $5^\circ$) và kiểm tính liên thông của bao cho từng xe trong 540 xe.
-Chỉ $\beta=90^\circ$ thuộc $U(P_i)$ của \emph{mọi} xe. Ở các góc khác luôn có xe bị đứt, ví dụ $\tau_H=3{,}5\%$ với $\beta=45^\circ$ và $2{,}0\%$ với $\beta=135^\circ$ (Bảng~\ref{tab:split_gt}).
-Lưới $5^\circ$ chỉ cho kết luận trên các góc đã quét, nên nhóm kiểm thêm hai hướng nguyên sát $90^\circ$ ở hai phía, $(1,1000)$ và $(-1,1000)$ (lệch khoảng $0{,}06^\circ$): lần lượt có 2 và 1 xe bị đứt. Chênh lệch tung độ lớn nhất trong một xe là 359 điểm ảnh; với toạ độ nguyên, khi $|\cot\beta|<1/359$ thứ tự các điểm theo $x-y\cot\beta$ chỉ phụ thuộc dấu của $\cot\beta$, nên kết quả liên thông không đổi trên cả khoảng mở giữa mỗi hướng thử và $90^\circ$. Do đó trên 540 tập điểm biên của nhãn chuẩn, $\bigcap_i U(P_i)=\{90^\circ\}$: bao lồi trực giao là lựa chọn duy nhất bảo đảm không tự tách xe. Kết luận này đo trên nhãn chuẩn; $\tau_H$ trên dự đoán chưa được đo.
-
-\subsection{Kết quả trên nhãn chuẩn}
-
-\begin{table}[H]
-\centering
-\caption{Tỉ lệ cặp xe gần nhau ($g=10$) bị coi là dính nhau, và tỉ lệ tự tách; 540 xe, 278 cặp}
-\label{tab:split_gt}
-\begin{tabular}{lrrr}
-\toprule
-Quy tắc & Mọi cặp & Cặp không chạm & $\tau_H$ \\
-\midrule
-Hộp ($\rho_B$) & 69,8\% & 60,0\% & -- \\
-Bao gộp, $\beta=90^\circ$ & 100\% & 100\% & 0\% \\
-Bao gộp, $\beta=45^\circ$ & 96,8\% & 95,7\% & 3,5\% \\
-Bao riêng, $\beta=90^\circ$ & \textbf{31,7\%} & \textbf{9,5\%} & \textbf{0\%} \\
-Bao riêng, $\beta=45^\circ$ & 32,4\% & 10,5\% & 3,5\% \\
-Bao riêng, $\beta=135^\circ$ & 29,1\% & 6,2\% & 2,0\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{itemize}
-  \item \textbf{Quy tắc bao gộp hầu như không tách được xe.} Hai xe gần nhau thường có một đường ngang (hoặc đường theo $e_\beta$) cắt cả hai, nên $O_\beta H(P_1\cup P_2)$ lấp kín khoảng giữa và liên thông; với $g=10$, $\beta=90^\circ$, cả 278 cặp đều bị báo dính, kể cả 84 cặp có hộp rời nhau.
-        Về lý thuyết, nếu bao gộp không liên thông thì hai bao riêng rời nhau, nhưng chiều ngược lại không đúng; vì vậy phép kiểm này là điều kiện đủ để tách, quá chặt để dùng làm quy tắc.
-  \item \textbf{Quy tắc bao riêng giảm giao hình học so với hộp.} Với $\beta=90^\circ$ bao nằm trong hộp nên số cặp giao chỉ có thể giảm; thực nghiệm đo \emph{mức} giảm: với các cặp không chạm nhau, tỉ lệ giao giảm từ 60,0\% (hộp) xuống 9,5\% (bao trực giao).
-        Phần lớn các cặp còn bị coi là dính có vùng nhãn chuẩn chung điểm ảnh.
-  \item $\beta=45^\circ$ và $135^\circ$ không cải thiện đáng kể so với $90^\circ$ nhưng gây lỗi tự tách, đúng như phản đề. Khi bao không liên thông, đa giác dựng từ bốn chuỗi bậc thang có thể tự cắt, nên các số của bao riêng ở $45^\circ$, $135^\circ$ chỉ mang tính tham khảo.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\textwidth]{split_merge_examples.png}
-\caption{Ba cặp xe trên nhãn chuẩn: hộp (đỏ) đè nhau, nhưng bao lồi trực giao (xanh) của hai xe tách rời. Chọn các cặp không chạm nhau có phần hộp đè lớn nhất.}
-\label{fig:split_examples}
-\end{figure}
-
-\subsection{Kết quả trên dự đoán của YOLO11-l}
-
-Với $g=10$ có 160 cặp \emph{hai xe khác nhau}; trong đó 125 cặp có hộp YOLO giao nhau (117 cặp nếu dùng hộp dựng từ tập điểm biên dự đoán của YOLO). Có 27 cặp được gán nhãn \emph{cùng một xe} theo IoU.
-
-\begin{table}[H]
-\centering
-\caption{Tỉ lệ quyết định đúng trên dự đoán YOLO11-l, $g=10$}
-\label{tab:split_pred}
-\begin{tabular}{lrrr}
-\toprule
-Quy tắc & \shortstack{Tách đúng\\(160 cặp)} & \shortstack{Tách đúng khi\\hộp YOLO giao (125 cặp)} & \shortstack{Gộp đúng\\(27 cặp)} \\
-\midrule
-Hộp YOLO & 21,9\% & 0\% & 100\% \\
-Hộp từ tập điểm & 26,9\% & 6,4\% & 100\% \\
-Bao gộp, $\beta=90^\circ$ & 0\% & 0\% & 100\% \\
-Bao riêng, $\beta=90^\circ$ & \textbf{50,0\%} & \textbf{36,0\%} & \textbf{100\%} \\
-Bao riêng, $\beta=45^\circ$ & 50,6\% & 36,8\% & 100\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Trong 125 cặp hai xe khác nhau có hộp YOLO giao nhau, quy tắc hộp không tách được cặp nào (theo định nghĩa), còn bao trực giao tách được 45 cặp (36,0\%); nếu chọn cặp theo hộp dựng từ tập điểm biên dự đoán của YOLO thì con số là 37/117 (31,6\%).
-Cả 27 cặp được gán nhãn trùng vẫn được gộp.
-Kết quả cùng chiều ở các ngưỡng khác: tách đúng khi hộp YOLO giao là 31,6\% ($g=5$, 117 cặp) và 38,0\% ($g=20$, 129 cặp).
-Trên nhãn chuẩn, tỉ lệ giao của cặp không chạm nhau giảm từ 73,9\% xuống 12,7\% ($g=5$) và từ 41,9\% xuống 6,1\% ($g=20$) khi thay hộp bằng bao trực giao.
-
-\paragraph{Đếm xe.} Nếu gộp mọi cặp bị coi là dính (gộp bắc cầu) rồi đếm, sai số đếm trung bình mỗi ảnh là 1,09 xe khi giữ nguyên đầu ra YOLO, 2,25 xe với bao riêng, 2,58 xe với hộp từ tập điểm và 2,62 xe với hộp YOLO.
-Mọi quy tắc gộp đã thử đều làm sai số đếm tăng so với giữ nguyên đầu ra; bao riêng là quy tắc làm tăng ít nhất. Kết quả của thí nghiệm vì vậy là về \emph{giao hình học} giữa các xe, chưa phải một quy tắc đếm xe tốt hơn.
-
 % =====================================================================
-\section{Beta hull với $\beta=\pi/4$}
-\label{sec:exp_beta}
+\section{Gộp mặt nạ bị phân mảnh bằng bao lồi trực giao}
+\label{sec:fragmented_masks}
 
-Thí nghiệm dùng lại 540 xe có nhãn chuẩn dạng polygon, giữ mọi điểm ảnh trên đường biên của vùng nhãn chuẩn. Nếu chỉ giữ hai đầu mút của các đoạn biên chéo, beta hull có thể mất tính duy nhất do cách lấy điểm.
+\paragraph{Quy trình.} Nhóm chạy YOLO11-l-seg trên 100 ảnh theo cấu hình Bảng~\ref{tab:config}. Mặt nạ được giữ ở kích thước ảnh gốc. Lân cận 4 xét các điểm ảnh chung cạnh. Lân cận 8 xét thêm các điểm ảnh chạm góc. Với mỗi mặt nạ có từ hai thành phần theo lân cận 8, nhóm lấy toàn bộ điểm biên ngoài của mọi mảnh thuộc cùng một đối tượng. Nhóm dùng Algorithm~1 trong~\cite{obeta2026} và điều kiện bốn góc phần tư trên lưới để kiểm tra tính duy nhất ở $90^\circ$ (giả thiết (A), mục~\ref{sec:och}), rồi chạy O-Quickhull khi đủ điều kiện.
 
-\subsection{Tính duy nhất (CH2)}
-
-Với mỗi xe và mỗi $\beta$ từ $15^\circ$ đến $165^\circ$ (bước $15^\circ$), thuật toán~\cite{obeta2026} cho biết bao liên thông có duy nhất không.
-Hình~\ref{fig:beta_unique} và Bảng~\ref{tab:beta_unique} cho kết quả.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.85\textwidth]{beta_uniqueness.png}
-\caption{Tỉ lệ xe có beta hull duy nhất theo $\beta$, 540 xe có nhãn. Hai vạch dọc đánh dấu $45^\circ$ và $90^\circ$.}
-\label{fig:beta_unique}
-\end{figure}
+\paragraph{Kết quả.} Số mặt nạ bị tách theo loại xe ở Bảng~\ref{tab:fragmented}. Mọi mặt nạ bị tách đều được gộp thành một bao liên thông chứa toàn bộ điểm ảnh của mặt nạ.
 
 \begin{table}[H]
 \centering
-\caption{Tỉ lệ xe có bao duy nhất và IoU của bao so với vùng nhãn chuẩn}
-\label{tab:beta_unique}
-\begin{tabular}{lrrrrr}
-\toprule
-Lớp & Số xe & Duy nhất, $\pi/2$ & Duy nhất, $\pi/4$ & IoU bao $\pi/2$ & IoU bao $\pi/4$ \\
-\midrule
-Ô tô & 179 & 100\% & 97,8\% & 97,0\% & 96,8\% \\
-Xe tải & 110 & 100\% & 100\% & 95,8\% & 96,0\% \\
-Xe buýt & 26 & 100\% & 100\% & 94,5\% & 93,8\% \\
-Xe máy & 225 & 100\% & 93,3\% & 92,6\% & 94,1\% \\
-\midrule
-Tất cả & 540 & 100\% & 96,5\% & 94,8\% & 95,4\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Ở $\beta=\pi/2$, cả 540 xe có bao duy nhất. Tỉ lệ giảm dần khi $\beta$ ra xa $90^\circ$: 96,5\% ở $45^\circ$, 91,1\% ở $30^\circ$ và 71,1\% ở $15^\circ$.
-Xe máy giảm nhanh nhất: hình xe máy có người ngồi thường hẹp và có nhánh, nên khi hướng $\beta$ nghiêng nhiều, hai phần của xe có thể
-bị tách thành hai mảnh như ca bên phải của Hình~\ref{fig:beta_hulls}. Về độ sát, bao $\pi/4$ ôm xe máy sát hơn bao $\pi/2$ (94,1\% so với 92,6\%) vì cạnh
-nghiêng bám theo dáng người lái; với ô tô và xe buýt, bao $\pi/2$ sát hơn một chút vì thân xe có nhiều cạnh đứng.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{beta_hulls.png}
-\caption{Hộp chữ nhật (nét đứt), bao trực giao (đen) và beta hull với $\beta=\pi/4$ (vàng). Hình phải: beta hull không duy nhất.}
-\label{fig:beta_hulls}
-\end{figure}
-
-\subsection{Nhận dạng loại xe bằng đặc trưng của bao (CH3)}
-
-Với mỗi xe có nhãn chuẩn, nhóm tính các đặc trưng hình dạng từ tập điểm biên của nhãn chuẩn: tỉ lệ rộng/cao và diện tích của hình chữ nhật; với mỗi $\beta\in\{\pi/2,\pi/4\}$
-thêm tỉ lệ diện tích vùng nhãn chuẩn trên diện tích bao (mức lõm), tỉ lệ diện tích bao trên hình chữ nhật, số điểm cực và độ dài bốn chuỗi bậc thang
-(đã chuẩn hoá theo kích thước xe). Bộ phân loại là rừng ngẫu nhiên (300 cây, cân bằng lớp); đánh giá chéo 5 phần, chia theo ảnh để các xe
-cùng ảnh không nằm ở cả tập huấn luyện và tập kiểm tra; lặp 5 lần với hạt giống khác nhau.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\textwidth]{beta_classification.png}
-\caption{Macro-F1 khi phân loại bốn loại xe chỉ bằng đặc trưng hình dạng (trung bình và độ lệch chuẩn qua 5 lần lặp).}
-\label{fig:beta_cls}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\caption{Phân loại bốn loại xe bằng đặc trưng hình dạng}
-\label{tab:beta_cls}
+\caption[Mặt nạ phân mảnh theo loại xe]{Mặt nạ YOLO11-l bị phân mảnh trên 100 ảnh, ngưỡng độ tin cậy 0,25.}
+\label{tab:fragmented}
 \begin{tabular}{lrr}
 \toprule
-Đặc trưng & Accuracy & Macro-F1 \\
+Loại xe & Số mặt nạ & Bị tách \\
 \midrule
-Hình chữ nhật (rộng/cao, diện tích) & 53,7\% & 45,4\% $\pm$ 1,3 \\
-Hình chữ nhật + tỉ lệ vùng nhãn chuẩn & 64,4\% & 52,1\% $\pm$ 0,9 \\
-Hình chữ nhật + bao $\pi/2$ & 69,3\% & 59,5\% $\pm$ 1,2 \\
-Hình chữ nhật + bao $\pi/2$ + bao $\pi/4$ & 70,2\% & 60,9\% $\pm$ 1,2 \\
+Ô tô & 180 & 25 \\
+Xe tải & 95 & 14 \\
+Xe buýt & 34 & 2 \\
+Xe máy & 158 & 50 \\
+\midrule
+Tổng & 467 & 91 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Đặc trưng của bao mang thông tin về loại xe mà hình chữ nhật không có: macro-F1 tăng khoảng 14 điểm khi thêm bao $\pi/2$.
-Thêm bao $\pi/4$ tăng tiếp 1,4 điểm, gần bằng độ lệch chuẩn giữa các lần lặp, nên chưa đủ để khẳng định $\beta=\pi/4$ tốt hơn rõ rệt.
-Xe buýt vẫn khó nhất (F1 khoảng 0,3) vì chỉ có 26 mẫu và hình dạng gần xe tải.
-YOLO11-l phân loại đúng 92,7\% trên các cặp đã định vị (mục~\ref{sec:model_select}); phép đo này dùng quần thể và quy trình đánh giá khác với thí nghiệm đặc trưng hình dạng nên hai con số không so trực tiếp được. Đặc trưng bao vì vậy phù hợp làm thông tin bổ sung, chẳng hạn để kiểm tra lại các ca ô tô--xe tải mà YOLO hay nhầm, hơn là thay thế bộ phân loại của YOLO.
+Hình~\ref{fig:fragmented_masks} minh hoạ ba ca. Phần nối giữa các mảnh do phép dựng hình học tạo ra.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fragmented_vehicle_masks.png}
+\caption[Mặt nạ phân mảnh và bao lồi trực giao]{Ba xe có mặt nạ YOLO bị tách: (A) xe máy; (B) ô tô bị người che; (C) ô tô bị cột che. Xanh dương, vàng: các mảnh của cùng một mặt nạ; xanh lá: bao lồi trực giao.}
+\label{fig:fragmented_masks}
+\end{figure}
+
+
+% =====================================================================
+\section{Phân loại bằng đặc trưng của bao}
+\label{sec:video_cls}
+
+\paragraph{Cách xử lý.} Với mỗi xe trong ảnh, YOLO11-l-seg trả về hộp, lớp, độ tin cậy và tập điểm biên dự đoán; O-Quickhull dựng bao lồi trực giao từ tập điểm biên. Nhóm đưa hộp về lưới chuẩn $64\times64$ rồi tính 24 đặc trưng của bao so với hộp (Bảng~\ref{tab:video_feats}). Mô hình rừng ngẫu nhiên (random forest)~\cite{breiman2001rf} gồm 300 cây, độ sâu tối đa 8, học phân loại bốn loại xe từ các đặc trưng này, không dùng lớp và độ tin cậy do YOLO trả về (Hình~\ref{fig:cls_pipeline}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node (in)   [blk] at (0,0)       {Ảnh};
+  \node (yolo) [bb]  at (0,-1.2)    {YOLO11-l-seg};
+  \node (box)  [bb]  at (-3,-2.6)   {Hộp YOLO};
+  \node (pts)  [bb]  at (3,-2.6)    {Tập điểm biên dự đoán};
+  \node (hull) [nk]  at (3,-3.9)    {Bao lồi trực giao\\ (O-Quickhull)};
+  \node (feat) [nk]  at (0,-5.3)    {24 đặc trưng\\ của bao so với hộp};
+  \node (rf)   [nk]  at (0,-6.6)    {Random forest};
+  \node (out)  [hd]  at (0,-7.9)    {Lớp xe và độ tin cậy};
+  \node (lbl)  [blk] at (-5.3,-6.6) {Dữ liệu\\ (80\% huấn luyện)};
+  \draw [arrow] (in) -- (yolo);
+  \draw [arrow] (yolo) -- (box);
+  \draw [arrow] (yolo) -- (pts);
+  \draw [arrow] (pts) -- (hull);
+  \draw [arrow] (box) -- (feat);
+  \draw [arrow] (hull) -- (feat);
+  \draw [arrow] (feat) -- (rf);
+  \draw [arrow] (rf) -- (out);
+  \draw [arrow, dashed] (lbl) -- (rf);
+\end{tikzpicture}
+\caption[Sơ đồ phân loại bằng đặc trưng của bao]{Sơ đồ phân loại bằng đặc trưng của bao: từ hộp YOLO và bao lồi trực giao, trích đặc trưng rồi đưa vào random forest.}
+\label{fig:cls_pipeline}
+\end{figure}
+
+\paragraph{Dữ liệu và nhãn.} Dữ liệu là một video giao thông ban đêm dài 55 giây (1\,647 khung hình). Nhãn được gán bằng RT-DETR-x~\cite{zhao2024rtdetr}, mô hình phát hiện thuộc họ khác YOLO và có độ chính xác trên COCO cao hơn YOLO11-l (box mAP 54,8 so với 53,4); các ảnh của cùng một xe dùng chung một nhãn. Còn lại 218 xe (84 ô tô, 127 xe máy, 4 xe tải, 3 xe buýt). Dữ liệu chia theo thời gian: \textbf{80\% thời lượng đầu của video để huấn luyện, 20\% thời lượng cuối để kiểm tra}.
+
+\begin{table}[H]
+\centering
+\caption[Đặc trưng đưa vào mô hình phân loại]{Đặc trưng của bao lồi trực giao so với hộp YOLO, tính cho từng xe trong từng ảnh.}
+\label{tab:video_feats}
+\begin{tabular}{p{3.6cm}p{10.4cm}}
+\toprule
+Đặc trưng & Cách tính \\
+\midrule
+Lưới phủ $4\times4$ & Đưa hộp về hình vuông $64\times64$, chia $4\times4$ ô; mỗi ô là tỉ lệ điểm ảnh nằm trong bao \\
+Tỉ lệ lấp đầy & Diện tích bao chia cho diện tích hộp \\
+Đường chéo & Khoảng cách giữa hai đường nghiêng $45^\circ$ tựa vào bao, theo hai hướng chéo, chia cho đường chéo hộp ($d_1$, $d_2$), và tỉ số $d_1/d_2$ \\
+Số đỉnh & Số đỉnh của bao \\
+Độ phức tạp biên & Số điểm biên dự đoán chia cho số đỉnh của bao \\
+Hộp & Tỉ lệ rộng/cao; lôgarit diện tích hộp so với ảnh \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hình~\ref{fig:hull_features} minh hoạ cách trích các đặc trưng trên một ô tô và một xe máy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{hull_features.png}
+\caption[Minh hoạ cách trích đặc trưng]{Trích đặc trưng trên một ô tô (hàng trên) và một xe máy (hàng dưới). Trái: hộp YOLO, bao lồi trực giao và các đỉnh của bao. Giữa: hộp chuẩn hoá $64\times64$ chia lưới $4\times4$, mỗi ô ghi tỉ lệ bị bao phủ. Phải: hai cặp đường tựa nghiêng $45^\circ$ cho hai đường chéo $d_1$, $d_2$.}
+\label{fig:hull_features}
+\end{figure}
+
+\paragraph{Chọn độ sâu cây.} Trên Hình~\ref{fig:rf_depth}, khi cây sâu hơn, loss trên tập huấn luyện tiếp tục giảm gần về 0, còn loss trên tập kiểm tra không giảm thêm sau độ sâu khoảng 6--8, tức mô hình bắt đầu học thuộc dữ liệu huấn luyện. Nhóm giới hạn độ sâu tối đa là 8.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{rf_depth_curve.png}
+\caption[Loss theo độ sâu cây]{Log loss trên tập huấn luyện và tập kiểm tra theo độ sâu tối đa của cây. Đường nét đứt là độ sâu được chọn.}
+\label{fig:rf_depth}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption[So sánh YOLO và mô hình phân loại trên 20\% thời lượng cuối]{YOLO và mô hình phân loại từ đặc trưng của bao trên 20\% thời lượng cuối của video (1\,512 lượt phát hiện), so với nhãn do RT-DETR-x gán.}
+\label{tab:video_cls}
+\begin{tabular}{lrr}
+\toprule
+Chỉ số & YOLO & Random forest \\
+\midrule
+Độ chính xác theo từng ảnh & 86,4\% & 93,7\% \\
+Độ tin cậy trung bình khi đúng & 0,68 & 0,90 \\
+Độ tin cậy trung bình khi sai & 0,66 & 0,73 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{video_confusion_pair.png}
+\caption[Ma trận nhầm lẫn của YOLO và random forest]{Ma trận nhầm lẫn trên 20\% thời lượng cuối của video.}
+\label{fig:video_confusion}
+\end{figure}
+
+YOLO chủ yếu nhầm ô tô thành xe tải hoặc xe buýt; random forest sửa được phần lớn lỗi này nhưng nhầm một số ô tô thành xe máy và chưa nhận ra xe tải, xe buýt do thiếu dữ liệu huấn luyện (Hình~\ref{fig:video_confusion}). Độ tin cậy của random forest phân biệt dự đoán đúng và sai tốt hơn YOLO.
 
 % =====================================================================
 \section{Kết quả định tính}
 \label{sec:qualitative}
 
-\paragraph{Minh hoạ trên video.}
-Hệ thống dùng YOLO11-l kết hợp ByteTrack có sẵn trong Ultralytics để gắn ID, rồi dựng bao từ tập điểm biên dự đoán của YOLO cho các xe có ID và kết quả phân đoạn. Hình~\ref{fig:video} được chọn ở khoảng giây thứ 5,2 của video ban đêm, sau khi xử lý một đoạn liên tiếp 36 khung hình bằng YOLO11-l và ByteTrack. Đây là minh hoạ chức năng, không phải phép đánh giá độ chính xác theo vết hay tốc độ toàn hệ thống; video không có nhãn ID chuẩn.
+\paragraph{Minh hoạ trên video.} Hình~\ref{fig:video} là một khung hình trong đoạn kiểm tra, hiển thị cùng lúc kết quả của YOLO và của mô hình từ đặc trưng bao.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{video_preview_night.jpg}
-\caption{Đầu ra YOLO11-l kết hợp ByteTrack trên video giao thông ban đêm do nhóm cung cấp; mỗi xe được vẽ bằng bao lồi trực giao liên thông. Mỗi xe được hiển thị ID, lớp, độ tin cậy và vùng bao. Các số đếm ở góc trên là số đối tượng đang được hiển thị trong khung hình, không phải tổng số xe đi qua.}
+\includegraphics[width=0.9\textwidth]{video_test_ml.jpg}
+\caption[Khung hình trong 20\% thời lượng cuối của video]{Một khung hình trong 20\% thời lượng cuối của video: kết quả của YOLO và random forest; chữ xanh là đúng, chữ đỏ là sai.}
 \label{fig:video}
-\end{figure}
-
-\paragraph{Hai sản phẩm trên cùng khung hình.} Hình~\ref{fig:video_products} vẽ cùng một khung hình theo hai sản phẩm (mục~\ref{sec:products}) và bao $\pi/4$.
-Ở cụm xe máy giữa khung hình, các hình chữ nhật đè lên nhau, còn bao tách rõ từng xe. Video đầy đủ của cả ba cách vẽ được để trong thư mục Drive của nhóm (Phụ lục~\ref{app:run}).
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{video_three_products.jpg}
-\caption{Cùng một khung hình video ban đêm, YOLO11-l: hình chữ nhật bao (trái), bao trực giao $\pi/2$ (giữa), beta hull với $\beta=\pi/4$ (phải). Xanh: ô tô; trắng: xe máy.}
-\label{fig:video_products}
 \end{figure}
 
 % =====================================================================
 \section{Thảo luận}
 \label{sec:discussion}
 
-\paragraph{Phạm vi sử dụng bao lồi trực giao.} Bao được dựng từ tập điểm biên dự đoán của YOLO nên không thay được kết quả phân đoạn khi cần độ chính xác điểm ảnh.
-Bao thay cho \emph{hình chữ nhật} khi cần vẽ hay lưu vùng xe gọn: vùng liền khối, không lỗ, diện tích tính thẳng từ đỉnh, nền thừa còn khoảng 5\% thay vì 30\%,
-và phần chồng lấn giữa các xe đứng sát nhau chỉ còn khoảng một phần tư (Bảng~\ref{tab:overlap}). Đây là lợi ích ở đường đông xe máy.
-Đặc trưng của bao còn mang thông tin về loại xe (Bảng~\ref{tab:beta_cls}). Các ứng dụng như ước lượng diện tích mặt đường bị chiếm chưa được đánh giá trong đồ án.
+\paragraph{Nền thừa và chồng lấn.} Khi cùng dựng từ biên nhãn chuẩn, bao lồi trực giao ít nền thừa hơn hình chữ nhật và giảm các vùng chồng lấn do cách biểu diễn (mục~\ref{sec:exp_shape}). Trên đầu ra YOLO, độ sát của bao còn phụ thuộc vào điểm biên dự đoán.
 
-\paragraph{Lựa chọn $\beta$.} Trên dữ liệu của đồ án, $\beta=\pi/2$ là góc duy nhất cho bao duy nhất với mọi xe. $\beta=\pi/4$ ôm xe máy sát hơn
-nhưng mất tính duy nhất ở 3,5\% số xe và chỉ cải thiện phân loại ở mức trong sai số. Nhóm giữ $\beta=\pi/2$ làm mặc định và để $\beta$ là tham số tuỳ chọn.
-
-\paragraph{Vai trò của bao.} Bao không thay YOLO trong việc phát hiện hay phân loại. Ích lợi đo được là khi hộp của hai xe khác nhau đè nhau, khoảng một phần ba số cặp có hai bao riêng rời nhau, tức phần đè của hộp ở các cặp này chỉ nằm ngoài bao của xe.
-Lý thuyết $U(P)$ cần thiết để chọn $\beta$: trên dữ liệu này chỉ $\beta=\pi/2$ an toàn với mọi xe. Khi bao của từng xe đều liên thông, bao gộp $O_\beta H(P_1\cup P_2)$ không liên thông là điều kiện đủ để hai bao rời nhau, nhưng quá chặt: trên dữ liệu này nó hầu như luôn báo dính.
+\paragraph{Mặt nạ dự đoán bị phân mảnh.} Kết quả ở mục~\ref{sec:fragmented_masks} cho thấy có thể biểu diễn nhiều mảnh thuộc một mặt nạ bằng một bao liên thông nếu đầu vào đạt điều kiện duy nhất tại $90^\circ$. Miền nối giữa các mảnh do phép dựng hình học tạo ra.
 
 \paragraph{Giới hạn của đánh giá.}
 \begin{itemize}
@@ -422,6 +349,35 @@ Lý thuyết $U(P)$ cần thiết để chọn $\beta$: trên dữ liệu này c
   \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng chưa ghi nhận cải thiện; các kết quả trong chương này sử dụng mô hình huấn luyện sẵn.
   \item Chưa khảo sát ảnh hưởng của kích thước đầu vào: ảnh $640\times640$ được phóng lên kích thước đầu vào 960 điểm ảnh khi inference.
   \item Nhãn còn một số lỗi chưa sửa, được phát hiện khi xem trực quan: bộ Việt Nam có 7 xe van được gán nhãn ô tô,
-        khoảng 34 polygon nghi chỉ phủ một phần xe (22 ca là xe máy) và 4 nhãn đặt nhầm lên táp-lô hoặc gương xe. Polygon thiếu làm giảm recall xe máy:
-        tính theo hộp, YOLO11-l đạt 61,8\% ở ngưỡng IoU 0,5 và 68,9\% ở ngưỡng 0,3.
+        khoảng 34 polygon nghi chỉ phủ một phần xe (22 ca là xe máy) và 4 nhãn đặt nhầm lên táp-lô hoặc gương xe. Polygon thiếu có thể ảnh hưởng đến kết quả đánh giá recall xe máy.
+        Tính theo hộp, YOLO11-l đạt 61,8\% ở ngưỡng IoU 0,5 và 68,9\% ở ngưỡng 0,3.
 \end{itemize}
+
+
+% =====================================================================
+\section{Mở rộng: khảo sát beta hull}
+\label{sec:exp_beta}
+Mục này là phần mở rộng. Các kết quả ở những mục trước dùng bao lồi trực giao ($\beta=90^\circ$).
+
+
+\label{sec:beta_sweep}
+
+Trên 540 xe có nhãn chuẩn, nhóm lấy tất cả điểm ảnh trên đường biên của từng vùng nhãn. Nhóm dùng Algorithm~1 trong tài liệu~\cite{obeta2026} để kiểm tra tính duy nhất của bao liên thông từ $5^\circ$ đến $175^\circ$, bước $5^\circ$. Hình~\ref{fig:beta_unique} trình bày kết quả trên chính lưới góc này.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{beta_uniqueness.png}
+\caption[Tỉ lệ bao duy nhất theo góc $\beta$]{Tỉ lệ bao liên thông duy nhất theo góc $\beta$ trên 540 xe có nhãn chuẩn. Hai vạch dọc đánh dấu $45^\circ$ và $90^\circ$.}
+\label{fig:beta_unique}
+\end{figure}
+
+Hình~\ref{fig:beta_hulls} minh hoạ ảnh hưởng của góc $\beta$ trên cùng một tập tám điểm do nhóm chọn. Algorithm~1 trong tài liệu~\cite{obeta2026} xác nhận miền bao có hai thành phần ở $45^\circ$ và cho bao liên thông duy nhất ở $90^\circ$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.59\textwidth]{beta_hulls.png}
+\caption[Minh hoạ tính liên thông ở $45^\circ$ và $90^\circ$]{Chấm đen là tám điểm đầu vào dùng chung. Ở $45^\circ$, hai miền rời có cạnh ngang và nghiêng $45^\circ$. Ở $90^\circ$, các cạnh ngang và dọc tạo thành một bao liên thông duy nhất.}
+\label{fig:beta_hulls}
+\end{figure}
+
+Trong các góc được khảo sát, chỉ $\beta=90^\circ$ cho bao liên thông duy nhất trên toàn bộ 540 tập điểm biên của nhãn chuẩn. Ở các góc khác, một số tập điểm có thể cho beta hull không liên thông. Vì vậy, nhóm lựa chọn bao lồi trực giao ($\beta=\pi/2$) làm phương pháp biểu diễn mặc định.

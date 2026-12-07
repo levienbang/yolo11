@@ -24,3 +24,6 @@ report/overleaf/*.synctex.gz
 
 # Cache tạo lại được của make_concavity_evidence.py
 results/evaluation/concavity-evidence/candidates/
+
+# Cache tạo lại được của video_hull_classification.py
+results/video-classification/cache_*.pkl

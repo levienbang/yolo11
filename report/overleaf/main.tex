@@ -15,6 +15,8 @@
 \usepackage{subcaption}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{indentfirst}
+\usepackage{enumitem}
 
 \usepackage{bkthesis}
 \usepackage{cs}
@@ -28,9 +30,82 @@
   hd/.style={blk, fill=green!12}
 }
 \renewcommand{\arraystretch}{1.15}
-\usepackage[unicode,hidelinks]{hyperref}
+\setlist{topsep=2pt,partopsep=0pt,itemsep=2pt,parsep=0pt}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[unicode]{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue}
 \usepackage{xurl}
 \setlength{\emergencystretch}{2em}
+\sloppy
+% Giãn dòng 1,1 lần (12pt -> 13,2pt), cùng tỉ lệ khoảng cách dòng / chiều cao chữ như bài báo O-Quickhull
+\linespread{1.1}
+% Đoạn văn được tiếp sang trang sau, nhưng mỗi bên trang còn ít nhất 2 dòng (không để 1 dòng lẻ)
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+% Không ngắt trang ngay trước/sau công thức hiển thị (công thức nằm giữa câu)
+\predisplaypenalty=10000
+\postdisplaypenalty=10000
+\interdisplaylinepenalty=10000
+% Không tách danh sách khỏi câu dẫn ngay trước nó
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
+\raggedbottom
+
+% ===== HÌNH THỨC THEO MẪU BÁO CÁO BTL (trừ trang bìa) =====
+% Đánh số: chương = số La Mã (I, II, ...), mục = 1, 2, ..., tiểu mục = 1.1, 1.2, ...
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+% Tham chiếu tới mục con ghi kèm số La Mã của chương (ví dụ IV.5, IV.5.2)
+\makeatletter
+\renewcommand{\p@section}{\thechapter.}
+\renewcommand{\p@subsection}{\thechapter.}
+\renewcommand{\p@subsubsection}{\thechapter.}
+\makeatother
+% Tiêu đề: "II  Tên chương", "1  Tên mục", "1.4  Tên tiểu mục"
+\titleformat{\chapter}[hang]{\normalfont\Large\bfseries}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}[hang]{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}[hang]{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+% Hình, bảng, công thức đánh số liên tục trong toàn báo cáo
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{equation}{chapter}
+% Chú thích: nhãn in đậm, nội dung in nghiêng, cỡ nhỏ
+\captionsetup[figure]{labelfont={small,bf},textfont={small,it}}
+\captionsetup[table]{labelfont={small,bf},textfont={small,it}}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+% Bảng kẻ đường ngang đơn như mẫu
+\renewcommand{\toprule}{\hline}
+\renewcommand{\midrule}{\hline}
+\renewcommand{\bottomrule}{\hline}
+% Mục lục, danh sách bảng và hình: tiêu đề căn giữa, số chương có dấu chấm
+\renewcommand{\cfttoctitlefont}{\hfill\Large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\Large\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\Large\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{3em}
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecindent}{0em}
+\setlength{\cftsecnumwidth}{2em}
+\setlength{\cftsubsecindent}{2em}
+\setlength{\cftsubsecnumwidth}{3em}
+\setlength{\cftbeforefigskip}{4pt}
+\setlength{\cftbeforetabskip}{4pt}
+% Thu gọn khoảng trắng quanh tiêu đề danh sách bảng và hình để hai danh sách vừa một trang
+\setlength{\cftbeforelottitleskip}{18pt}
+\setlength{\cftafterlottitleskip}{12pt}
+\setlength{\cftbeforeloftitleskip}{12pt}
+\setlength{\cftafterloftitleskip}{12pt}
 
 % Tên thuật toán / định lý bằng tiếng Việt
 \SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
@@ -40,7 +115,7 @@
 \newtheorem{dinhly}{Định lý}[chapter]
 \newtheorem{nhanxet}{Nhận xét}[chapter]
 % Trích định nghĩa, bổ đề, định lý của bài báo: giữ nguyên số hiệu của bài báo, không đánh số lại
-\newenvironment{trichdan}[1]{\par\medskip\noindent\textbf{#1.}\ \itshape}{\par\medskip}
+\newenvironment{trichdan}[1]{\par\smallskip\noindent\textbf{#1.}\ \itshape}{\par\smallskip}
 
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible,escapeinside={(*@}{@*)}}
 \graphicspath{{figs/}}
@@ -55,10 +130,32 @@
 \csCouncil{Khoa Khoa học Ứng dụng}
 \csSupervise{GS. Phan Thành An\\Trần Anh Dũng\\Phong Thị Thu Huyền}
 \csReviewer{...}
-\cttime{10/2026}
+\cttime{12/2026}
 
-\thesislayout
-\setlength{\headheight}{32pt}
+% Lề giấy theo mẫu: vùng chữ 160 x 240 mm, lề trái 30 mm, lề trên 30 mm
+\geometry{a4paper, total={160mm,240mm}, left=30mm, top=30mm}
+\setlength{\headheight}{40pt}
+
+% Đầu trang và chân trang theo mẫu
+\makeatletter
+\fancypagestyle{reportbody}{%
+  \fancyhf{}%
+  \fancyhead[L]{%
+    \begin{tabular}{rl}
+      \begin{picture}(25,15)(0,0)
+        \put(0,-8){\includegraphics[width=14mm, height=10mm]{LogoBK.jpg}}
+      \end{picture} &
+      \begin{tabular}{l}
+        \textbf{\ttfamily Trường Đại học Bách Khoa TP. Hồ Chí Minh}\\
+        \textbf{\ttfamily Khoa Khoa học Ứng dụng}
+      \end{tabular}
+    \end{tabular}}%
+  \fancyfoot[L]{\scriptsize\ttfamily Đồ án cơ sở trong Khoa học dữ liệu}%
+  \fancyfoot[R]{\scriptsize\ttfamily Trang \thepage\if@mainmatter/\pageref{LastPage}\fi}%
+  \renewcommand{\headrulewidth}{0.3pt}%
+  \renewcommand{\footrulewidth}{0.3pt}%
+}
+\makeatother
 
 \begin{document}
 
@@ -105,7 +202,7 @@
 \vfill
 
 \begin{center}
-    {\fontsize{10pt}{13pt}\selectfont TP. HỒ CHÍ MINH, THÁNG 10/2026\par}
+    {\fontsize{10pt}{13pt}\selectfont TP. HỒ CHÍ MINH, THÁNG 12/2026\par}
 \end{center}
 
 \restoregeometry
@@ -116,58 +213,51 @@
 % ======================================================================
 
 \frontmatter
+\pagestyle{reportbody}
+\makeatletter
+\let\ps@plain\ps@reportbody
+\makeatother
 
 \begin{acknowledgments}
 Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tài và quá trình thực hiện báo cáo.
+\addtocontents{lot}{\protect\renewcommand*{\protect\addvspace}[1]{}}
+\addtocontents{lof}{\protect\renewcommand*{\protect\addvspace}[1]{}}
 \end{acknowledgments}
 
 \begin{abstract}
-Báo cáo trình bày quy trình nhận dạng và phân đoạn bốn lớp phương tiện giao thông bằng YOLO11-seg, xuất hộp bao và beta hull liên thông dựng từ tập điểm biên dự đoán của YOLO (với $\beta=\pi/2$ là bao lồi trực giao). YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn chuẩn dạng đa giác.
+Đồ án biểu diễn vùng phương tiện giao thông bằng bao lồi trực giao dựng từ tập điểm biên. YOLO11-seg cung cấp nhãn lớp và mặt nạ dự đoán của từng xe. YOLO11-l được chọn sau khi so sánh sơ bộ với YOLO11-n trên 100 ảnh giao thông Việt Nam có nhãn chuẩn dạng đa giác.
 
-Đồ án tập trung vào việc phân biệt hai xe khi hộp phát hiện giao nhau. Trên 540 xe có nhãn, chỉ $\beta=\pi/2$ bảo đảm bao của mọi xe liên thông; $\beta=\pi/4$ làm 3,5\% số xe bị bao tự tách. Với $\beta=\pi/2$, so hai bao riêng giảm tỉ lệ đè giả của các cặp xe gần nhau không chạm nhau từ 60,0\% (hộp) xuống 9,5\%. Trong lần chạy YOLO11-l đã lưu, bao riêng tách được 36,0\% số cặp hai xe khác nhau có hộp YOLO giao nhau (hộp: 0\%), còn 27/27 cặp được gán nhãn trùng theo IoU vẫn được gộp. Mọi quy tắc gộp đã thử đều làm sai số đếm xe tăng (1,09 lên 2,25 xe/ảnh với bao riêng), nên các kết quả này chỉ phản ánh giao hình học. Phép kiểm liên thông trên tập điểm gộp của hai xe hầu như luôn báo dính nên không phù hợp làm quy tắc tách.
+Trên 540 phương tiện, bao lồi trực giao dựng từ biên nhãn chuẩn có IoU trung bình 94,8\% so với 70,1\% của hình chữ nhật. Tỉ lệ điểm ảnh chồng lấn giữa các vùng xe giảm từ 4,59\% xuống 1,26\%. Trong các góc $\beta$ đã quét, chỉ $90^\circ$ cho bao liên thông duy nhất trên cả 540 tập điểm biên.
 
-Bản mã hiện tại dựng bao lồi trực giao liên thông bằng O-Quickhull theo giả mã của Nguyen Kieu Linh, Phan Thanh An và Tran Van Hoai, đồng thời giữ thuật toán dựng beta hull do nhóm hướng dẫn cung cấp. Số liệu tách/gộp đã lưu được tạo bằng bản Graham trước khi chuyển sang O-Quickhull; việc tái lập với bản mã mới cần được kiểm chứng riêng. Các thí nghiệm bổ sung đo nền thừa, giao nhau giữa các vùng và khả năng phân loại bằng đặc trưng hình dạng.
+Đối với mặt nạ YOLO có nhiều mảnh, đồ án lấy điểm biên của mọi mảnh thuộc cùng một mặt nạ và kiểm tra tính duy nhất của bao trước khi áp dụng O-Quickhull. Cả 91 mặt nạ phân mảnh trong 467 mặt nạ dự đoán đều đủ điều kiện và được gộp thành một vùng bao liên thông.
+
+Trên một video giao thông ban đêm, mô hình rừng ngẫu nhiên chỉ sử dụng các đặc trưng hình học của bao lồi trực giao, không dùng lớp và độ tin cậy của YOLO, để phân loại bốn loại phương tiện. Khi lấy nhãn do RT-DETR-x gán làm đối chiếu, trên 20\% thời lượng cuối của video (1\,512 lượt phát hiện), mô hình đạt độ chính xác 93,7\%, so với 86,4\% của YOLO. Kết quả cho thấy trong điều kiện thí nghiệm này, đặc trưng hình học của bao mang thông tin hữu ích cho việc phân loại phương tiện.
 \end{abstract}
 
+\begingroup
+\setlength{\parskip}{0pt}
 \setcounter{tocdepth}{2}% Mục lục chỉ gồm chương, mục và tiểu mục
 \tableofcontents
+\clearpage
 \listoftables
 \listoffigures
+\endgroup
 
 \chapter*{Danh mục từ viết tắt}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
 \begin{tabular}{@{}p{3cm}p{11.5cm}@{}}
 COCO & Common Objects in Context -- bộ dữ liệu ảnh tổng quát \\
-FN, FP, TP & False negative, false positive, true positive \\
-GT & Ground truth -- nhãn chuẩn \\
+FN, FP, TP & False Negative, False Positive, True Positive \\
+GT & Ground Truth -- nhãn chuẩn \\
 IoU & Intersection over Union -- tỉ số giao trên hợp \\
 NMS & Non-Maximum Suppression -- loại các hộp dự đoán trùng nhau \\
+COCH & Connected Orthogonal Convex Hull -- bao lồi trực giao liên thông \\
 OCH & Orthogonal Convex Hull -- bao lồi trực giao \\
 YOLO & You Only Look Once -- họ mô hình phát hiện một giai đoạn \\
 \end{tabular}
 
 \mainmatter
-\fancypagestyle{reportbody}{%
-  \fancyhf{}%
-  \fancyhead[L]{%
-    \begin{minipage}[c]{0.85cm}\includegraphics[height=0.65cm]{LogoBK.jpg}\end{minipage}%
-    \hspace{0.2cm}%
-    \begin{minipage}[c]{8.8cm}%
-      \color{bkblue}\bfseries\fontsize{8pt}{10pt}\selectfont
-      Trường Đại học Bách Khoa TP. Hồ Chí Minh\\
-      Khoa Khoa học Ứng dụng
-    \end{minipage}}%
-  \fancyfoot[L]{\fontsize{8pt}{10pt}\selectfont
-    Đồ án cơ sở trong Khoa học dữ liệu}%
-  \fancyfoot[R]{\fontsize{8pt}{10pt}\selectfont
-    Trang \thepage/\pageref{LastPage}}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0.4pt}%
-}
 \pagestyle{reportbody}
-\makeatletter
-\let\ps@plain\ps@reportbody
-\makeatother
 
 \input{chapters/chuong1.tex}
 \input{chapters/chuong2.tex}
