@@ -1,0 +1,1017 @@
+{
+  "images": 100,
+  "gt_instances": 540,
+  "model": "C:\\Users\\phucd\\yolo11\\weights\\yolo-large\\yolo11l-seg.pt",
+  "model_sha256": "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872",
+  "dataset": "C:\\Users\\phucd\\yolo11\\datasets\\vietnam-seg-review-100",
+  "manifest_sha256": "d2f1b339a63114eb08a7943cc5caeba7051d1c89ed17e9604c00c8481d2c7546",
+  "settings": {
+    "conf": 0.2,
+    "conf_floor": 0.001,
+    "imgsz": 960,
+    "device": "0",
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "retina_masks": true,
+    "tracker": null
+  },
+  "metric_protocol": "Confidence-ordered class-aware one-to-one matching. 101-point interpolated AP, IoU .50:.05:.95, area all, max_det 300. Not official COCOeval.",
+  "validation": {
+    "images": 100,
+    "difficulty": {
+      "easy": 70,
+      "medium": 20,
+      "hard": 10
+    },
+    "source_splits": {
+      "train": 74,
+      "valid": 20,
+      "test": 6
+    },
+    "class_instances": {
+      "car": 179,
+      "truck": 110,
+      "motorcycle": 225,
+      "bus": 26
+    }
+  },
+  "model_training_data": "/ultralytics/ultralytics/cfg/datasets/coco.yaml",
+  "confusion": {
+    "box_detection": {
+      "per_class": {
+        "car": {
+          "tp": 138,
+          "fp": 69,
+          "fn": 41,
+          "gt": 179,
+          "precision": 0.6666666666666666,
+          "recall": 0.770949720670391,
+          "f1": 0.7150259067357512
+        },
+        "truck": {
+          "tp": 73,
+          "fp": 30,
+          "fn": 37,
+          "gt": 110,
+          "precision": 0.7087378640776699,
+          "recall": 0.6636363636363637,
+          "f1": 0.6854460093896715
+        },
+        "bus": {
+          "tp": 21,
+          "fp": 14,
+          "fn": 5,
+          "gt": 26,
+          "precision": 0.6,
+          "recall": 0.8076923076923077,
+          "f1": 0.6885245901639345
+        },
+        "motorcycle": {
+          "tp": 139,
+          "fp": 31,
+          "fn": 86,
+          "gt": 225,
+          "precision": 0.8176470588235294,
+          "recall": 0.6177777777777778,
+          "f1": 0.7037974683544304
+        }
+      },
+      "confusion_matrix": [
+        [
+          138,
+          12,
+          0,
+          0,
+          29
+        ],
+        [
+          8,
+          73,
+          8,
+          0,
+          21
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          5
+        ],
+        [
+          1,
+          0,
+          0,
+          139,
+          85
+        ],
+        [
+          60,
+          18,
+          6,
+          31,
+          0
+        ]
+      ],
+      "confusion": {
+        "car_to_truck": {
+          "count": 12,
+          "gt_count": 179,
+          "localized_gt_count": 150,
+          "rate_all_gt": 0.0670391061452514,
+          "rate_localized_gt": 0.08
+        },
+        "truck_to_car": {
+          "count": 8,
+          "gt_count": 110,
+          "localized_gt_count": 89,
+          "rate_all_gt": 0.07272727272727272,
+          "rate_localized_gt": 0.0898876404494382
+        }
+      },
+      "matched_classification_accuracy": 0.9275,
+      "matched_objects": 400
+    },
+    "yolo_mask": {
+      "per_class": {
+        "car": {
+          "tp": 140,
+          "fp": 67,
+          "fn": 39,
+          "gt": 179,
+          "precision": 0.6763285024154589,
+          "recall": 0.7821229050279329,
+          "f1": 0.7253886010362693
+        },
+        "truck": {
+          "tp": 71,
+          "fp": 32,
+          "fn": 39,
+          "gt": 110,
+          "precision": 0.6893203883495146,
+          "recall": 0.6454545454545455,
+          "f1": 0.6666666666666666
+        },
+        "bus": {
+          "tp": 21,
+          "fp": 14,
+          "fn": 5,
+          "gt": 26,
+          "precision": 0.6,
+          "recall": 0.8076923076923077,
+          "f1": 0.6885245901639345
+        },
+        "motorcycle": {
+          "tp": 147,
+          "fp": 23,
+          "fn": 78,
+          "gt": 225,
+          "precision": 0.8647058823529412,
+          "recall": 0.6533333333333333,
+          "f1": 0.7443037974683545
+        }
+      },
+      "confusion_matrix": [
+        [
+          140,
+          12,
+          0,
+          0,
+          27
+        ],
+        [
+          9,
+          71,
+          8,
+          0,
+          22
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          5
+        ],
+        [
+          1,
+          0,
+          0,
+          147,
+          77
+        ],
+        [
+          57,
+          20,
+          6,
+          23,
+          0
+        ]
+      ],
+      "confusion": {
+        "car_to_truck": {
+          "count": 12,
+          "gt_count": 179,
+          "localized_gt_count": 152,
+          "rate_all_gt": 0.0670391061452514,
+          "rate_localized_gt": 0.07894736842105263
+        },
+        "truck_to_car": {
+          "count": 9,
+          "gt_count": 110,
+          "localized_gt_count": 88,
+          "rate_all_gt": 0.08181818181818182,
+          "rate_localized_gt": 0.10227272727272728
+        }
+      },
+      "matched_classification_accuracy": 0.9266503667481663,
+      "matched_objects": 409
+    },
+    "oquickhull": {
+      "per_class": {
+        "car": {
+          "tp": 138,
+          "fp": 69,
+          "fn": 41,
+          "gt": 179,
+          "precision": 0.6666666666666666,
+          "recall": 0.770949720670391,
+          "f1": 0.7150259067357512
+        },
+        "truck": {
+          "tp": 71,
+          "fp": 32,
+          "fn": 39,
+          "gt": 110,
+          "precision": 0.6893203883495146,
+          "recall": 0.6454545454545455,
+          "f1": 0.6666666666666666
+        },
+        "bus": {
+          "tp": 21,
+          "fp": 14,
+          "fn": 5,
+          "gt": 26,
+          "precision": 0.6,
+          "recall": 0.8076923076923077,
+          "f1": 0.6885245901639345
+        },
+        "motorcycle": {
+          "tp": 136,
+          "fp": 34,
+          "fn": 89,
+          "gt": 225,
+          "precision": 0.8,
+          "recall": 0.6044444444444445,
+          "f1": 0.6886075949367088
+        }
+      },
+      "confusion_matrix": [
+        [
+          138,
+          12,
+          0,
+          0,
+          29
+        ],
+        [
+          9,
+          71,
+          8,
+          0,
+          22
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          5
+        ],
+        [
+          1,
+          0,
+          0,
+          136,
+          88
+        ],
+        [
+          59,
+          20,
+          6,
+          34,
+          0
+        ]
+      ],
+      "confusion": {
+        "car_to_truck": {
+          "count": 12,
+          "gt_count": 179,
+          "localized_gt_count": 150,
+          "rate_all_gt": 0.0670391061452514,
+          "rate_localized_gt": 0.08
+        },
+        "truck_to_car": {
+          "count": 9,
+          "gt_count": 110,
+          "localized_gt_count": 88,
+          "rate_all_gt": 0.08181818181818182,
+          "rate_localized_gt": 0.10227272727272728
+        }
+      },
+      "matched_classification_accuracy": 0.9242424242424242,
+      "matched_objects": 396
+    }
+  },
+  "overall": {
+    "box_detection": {
+      "images": 100,
+      "gt": 540,
+      "tp": 378,
+      "fp": 137,
+      "fn": 162,
+      "precision": 0.7339805825242719,
+      "recall": 0.7,
+      "f1": 0.7165876777251183,
+      "mean_matched_iou": 0.8583154470201523,
+      "map50": 0.7232711324684298,
+      "map50_95": 0.5594235466968546,
+      "mean_matched_dice": 0.9198298210117367
+    },
+    "bbox_region": {
+      "images": 100,
+      "gt": 540,
+      "tp": 317,
+      "fp": 198,
+      "fn": 223,
+      "precision": 0.6155339805825243,
+      "recall": 0.587037037037037,
+      "f1": 0.6009478672985783,
+      "mean_matched_iou": 0.6746915366371348,
+      "map50": 0.5828588316282988,
+      "map50_95": 0.21788885811130357,
+      "mean_matched_dice": 0.8020277350819309
+    },
+    "convex": {
+      "images": 100,
+      "gt": 540,
+      "tp": 367,
+      "fp": 148,
+      "fn": 173,
+      "precision": 0.7126213592233009,
+      "recall": 0.6796296296296296,
+      "f1": 0.6957345971563981,
+      "mean_matched_iou": 0.8018516805581241,
+      "map50": 0.7043891078444248,
+      "map50_95": 0.4316467794236452,
+      "mean_matched_dice": 0.8859622548042416
+    },
+    "yolo_mask": {
+      "images": 100,
+      "gt": 540,
+      "tp": 387,
+      "fp": 128,
+      "fn": 153,
+      "precision": 0.7514563106796116,
+      "recall": 0.7166666666666667,
+      "f1": 0.7336492890995261,
+      "mean_matched_iou": 0.8450644056310334,
+      "map50": 0.7485446598426929,
+      "map50_95": 0.5532489768067135,
+      "mean_matched_dice": 0.9121380805536168
+    },
+    "oquickhull": {
+      "images": 100,
+      "gt": 540,
+      "tp": 374,
+      "fp": 141,
+      "fn": 166,
+      "precision": 0.7262135922330097,
+      "recall": 0.6925925925925925,
+      "f1": 0.7090047393364928,
+      "mean_matched_iou": 0.8210107994908318,
+      "map50": 0.7177586054242179,
+      "map50_95": 0.4776144875027777,
+      "mean_matched_dice": 0.8974511212689661
+    }
+  },
+  "by_class": [
+    {
+      "method": "box_detection",
+      "class": "car",
+      "images": 100,
+      "gt": 179,
+      "tp": 142,
+      "fp": 65,
+      "fn": 37,
+      "precision": 0.6859903381642513,
+      "recall": 0.7932960893854749,
+      "f1": 0.7357512953367875,
+      "mean_matched_iou": 0.8719041590959253,
+      "map50": 0.7781958104497627,
+      "map50_95": 0.5982997566736101
+    },
+    {
+      "method": "box_detection",
+      "class": "truck",
+      "images": 100,
+      "gt": 110,
+      "tp": 76,
+      "fp": 27,
+      "fn": 34,
+      "precision": 0.7378640776699029,
+      "recall": 0.6909090909090909,
+      "f1": 0.7136150234741784,
+      "mean_matched_iou": 0.9044279511037626,
+      "map50": 0.6894885284488854,
+      "map50_95": 0.5664132947307179
+    },
+    {
+      "method": "box_detection",
+      "class": "bus",
+      "images": 100,
+      "gt": 26,
+      "tp": 21,
+      "fp": 14,
+      "fn": 5,
+      "precision": 0.6,
+      "recall": 0.8076923076923077,
+      "f1": 0.6885245901639345,
+      "mean_matched_iou": 0.9356220705168588,
+      "map50": 0.7787455013249802,
+      "map50_95": 0.6987143616708816
+    },
+    {
+      "method": "box_detection",
+      "class": "motorcycle",
+      "images": 100,
+      "gt": 225,
+      "tp": 139,
+      "fp": 31,
+      "fn": 86,
+      "precision": 0.8176470588235294,
+      "recall": 0.6177777777777778,
+      "f1": 0.7037974683544304,
+      "mean_matched_iou": 0.8075414432896127,
+      "map50": 0.6466546896500904,
+      "map50_95": 0.37426677371220884
+    },
+    {
+      "method": "bbox_region",
+      "class": "car",
+      "images": 100,
+      "gt": 179,
+      "tp": 136,
+      "fp": 71,
+      "fn": 43,
+      "precision": 0.6570048309178744,
+      "recall": 0.7597765363128491,
+      "f1": 0.7046632124352332,
+      "mean_matched_iou": 0.6842755600810051,
+      "map50": 0.7455517951961591,
+      "map50_95": 0.271068379865645
+    },
+    {
+      "method": "bbox_region",
+      "class": "truck",
+      "images": 100,
+      "gt": 110,
+      "tp": 73,
+      "fp": 30,
+      "fn": 37,
+      "precision": 0.7087378640776699,
+      "recall": 0.6636363636363637,
+      "f1": 0.6854460093896715,
+      "mean_matched_iou": 0.7283540000654247,
+      "map50": 0.652472837598346,
+      "map50_95": 0.27242478823896804
+    },
+    {
+      "method": "bbox_region",
+      "class": "bus",
+      "images": 100,
+      "gt": 26,
+      "tp": 19,
+      "fp": 16,
+      "fn": 7,
+      "precision": 0.5428571428571428,
+      "recall": 0.7307692307692307,
+      "f1": 0.6229508196721311,
+      "mean_matched_iou": 0.7225241723813509,
+      "map50": 0.6223925962575972,
+      "map50_95": 0.2664473030902047
+    },
+    {
+      "method": "bbox_region",
+      "class": "motorcycle",
+      "images": 100,
+      "gt": 225,
+      "tp": 89,
+      "fp": 81,
+      "fn": 136,
+      "precision": 0.5235294117647059,
+      "recall": 0.39555555555555555,
+      "f1": 0.4506329113924051,
+      "mean_matched_iou": 0.605819546774532,
+      "map50": 0.311018097461093,
+      "map50_95": 0.06161496125039646
+    },
+    {
+      "method": "convex",
+      "class": "car",
+      "images": 100,
+      "gt": 179,
+      "tp": 142,
+      "fp": 65,
+      "fn": 37,
+      "precision": 0.6859903381642513,
+      "recall": 0.7932960893854749,
+      "f1": 0.7357512953367875,
+      "mean_matched_iou": 0.83657914106275,
+      "map50": 0.782517596849783,
+      "map50_95": 0.5320299488894614
+    },
+    {
+      "method": "convex",
+      "class": "truck",
+      "images": 100,
+      "gt": 110,
+      "tp": 73,
+      "fp": 30,
+      "fn": 37,
+      "precision": 0.7087378640776699,
+      "recall": 0.6636363636363637,
+      "f1": 0.6854460093896715,
+      "mean_matched_iou": 0.8555298651734443,
+      "map50": 0.663031798798383,
+      "map50_95": 0.45249046608805255
+    },
+    {
+      "method": "convex",
+      "class": "bus",
+      "images": 100,
+      "gt": 26,
+      "tp": 21,
+      "fp": 14,
+      "fn": 5,
+      "precision": 0.6,
+      "recall": 0.8076923076923077,
+      "f1": 0.6885245901639345,
+      "mean_matched_iou": 0.8338933899289086,
+      "map50": 0.7787455013249802,
+      "map50_95": 0.5017995105622213
+    },
+    {
+      "method": "convex",
+      "class": "motorcycle",
+      "images": 100,
+      "gt": 225,
+      "tp": 131,
+      "fp": 39,
+      "fn": 94,
+      "precision": 0.7705882352941177,
+      "recall": 0.5822222222222222,
+      "f1": 0.6632911392405064,
+      "mean_matched_iou": 0.7291594457080346,
+      "map50": 0.5932615344045531,
+      "map50_95": 0.24026719215484543
+    },
+    {
+      "method": "yolo_mask",
+      "class": "car",
+      "images": 100,
+      "gt": 179,
+      "tp": 144,
+      "fp": 63,
+      "fn": 35,
+      "precision": 0.6956521739130435,
+      "recall": 0.8044692737430168,
+      "f1": 0.7461139896373057,
+      "mean_matched_iou": 0.8828054989377657,
+      "map50": 0.8018610671822244,
+      "map50_95": 0.62398704366073
+    },
+    {
+      "method": "yolo_mask",
+      "class": "truck",
+      "images": 100,
+      "gt": 110,
+      "tp": 75,
+      "fp": 28,
+      "fn": 35,
+      "precision": 0.7281553398058253,
+      "recall": 0.6818181818181818,
+      "f1": 0.704225352112676,
+      "mean_matched_iou": 0.8962032691637675,
+      "map50": 0.6847101198635208,
+      "map50_95": 0.5488616469262144
+    },
+    {
+      "method": "yolo_mask",
+      "class": "bus",
+      "images": 100,
+      "gt": 26,
+      "tp": 21,
+      "fp": 14,
+      "fn": 5,
+      "precision": 0.6,
+      "recall": 0.8076923076923077,
+      "f1": 0.6885245901639345,
+      "mean_matched_iou": 0.9132682851382664,
+      "map50": 0.7787455013249802,
+      "map50_95": 0.6705803399957497
+    },
+    {
+      "method": "yolo_mask",
+      "class": "motorcycle",
+      "images": 100,
+      "gt": 225,
+      "tp": 147,
+      "fp": 23,
+      "fn": 78,
+      "precision": 0.8647058823529412,
+      "recall": 0.6533333333333333,
+      "f1": 0.7443037974683545,
+      "mean_matched_iou": 0.7722588704556835,
+      "map50": 0.7288619510000465,
+      "map50_95": 0.36956687664415977
+    },
+    {
+      "method": "oquickhull",
+      "class": "car",
+      "images": 100,
+      "gt": 179,
+      "tp": 142,
+      "fp": 65,
+      "fn": 37,
+      "precision": 0.6859903381642513,
+      "recall": 0.7932960893854749,
+      "f1": 0.7357512953367875,
+      "mean_matched_iou": 0.8602345959401466,
+      "map50": 0.7841644441437615,
+      "map50_95": 0.5701541041769249
+    },
+    {
+      "method": "oquickhull",
+      "class": "truck",
+      "images": 100,
+      "gt": 110,
+      "tp": 75,
+      "fp": 28,
+      "fn": 35,
+      "precision": 0.7281553398058253,
+      "recall": 0.6818181818181818,
+      "f1": 0.704225352112676,
+      "mean_matched_iou": 0.8724446678161621,
+      "map50": 0.6770233579889027,
+      "map50_95": 0.4992775442740697
+    },
+    {
+      "method": "oquickhull",
+      "class": "bus",
+      "images": 100,
+      "gt": 26,
+      "tp": 21,
+      "fp": 14,
+      "fn": 5,
+      "precision": 0.6,
+      "recall": 0.8076923076923077,
+      "f1": 0.6885245901639345,
+      "mean_matched_iou": 0.8701435270763579,
+      "map50": 0.7787455013249802,
+      "map50_95": 0.5608200460222783
+    },
+    {
+      "method": "oquickhull",
+      "class": "motorcycle",
+      "images": 100,
+      "gt": 225,
+      "tp": 136,
+      "fp": 34,
+      "fn": 89,
+      "precision": 0.8,
+      "recall": 0.6044444444444445,
+      "f1": 0.6886075949367088,
+      "mean_matched_iou": 0.7441056046415778,
+      "map50": 0.6311011182392271,
+      "map50_95": 0.28020625553783796
+    }
+  ],
+  "by_difficulty": [
+    {
+      "method": "box_detection",
+      "difficulty": "easy",
+      "images": 70,
+      "gt": 326,
+      "tp": 226,
+      "fp": 73,
+      "fn": 100,
+      "precision": 0.7558528428093646,
+      "recall": 0.6932515337423313,
+      "f1": 0.7232000000000002,
+      "mean_matched_iou": 0.8696956845511378,
+      "map50": 0.7388311885468737,
+      "map50_95": 0.5891295855525224
+    },
+    {
+      "method": "box_detection",
+      "difficulty": "medium",
+      "images": 20,
+      "gt": 174,
+      "tp": 128,
+      "fp": 50,
+      "fn": 46,
+      "precision": 0.7191011235955056,
+      "recall": 0.735632183908046,
+      "f1": 0.7272727272727273,
+      "mean_matched_iou": 0.8407198777422309,
+      "map50": 0.7318618614511894,
+      "map50_95": 0.5503297565943441
+    },
+    {
+      "method": "box_detection",
+      "difficulty": "hard",
+      "images": 10,
+      "gt": 40,
+      "tp": 24,
+      "fp": 14,
+      "fn": 16,
+      "precision": 0.631578947368421,
+      "recall": 0.6,
+      "f1": 0.6153846153846154,
+      "mean_matched_iou": 0.8449945797522863,
+      "map50": 0.699516633998324,
+      "map50_95": 0.537316981502045
+    },
+    {
+      "method": "bbox_region",
+      "difficulty": "easy",
+      "images": 70,
+      "gt": 326,
+      "tp": 197,
+      "fp": 102,
+      "fn": 129,
+      "precision": 0.6588628762541806,
+      "recall": 0.6042944785276073,
+      "f1": 0.6304,
+      "mean_matched_iou": 0.6846250126204515,
+      "map50": 0.6450823781912121,
+      "map50_95": 0.26797508184106444
+    },
+    {
+      "method": "bbox_region",
+      "difficulty": "medium",
+      "images": 20,
+      "gt": 174,
+      "tp": 100,
+      "fp": 78,
+      "fn": 74,
+      "precision": 0.5617977528089888,
+      "recall": 0.5747126436781609,
+      "f1": 0.5681818181818181,
+      "mean_matched_iou": 0.654669736623764,
+      "map50": 0.5388240694397886,
+      "map50_95": 0.15615033889234314
+    },
+    {
+      "method": "bbox_region",
+      "difficulty": "hard",
+      "images": 10,
+      "gt": 40,
+      "tp": 20,
+      "fp": 18,
+      "fn": 20,
+      "precision": 0.5263157894736842,
+      "recall": 0.5,
+      "f1": 0.5128205128205129,
+      "mean_matched_iou": 0.6769557982683182,
+      "map50": 0.5877074893741842,
+      "map50_95": 0.23020853277624057
+    },
+    {
+      "method": "convex",
+      "difficulty": "easy",
+      "images": 70,
+      "gt": 326,
+      "tp": 222,
+      "fp": 77,
+      "fn": 104,
+      "precision": 0.7424749163879598,
+      "recall": 0.6809815950920245,
+      "f1": 0.7103999999999999,
+      "mean_matched_iou": 0.81590046968546,
+      "map50": 0.7291443067959157,
+      "map50_95": 0.4974434570606453
+    },
+    {
+      "method": "convex",
+      "difficulty": "medium",
+      "images": 20,
+      "gt": 174,
+      "tp": 122,
+      "fp": 56,
+      "fn": 52,
+      "precision": 0.6853932584269663,
+      "recall": 0.7011494252873564,
+      "f1": 0.6931818181818182,
+      "mean_matched_iou": 0.7752361307378675,
+      "map50": 0.707688581980926,
+      "map50_95": 0.36703602168257554
+    },
+    {
+      "method": "convex",
+      "difficulty": "hard",
+      "images": 10,
+      "gt": 40,
+      "tp": 23,
+      "fp": 15,
+      "fn": 17,
+      "precision": 0.6052631578947368,
+      "recall": 0.575,
+      "f1": 0.5897435897435896,
+      "mean_matched_iou": 0.8074284584625907,
+      "map50": 0.6653582181567398,
+      "map50_95": 0.4585460785455281
+    },
+    {
+      "method": "yolo_mask",
+      "difficulty": "easy",
+      "images": 70,
+      "gt": 326,
+      "tp": 236,
+      "fp": 63,
+      "fn": 90,
+      "precision": 0.7892976588628763,
+      "recall": 0.7239263803680982,
+      "f1": 0.7552000000000001,
+      "mean_matched_iou": 0.8557186510603306,
+      "map50": 0.7761849965283287,
+      "map50_95": 0.5906826222922241
+    },
+    {
+      "method": "yolo_mask",
+      "difficulty": "medium",
+      "images": 20,
+      "gt": 174,
+      "tp": 127,
+      "fp": 51,
+      "fn": 47,
+      "precision": 0.7134831460674157,
+      "recall": 0.7298850574712644,
+      "f1": 0.7215909090909091,
+      "mean_matched_iou": 0.8279378231116167,
+      "map50": 0.7407569054864986,
+      "map50_95": 0.5370711697206609
+    },
+    {
+      "method": "yolo_mask",
+      "difficulty": "hard",
+      "images": 10,
+      "gt": 40,
+      "tp": 24,
+      "fp": 14,
+      "fn": 16,
+      "precision": 0.631578947368421,
+      "recall": 0.6,
+      "f1": 0.6153846153846154,
+      "mean_matched_iou": 0.8309258247415224,
+      "map50": 0.685118944229347,
+      "map50_95": 0.5122475720255115
+    },
+    {
+      "method": "oquickhull",
+      "difficulty": "easy",
+      "images": 70,
+      "gt": 326,
+      "tp": 225,
+      "fp": 74,
+      "fn": 101,
+      "precision": 0.7525083612040134,
+      "recall": 0.6901840490797546,
+      "f1": 0.7200000000000001,
+      "mean_matched_iou": 0.8383498271306355,
+      "map50": 0.7380210856698757,
+      "map50_95": 0.5357401015885053
+    },
+    {
+      "method": "oquickhull",
+      "difficulty": "medium",
+      "images": 20,
+      "gt": 174,
+      "tp": 125,
+      "fp": 53,
+      "fn": 49,
+      "precision": 0.702247191011236,
+      "recall": 0.7183908045977011,
+      "f1": 0.7102272727272726,
+      "mean_matched_iou": 0.7924173803329467,
+      "map50": 0.7229078762905196,
+      "map50_95": 0.42818687560746493
+    },
+    {
+      "method": "oquickhull",
+      "difficulty": "hard",
+      "images": 10,
+      "gt": 40,
+      "tp": 24,
+      "fp": 14,
+      "fn": 16,
+      "precision": 0.631578947368421,
+      "recall": 0.6,
+      "f1": 0.6153846153846154,
+      "mean_matched_iou": 0.8073814734816551,
+      "map50": 0.685118944229347,
+      "map50_95": 0.4855271247021273
+    }
+  ],
+  "confidence_curve": [
+    {
+      "conf": 0.05,
+      "images": 100,
+      "gt": 540,
+      "tp": 432,
+      "fp": 526,
+      "fn": 108,
+      "precision": 0.4509394572025052,
+      "recall": 0.8,
+      "f1": 0.5767690253671562,
+      "mean_matched_iou": 0.8325350080375318
+    },
+    {
+      "conf": 0.1,
+      "images": 100,
+      "gt": 540,
+      "tp": 409,
+      "fp": 280,
+      "fn": 131,
+      "precision": 0.5936139332365747,
+      "recall": 0.7574074074074074,
+      "f1": 0.6655817737998372,
+      "mean_matched_iou": 0.8390966174363507
+    },
+    {
+      "conf": 0.2,
+      "images": 100,
+      "gt": 540,
+      "tp": 387,
+      "fp": 128,
+      "fn": 153,
+      "precision": 0.7514563106796116,
+      "recall": 0.7166666666666667,
+      "f1": 0.7336492890995261,
+      "mean_matched_iou": 0.8450644056310334
+    },
+    {
+      "conf": 0.3,
+      "images": 100,
+      "gt": 540,
+      "tp": 362,
+      "fp": 76,
+      "fn": 178,
+      "precision": 0.8264840182648402,
+      "recall": 0.6703703703703704,
+      "f1": 0.7402862985685071,
+      "mean_matched_iou": 0.8510080809751268
+    },
+    {
+      "conf": 0.5,
+      "images": 100,
+      "gt": 540,
+      "tp": 298,
+      "fp": 36,
+      "fn": 242,
+      "precision": 0.8922155688622755,
+      "recall": 0.5518518518518518,
+      "f1": 0.6819221967963387,
+      "mean_matched_iou": 0.8577499375647346
+    },
+    {
+      "conf": 0.7,
+      "images": 100,
+      "gt": 540,
+      "tp": 209,
+      "fp": 13,
+      "fn": 331,
+      "precision": 0.9414414414414415,
+      "recall": 0.387037037037037,
+      "f1": 0.5485564304461943,
+      "mean_matched_iou": 0.8722813351873006
+    }
+  ],
+  "hull_fidelity": {
+    "oquickhull": {
+      "calls": 515,
+      "mean_ms": 1.6959168937495792,
+      "mean_iou_with_yolo": 0.9123626383779715,
+      "added_pixel_ratio": 0.09303575277711801,
+      "removed_pixel_ratio": 0.005503025277231271
+    }
+  },
+  "yolo_stage_mean_ms": {
+    "preprocess": 8.014877998211887,
+    "inference": 44.219467001676094,
+    "postprocess": 13.91881200048374
+  },
+  "images_at_max_det": 3,
+  "wall_seconds": 56.999320500006434
+}

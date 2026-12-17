@@ -17,6 +17,8 @@ Với mỗi xe có nhãn polygon trong 100 ảnh:
 Tiêu chí 1 (từng xe):  nền thừa = (số điểm ảnh trong vùng nhưng ngoài M) / (số điểm ảnh của vùng).
 Tiêu chí 2 (từng cặp): xét các cặp xe gần nhau (khoảng cách hai mặt nạ <= g điểm ảnh) mà hai
 mặt nạ gốc không chung điểm ảnh nào; đếm số cặp có hai vùng giao nhau.
+Chồng lấn trong toàn ảnh (mọi cặp xe cùng ảnh): tỉ lệ điểm ảnh bị >= 2 vùng phủ trên số điểm ảnh
+bị >= 1 vùng phủ (cộng dồn 100 ảnh), và số cặp xe có hai vùng giao nhau; mặt nạ gốc làm mốc.
 
 Chạy:  python scripts/two_criteria.py
 Kết quả: results/two-criteria/per_vehicle.csv, pairs.csv, summary.json (không ghi đè: nếu thư mục
@@ -88,7 +90,7 @@ def output_dir():
 def main():
     rows = list(csv.DictReader((DATASET / 'manifest.csv').open(encoding='utf-8')))
     names = dict(enumerate(CLASSES))
-    vehicles, pairs = [], []
+    vehicles, pairs, overlap = [], [], {}
     for r in rows:
         image = cv2.imread(str(DATASET / r['image_path']))
         shape = image.shape[:2]
@@ -117,6 +119,19 @@ def main():
                 for kind in KINDS:
                     pair[f'{kind}_giao'] = bool((Ra[kind] & Rb[kind]).any())
                 pairs.append(pair)
+        # CHỒNG LẤN TRONG TOÀN ẢNH: mọi cặp xe cùng ảnh (không lọc khoảng cách)
+        for kind in ['mat_na'] + KINDS:
+            areas = [M if kind == 'mat_na' else R[kind] for _, M, R in cars]
+            if not areas:
+                continue
+            count = np.sum(areas, axis=0)                                    # số vùng phủ mỗi điểm ảnh
+            ov = overlap.setdefault(kind, {'phu_2': 0, 'phu_1': 0, 'cap': 0, 'cap_giao': 0})
+            ov['phu_2'] += int((count >= 2).sum())
+            ov['phu_1'] += int((count >= 1).sum())
+            for i in range(len(areas)):
+                for j in range(i + 1, len(areas)):
+                    ov['cap'] += 1
+                    ov['cap_giao'] += bool((areas[i] & areas[j]).any())
 
     summary = {'vehicles': len(vehicles), 'criterion1_median_pct': {}, 'criterion1_mean_pct': {},
                'criterion1_hull_less_than_convex': {}, 'criterion2': {}}
@@ -137,6 +152,9 @@ def main():
         summary['criterion2'][f'g={g}'] = {
             'cap_gan_nhau': len(near), 'cap_mat_na_khong_giao': len(apart),
             **{kind: sum(p[f'{kind}_giao'] for p in apart) for kind in KINDS}}
+    summary['overlap_all_pairs'] = {kind: {**v, 'ti_le_diem_anh_chong_lan_pct': round(100 * v['phu_2'] / v['phu_1'], 2),
+                                           'ti_le_cap_giao_pct': round(100 * v['cap_giao'] / v['cap'], 1)}
+                                    for kind, v in overlap.items()}
 
     out = output_dir()
     for name, data in (('per_vehicle.csv', vehicles), ('pairs.csv', pairs)):

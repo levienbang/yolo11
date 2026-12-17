@@ -72,6 +72,17 @@ python scripts/make_beta_figures.py
 python scripts/two_criteria.py
 python scripts/make_two_criteria_figure.py
 
+# Gộp mặt nạ phân mảnh và theo vết: IoU giữa hai khung liên tiếp của cùng một ID ByteTrack,
+# so mảnh lớn nhất, mặt nạ gốc và bao lồi trực giao gộp mọi mảnh (video không có nhãn ID chuẩn)
+python scripts/tracking_fragments_experiment.py --input videos/video1.mp4 --output-dir outputs/tracking-fragments
+
+# Theo vết bằng vùng: số lần đổi ID khi ghép theo IoU của mặt nạ gốc và của bao đã gộp
+# (ID ByteTrack theo hộp làm mốc), ra đúng bảng số lần đổi ID trong báo cáo
+python scripts/region_tracking_experiment.py --input videos/video1.mp4 --output-dir outputs/region-tracking
+# Hình minh hoạ đổi ID trong báo cáo (xe mốc #924, khung 1194-1196)
+python scripts/region_tracking_experiment.py --input videos/video1.mp4 --output-dir outputs/region-tracking-dump-924 --dump 924:1191:1199
+python scripts/make_region_tracking_figure.py outputs/region-tracking-dump-924/dump.npz --frames 1194 1195 1196 --output outputs/region_tracking_example_924.png
+
 # Phân loại lại xe YOLO đã tìm thấy bằng đặc trưng hộp/bao (rừng ngẫu nhiên, cần scikit-learn)
 python scripts/coch_classification.py --output-dir outputs/coch-classification
 
@@ -82,7 +93,10 @@ python -m unittest discover -s tests
 Số liệu tham chiếu nằm trong `results/` (xem [`results/README.md`](results/README.md)):
 - `results/beta/`: thí nghiệm bao beta (`summary.json` và `per_vehicle.csv` cho từng xe);
 - `results/two-criteria/`: hai tiêu chí so sánh ba loại vùng (`per_vehicle.csv`, `pairs.csv`, `summary.json`, hình minh hoạ);
-- `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao.
+- `results/two-criteria_2/`: lần chạy sau của cùng script, thêm chồng lấn trong toàn ảnh (`overlap_all_pairs` trong `summary.json`); các số còn lại giống hệt `two-criteria/`;
+- `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao;
+- `results/tracking-fragments/`: độ ổn định của vùng xe qua các khung video khi gộp mặt nạ phân mảnh;
+- `results/region-tracking/`: số lần đổi ID khi theo vết bằng vùng, mặt nạ gốc so với bao đã gộp.
 
 `two_criteria.py` không ghi đè kết quả cũ: nếu `results/two-criteria/` đã có, kết quả mới được ghi sang `results/two-criteria_2/`, `_3`, ... Các script khác nên chạy với `--output-dir` trong `outputs/` để không ghi đè số liệu tham chiếu.
 
