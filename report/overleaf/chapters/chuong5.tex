@@ -18,8 +18,8 @@
     \item \textbf{Độ khớp:} So với vùng nhãn chuẩn, IoU là 94,8\% với bao trực giao và 70,1\% với hình chữ nhật.
     \item \textbf{Chồng lấn:} Điểm ảnh bị hai xe cùng phủ giảm từ 4,59\% xuống 1,26\%, số cặp xe có vùng giao nhau giảm từ 10,5\% xuống 4,4\%.
   \end{itemize}
-  \item \textbf{CH2.} Trong các góc đã khảo sát, $90^\circ$ là góc duy nhất cho bao liên thông duy nhất trên cả 540 tập điểm biên nhãn chuẩn. Có 91 trong 467 mặt nạ YOLO bị phân mảnh; cả 91 trường hợp đều được gộp thành một vùng bao liên thông chứa toàn bộ các mảnh đầu vào.
-  \item \textbf{CH3.} Trên 20\% thời lượng cuối của video ban đêm (1\,512 lượt phát hiện), mô hình rừng ngẫu nhiên dùng đặc trưng hình học của bao đạt độ chính xác 93,7\%, so với 86,4\% của YOLO, khi đối chiếu với nhãn do RT-DETR-x gán. Kết quả này mới được kiểm tra trên một video; xe tải và xe buýt có quá ít mẫu nên mô hình chưa học được hai lớp này.
+  \item \textbf{CH2.} Trong các góc đã khảo sát, $90^\circ$ là góc duy nhất cho bao liên thông duy nhất trên cả 540 tập điểm biên nhãn chuẩn. Trong 467 mặt nạ YOLO, 91 mặt nạ bị phân mảnh đều được gộp thành bao liên thông chứa mọi mảnh đầu vào. Trong ví dụ theo vết qua ba khung liên tiếp, vùng bao giúp giữ cùng ID khi mặt nạ gốc bị phân mảnh (Hình~\ref{fig:region_tracking_example}).
+  \item \textbf{CH3.} Trên 1\,512 lượt phát hiện ở đoạn kiểm tra, lớp YOLO dự đoán trực tiếp đạt 86,44\% theo nhãn đối chiếu RT-DETR-x. Hai random forest cùng cấu hình lần lượt đạt 93,72\% với đặc trưng của bao và 94,18\% với đặc trưng của mặt nạ gốc.
 \end{itemize}
 
 \section{Hạn chế}
@@ -27,7 +27,8 @@
   \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng kết quả chưa cải thiện. Lượng dữ liệu còn ít so với số lượng tham số của mô hình; xe máy vẫn bị bỏ sót nhiều.
   \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích.
   \item Kết quả quét góc áp dụng cho các điểm biên nhãn chuẩn đã khảo sát. Bao dựng từ mặt nạ phân mảnh biểu diễn tập điểm dự đoán và chưa được đánh giá về độ khớp với phần xe bị che.
-  \item Video chưa có nhãn do người gán; nhãn dùng để so sánh trên video do RT-DETR-x gán, và chỉ có một video.
+  \item Thí nghiệm phân loại dùng một video ban đêm và lấy lớp do RT-DETR-x gán làm nhãn đối chiếu. Hai lớp xe tải và xe buýt có ít mẫu huấn luyện, và cả hai random forest đều phân loại sai các lượt kiểm tra thuộc hai lớp này.
+  \item Ví dụ theo vết dùng ID ByteTrack để đối chiếu ba lượt phát hiện của cùng một xe. Độ chính xác theo vết toàn video cần được đánh giá trên dữ liệu có ID gán tay.
   \item Khi bao liên thông không duy nhất, cách nối các chuỗi biên thành một đa giác để hiển thị trên video có thể tạo đường biên tự cắt. Miền beta hull khi đó gồm các thành phần rời rạc.
   \item Chưa đánh giá tốc độ toàn chuỗi xử lý sau khi tích hợp ByteTrack.
   \item Thuật toán viết bằng Python thuần, chưa tối ưu.

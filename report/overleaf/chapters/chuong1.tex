@@ -13,7 +13,7 @@ Từ những đặc điểm trên, đồ án khảo sát việc sử dụng bao 
 
 Với mỗi phương tiện, YOLO11-seg cung cấp hình chữ nhật bao, nhãn lớp, điểm độ tin cậy và mặt nạ dự đoán. Hệ thống trích tập điểm biên từ mặt nạ để làm đầu vào cho thuật toán dựng bao. Đối với mặt nạ gồm nhiều thành phần rời rạc, đồ án khảo sát điều kiện dựng một bao lồi trực giao liên thông chứa các thành phần đó.
 
-Bên cạnh việc biểu diễn vùng, hình dạng của bao phản ánh đặc điểm hình học của từng loại phương tiện, chẳng hạn xe máy có người ngồi thường hẹp và cao, còn ô tô thường rộng và đầy đặn hơn trong hình chữ nhật bao. Vì vậy, đồ án kiểm tra khả năng phân loại phương tiện chỉ từ các đặc trưng hình học của bao lồi trực giao, bằng mô hình rừng ngẫu nhiên~\cite{breiman2001rf}, và so sánh kết quả với nhãn lớp do YOLO trả về.
+Bên cạnh việc biểu diễn vùng, hình dạng của bao phản ánh đặc điểm hình học của từng loại phương tiện, chẳng hạn xe máy có người ngồi thường hẹp và cao, còn ô tô thường rộng và đầy đặn hơn trong hình chữ nhật bao. Vì vậy, đồ án kiểm tra khả năng phân loại phương tiện chỉ từ các đặc trưng hình học của bao lồi trực giao, bằng mô hình random forest~\cite{breiman2001rf}, và so sánh kết quả với nhãn lớp do YOLO trả về.
 
 Để phân biệt ảnh hưởng của cách biểu diễn hình học với sai số phân đoạn, báo cáo sử dụng hai nguồn điểm đầu vào. Nguồn thứ nhất là tập điểm biên trích từ đa giác nhãn chuẩn của từng phương tiện; nguồn thứ hai là tập điểm biên trích từ mặt nạ dự đoán của YOLO. Ký hiệu $P$ biểu thị tập điểm đầu vào của thuật toán dựng bao, với nguồn dữ liệu được nêu rõ trong từng thí nghiệm.
 

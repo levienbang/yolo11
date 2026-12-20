@@ -186,14 +186,14 @@
 \end{center}
 
 \vspace{2.2cm}
-\noindent\hspace*{0.37\linewidth}%
-\begin{minipage}{0.63\linewidth}
+\noindent\hspace*{0.26\linewidth}%
+\begin{minipage}{0.74\linewidth}
     \fontsize{10pt}{14pt}\selectfont\color{bkblue}\bfseries
     \begin{tabular}{@{}l@{\hspace{0.35cm}}l@{}}
         GVHD: & GS. PHAN THÀNH AN  \\
               & TS. PHONG THỊ THU HUYỀN \\
               & ThS. TRẦN ANH DŨNG \\[0.28cm]
-        SV:   & Lê Viễn Bằng -- 2410323 \\
+        Nhóm sinh viên thực hiện & Lê Viễn Bằng -- 2410323 \\
               & Nguyễn Thành Long -- 2411931 \\
               & Đinh Hữu Phúc -- 2412701
     \end{tabular}
@@ -219,7 +219,15 @@
 \makeatother
 
 \begin{acknowledgments}
-Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tài và quá trình thực hiện báo cáo.
+Trước hết, nhóm xin gửi lời cảm ơn chân thành đến các thầy cô hướng dẫn đã tận tình định hướng và hỗ trợ nhóm trong suốt quá trình thực hiện đồ án.
+
+Nhóm xin trân trọng cảm ơn GS. Phan Thành An đã định hướng đề tài, giúp nhóm tiếp cận bài toán bao lồi trực giao và các thuật toán liên quan, đồng thời đưa ra nhiều góp ý quý báu cho nội dung và hình thức của báo cáo. Nhóm xin đặc biệt cảm ơn ThS. Trần Anh Dũng, người trực tiếp hướng dẫn nhóm trong suốt quá trình thực hiện, đã theo sát tiến độ, góp ý về hướng thực nghiệm và cách trình bày sản phẩm trên video. Nhóm cũng xin cảm ơn TS. Phong Thị Thu Huyền đã chia sẻ bản thảo nghiên cứu và mã cài đặt thuật toán dựng beta hull, giúp nhóm có cơ sở để khảo sát phần mở rộng của đề tài.
+
+Nhóm xin cảm ơn Khoa Khoa học Ứng dụng, Trường Đại học Bách Khoa -- ĐHQG-HCM đã tạo điều kiện để nhóm thực hiện đồ án. Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót; nhóm rất mong nhận được ý kiến đóng góp của quý thầy cô để hoàn thiện hơn.
+
+\begin{flushright}
+\textit{Nhóm sinh viên thực hiện}
+\end{flushright}
 \addtocontents{lot}{\protect\renewcommand*{\protect\addvspace}[1]{}}
 \addtocontents{lof}{\protect\renewcommand*{\protect\addvspace}[1]{}}
 \end{acknowledgments}
@@ -229,9 +237,9 @@ Nhóm xin cảm ơn các giảng viên hướng dẫn đã góp ý cho đề tà
 
 Trên 540 phương tiện, bao lồi trực giao dựng từ biên nhãn chuẩn có IoU trung bình 94,8\% so với 70,1\% của hình chữ nhật. Tỉ lệ điểm ảnh chồng lấn giữa các vùng xe giảm từ 4,59\% xuống 1,26\%. Trong các góc $\beta$ đã quét, chỉ $90^\circ$ cho bao liên thông duy nhất trên cả 540 tập điểm biên.
 
-Đối với mặt nạ YOLO có nhiều mảnh, đồ án lấy điểm biên của mọi mảnh thuộc cùng một mặt nạ và kiểm tra tính duy nhất của bao trước khi áp dụng O-Quickhull. Cả 91 mặt nạ phân mảnh trong 467 mặt nạ dự đoán đều đủ điều kiện và được gộp thành một vùng bao liên thông.
+Đối với mặt nạ YOLO có nhiều mảnh, đồ án lấy điểm biên của mọi mảnh thuộc cùng một mặt nạ và kiểm tra tính duy nhất của bao trước khi áp dụng O-Quickhull. Cả 91 mặt nạ phân mảnh trong 467 mặt nạ dự đoán đều đủ điều kiện và được gộp thành một vùng bao liên thông. Trong ví dụ theo vết qua ba khung hình, dùng IoU của bao giúp xe giữ cùng ID khi mặt nạ gốc bị phân mảnh.
 
-Trên một video giao thông ban đêm, mô hình rừng ngẫu nhiên chỉ sử dụng các đặc trưng hình học của bao lồi trực giao, không dùng lớp và độ tin cậy của YOLO, để phân loại bốn loại phương tiện. Khi lấy nhãn do RT-DETR-x gán làm đối chiếu, trên 20\% thời lượng cuối của video (1\,512 lượt phát hiện), mô hình đạt độ chính xác 93,7\%, so với 86,4\% của YOLO. Kết quả cho thấy trong điều kiện thí nghiệm này, đặc trưng hình học của bao mang thông tin hữu ích cho việc phân loại phương tiện.
+Trên 20\% thời lượng cuối của một video giao thông ban đêm (1\,512 lượt phát hiện), độ chính xác theo nhãn do RT-DETR-x gán là 86,44\% với lớp do YOLO dự đoán trực tiếp, 93,72\% với random forest dùng đặc trưng của bao lồi trực giao và 94,18\% với random forest dùng đặc trưng của mặt nạ gốc. Hai mô hình random forest dùng cùng dữ liệu, bộ đặc trưng hình học và cấu hình.
 \end{abstract}
 
 \begingroup
