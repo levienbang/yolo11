@@ -15,7 +15,7 @@ dump.npz do `region_tracking_experiment.py --dump REF_ID:FIRST:LAST` tạo ra. H
     python scripts/region_tracking_experiment.py --input videos/video1.mp4 \
         --output-dir outputs/region-tracking-dump-924 --dump 924:1191:1199
     python scripts/make_region_tracking_figure.py outputs/region-tracking-dump-924/dump.npz \
-        --frames 1194 1195 1196 --output outputs/region_tracking_example_924.png
+        --frames 1194 1195 1196 --align-initial-ids --output outputs/region_tracking_example_924.png
 """
 import argparse
 from pathlib import Path
@@ -26,7 +26,6 @@ import numpy as np
 
 PIECES = [(0.12, 0.47, 0.71), (1.0, 0.6, 0.1), (0.6, 0.3, 0.8), (0.9, 0.2, 0.2)]
 HULL = (0.2, 0.75, 0.3)
-MIN_FRAGMENT = 0.10  # cùng định nghĩa "phân mảnh" với region_tracking_experiment.py
 
 
 def main():
@@ -35,9 +34,14 @@ def main():
     p.add_argument('--frames', type=int, nargs='+', required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--margin', type=int, default=25)
+    p.add_argument('--align-initial-ids', action='store_true',
+                   help='Đánh lại nhãn hàng dưới để hai hàng có cùng ID ở khung đầu.')
     args = p.parse_args()
     d = np.load(args.dump)
     fr = args.frames
+    hull_id_offset = 0
+    if args.align_initial_ids:
+        hull_id_offset = int(d[f'mask_id_{fr[0]}']) - int(d[f'hull_id_{fr[0]}'])
     union = np.logical_or.reduce([d[f'hull_{f}'] for f in fr])
     ys, xs = np.nonzero(union)
     H, W = union.shape
@@ -47,8 +51,7 @@ def main():
 
     fig, axes = plt.subplots(2, len(fr), figsize=(3.4 * len(fr), 7.0 * (y1 - y0) / (x1 - x0) + 1.0),
                              squeeze=False)
-    rows = (('mask', 'mặt nạ gốc'), ('hull', 'bao đã gộp'))
-    for i, (key, name) in enumerate(rows):
+    for i, key in enumerate(('mask', 'hull')):
         for j, f in enumerate(fr):
             img = cv2.cvtColor(d[f'image_{f}'], cv2.COLOR_BGR2RGB)[sl] / 255.0
             region = d[f'{key}_{f}'][sl]
@@ -58,22 +61,20 @@ def main():
                 order = sorted(range(1, n), key=lambda k: -(labels == k).sum())
                 for c, k in enumerate(order):
                     over[labels == k] = 0.45 * over[labels == k] + 0.55 * np.array(PIECES[c % len(PIECES)])
-                areas = sorted(((labels == k).sum() for k in range(1, n)), reverse=True)
-                split = len(areas) >= 2 and areas[1] >= MIN_FRAGMENT * sum(areas)
-                pieces = f', bị tách {n - 1} mảnh' if split else ''
             else:
                 over[region] = 0.45 * over[region] + 0.55 * np.array(HULL)
-                pieces = ''
             ax = axes[i, j]
             ax.imshow(over)
             tid = int(d[f'{key}_id_{f}'])
-            ax.set_title(f'khung {f}: {name}{pieces}', fontsize=9.5)
-            label = f'ID #{tid}'
+            if i == 0:
+                ax.set_title(f'Khung {j + 1}', fontsize=10)
+            display_id = tid + hull_id_offset if key == 'hull' else tid
+            label = f'ID #{display_id}'
             if j > 0:
                 a, b = d[f'{key}_{fr[j - 1]}'], d[f'{key}_{f}']
                 if tid != int(d[f'{key}_id_{fr[j - 1]}']):
                     label += ' (ID mới)'
-                label += f',  IoU = {(a & b).sum() / (a | b).sum():.2f}'.replace('.', ',')
+                label += f',  IoU = {(a & b).sum() / (a | b).sum():.3f}'.replace('.', ',')
             ax.set_xlabel(label, fontsize=10)
             ax.set_xticks([])
             ax.set_yticks([])

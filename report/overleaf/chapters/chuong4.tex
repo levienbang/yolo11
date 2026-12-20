@@ -1,7 +1,7 @@
 \chapter{Thực nghiệm và đánh giá}
 \label{chap:exp}
 
-Chương này trả lời hai câu hỏi ở mục~\ref{sec:questions}. Mục~\ref{sec:exp_shape} so sánh độ sát, nền thừa và chồng lấn giữa các dạng bao. Mục~\ref{sec:fragmented_masks} gộp các mặt nạ dự đoán bị phân mảnh bằng bao lồi trực giao liên thông. Mục~\ref{sec:exp_beta} ở cuối chương là phần mở rộng, khảo sát góc $\beta$.
+Chương này trả lời ba câu hỏi ở mục~\ref{sec:questions}. Mục~\ref{sec:exp_shape} so sánh độ sát, nền thừa và chồng lấn giữa các dạng bao. Mục~\ref{sec:fragmented_masks} gộp các mặt nạ dự đoán bị phân mảnh bằng bao lồi trực giao liên thông. Mục~\ref{sec:video_cls} phân loại phương tiện bằng đặc trưng của bao. Mục~\ref{sec:exp_beta} ở cuối chương là phần mở rộng, khảo sát góc $\beta$.
 Chất lượng được đo trên 100 ảnh giao thông Việt Nam có nhãn, với YOLO11-l được chọn ở bước so sánh sơ bộ (mục~\ref{sec:model_select}).
 Mục~\ref{sec:video_cls} so sánh YOLO với mô hình phân loại từ đặc trưng của bao.
 
@@ -50,6 +50,25 @@ Lớp giữ lại & ô tô, xe tải, xe buýt, xe máy \\
 
 Với kích thước đầu vào 960 điểm ảnh, ảnh gốc $640\times640$ được phóng lên khi inference.
 Đồ án chưa khảo sát ảnh hưởng của kích thước đầu vào đến chất lượng và tốc độ.
+
+Thí nghiệm phân loại trên video (mục~\ref{sec:video_cls}) dùng cấu hình ở Bảng~\ref{tab:config_video}. Dữ liệu được chia theo thời gian, không chia ngẫu nhiên, để các khung hình gần nhau của cùng một xe không nằm ở cả tập huấn luyện và tập kiểm tra.
+
+\begin{table}[H]
+\centering
+\caption[Cấu hình thí nghiệm phân loại trên video]{Cấu hình thí nghiệm phân loại trên video}
+\label{tab:config_video}
+\begin{tabular}{p{4.6cm}p{9.4cm}}
+\toprule
+Tham số & Giá trị \\
+\midrule
+Video & 1 video giao thông ban đêm, 55 giây, 1\,647 khung hình \\
+Phát hiện và theo vết & YOLO11-l-seg + ByteTrack, đầu vào 960, ngưỡng độ tin cậy 0,25 \\
+Chia huấn luyện/kiểm tra & \textbf{80/20 theo thời lượng}: khung 0--1\,317 để huấn luyện, khung 1\,318--1\,646 để kiểm tra; xe xuất hiện ở cả hai đoạn bị loại \\
+Số lượt phát hiện & 7\,597 huấn luyện, 1\,512 kiểm tra \\
+Random forest & 300 cây, độ sâu tối đa 8, tối thiểu 2 mẫu mỗi lá, cân bằng trọng số theo lớp \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % =====================================================================
 \section{So sánh sơ bộ và chọn mô hình}
@@ -226,12 +245,25 @@ Hình~\ref{fig:fragmented_masks} minh hoạ ba ca. Phần nối giữa các mả
 \label{fig:fragmented_masks}
 \end{figure}
 
+\paragraph{Theo vết khi mặt nạ bị phân mảnh.} Trên một đoạn video giao thông ban đêm, nhóm dùng cùng các phát hiện của YOLO11-l-seg để so sánh hai cách theo vết dựa trên IoU vùng. Bộ theo vết ghép các vùng với các vết đang có bằng thuật toán Hungary, với ngưỡng IoU là 0,30. Cặp ghép có IoU từ 0,30 trở lên giữ ID cũ. Phát hiện chưa có cặp ghép đạt ngưỡng được cấp ID mới. Dựa vào ID ByteTrack, nhóm chọn ba lượt phát hiện liên tiếp của cùng một xe để minh hoạ trong Hình~\ref{fig:region_tracking_example}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{region_tracking_example.png}
+\caption{Theo vết cùng một xe qua ba khung hình liên tiếp.}
+\label{fig:region_tracking_example}
+\end{figure}
+
+Hàng trên dùng mặt nạ YOLO gốc, hàng dưới dùng bao lồi trực giao. Hai hàng dùng cùng nhãn ID 15 cho xe ở khung đầu. Từ khung 1 sang khung 2, IoU của mặt nạ là 0,208, dưới ngưỡng 0,30, nên xe được cấp ID mới (15 $\to$ 22). Bao nối khoảng trống giữa các mảnh và đạt IoU 0,324, nên xe giữ ID 15 qua cả ba khung.
+
 
 % =====================================================================
 \section{Phân loại bằng đặc trưng của bao}
 \label{sec:video_cls}
 
-\paragraph{Cách xử lý.} Với mỗi xe trong ảnh, YOLO11-l-seg trả về hộp, lớp, độ tin cậy và tập điểm biên dự đoán; O-Quickhull dựng bao lồi trực giao từ tập điểm biên. Nhóm đưa hộp về lưới chuẩn $64\times64$ rồi tính 24 đặc trưng của bao so với hộp (Bảng~\ref{tab:video_feats}). Mô hình rừng ngẫu nhiên (random forest)~\cite{breiman2001rf} gồm 300 cây, độ sâu tối đa 8, học phân loại bốn loại xe từ các đặc trưng này, không dùng lớp và độ tin cậy do YOLO trả về (Hình~\ref{fig:cls_pipeline}).
+\subsection{Phân loại từ đặc trưng bao lồi trực giao}
+
+\paragraph{Cách xử lý.} Với mỗi xe trong ảnh, YOLO11-l-seg trả về hộp, lớp, độ tin cậy và tập điểm biên dự đoán; O-Quickhull dựng bao lồi trực giao từ tập điểm biên. Nhóm đưa hộp về lưới chuẩn $64\times64$ rồi tính 24 đặc trưng của bao so với hộp (Bảng~\ref{tab:video_feats}). Mô hình random forest~\cite{breiman2001rf} gồm 300 cây, độ sâu tối đa 8, học phân loại bốn loại xe từ các đặc trưng này, không dùng lớp và độ tin cậy do YOLO trả về (Hình~\ref{fig:cls_pipeline}).
 
 \begin{figure}[H]
 \centering
@@ -259,7 +291,7 @@ Hình~\ref{fig:fragmented_masks} minh hoạ ba ca. Phần nối giữa các mả
 \label{fig:cls_pipeline}
 \end{figure}
 
-\paragraph{Dữ liệu và nhãn.} Dữ liệu là một video giao thông ban đêm dài 55 giây (1\,647 khung hình). Nhãn được gán bằng RT-DETR-x~\cite{zhao2024rtdetr}, mô hình phát hiện thuộc họ khác YOLO và có độ chính xác trên COCO cao hơn YOLO11-l (box mAP 54,8 so với 53,4); các ảnh của cùng một xe dùng chung một nhãn. Còn lại 218 xe (84 ô tô, 127 xe máy, 4 xe tải, 3 xe buýt). Dữ liệu chia theo thời gian: \textbf{80\% thời lượng đầu của video để huấn luyện, 20\% thời lượng cuối để kiểm tra}.
+\paragraph{Dữ liệu và nhãn.} Dữ liệu là một video giao thông ban đêm dài 55 giây (1\,647 khung hình). Nhãn được gán bằng RT-DETR-x~\cite{zhao2024rtdetr}, mô hình phát hiện thuộc họ khác YOLO và có độ chính xác trên COCO cao hơn YOLO11-l (box mAP 54,8 so với 53,4); các ảnh của cùng một xe dùng chung một nhãn. Còn lại 218 xe (84 ô tô, 127 xe máy, 4 xe tải, 3 xe buýt). Dữ liệu chia theo thời gian: \textbf{80\% thời lượng đầu của video để huấn luyện, 20\% thời lượng cuối để kiểm tra} (Bảng~\ref{tab:config_video}).
 
 \begin{table}[H]
 \centering
@@ -305,7 +337,7 @@ Hình~\ref{fig:hull_features} minh hoạ cách trích các đặc trưng trên m
 \toprule
 Chỉ số & YOLO & Random forest \\
 \midrule
-Độ chính xác theo từng ảnh & 86,4\% & 93,7\% \\
+Độ chính xác theo lượt phát hiện & 86,4\% & 93,7\% \\
 Độ tin cậy trung bình khi đúng & 0,68 & 0,90 \\
 Độ tin cậy trung bình khi sai & 0,66 & 0,73 \\
 \bottomrule
@@ -319,18 +351,55 @@ Chỉ số & YOLO & Random forest \\
 \label{fig:video_confusion}
 \end{figure}
 
-YOLO chủ yếu nhầm ô tô thành xe tải hoặc xe buýt; random forest sửa được phần lớn lỗi này nhưng nhầm một số ô tô thành xe máy và chưa nhận ra xe tải, xe buýt do thiếu dữ liệu huấn luyện (Hình~\ref{fig:video_confusion}). Độ tin cậy của random forest phân biệt dự đoán đúng và sai tốt hơn YOLO.
+YOLO chủ yếu nhầm ô tô thành xe tải hoặc xe buýt; random forest sửa được phần lớn lỗi này nhưng nhầm một số ô tô thành xe máy và chưa nhận ra xe tải, xe buýt do thiếu dữ liệu huấn luyện (Hình~\ref{fig:video_confusion}). Độ tin cậy của random forest phân biệt dự đoán đúng và sai tốt hơn YOLO. Giữ nguyên mô hình, nhóm thử chia lưới phủ mịn hơn ($8\times8$, $16\times16$) nhưng số lượt nhầm không giảm (Bảng~\ref{tab:grid_res}), vì lỗi còn lại chủ yếu do thiếu mẫu xe tải, xe buýt chứ không do lưới thô.
+
+\begin{table}[H]
+\centering
+\caption[Ảnh hưởng của độ mịn lưới phủ]{Random forest với các độ mịn lưới phủ khác nhau trên 20\% thời lượng cuối của video (1\,512 lượt phát hiện).}
+\label{tab:grid_res}
+\begin{tabular}{lrrrrr}
+\toprule
+Lưới phủ & Số đặc trưng & Độ chính xác & Số lượt sai & Ô tô $\to$ xe máy & Xe máy $\to$ ô tô \\
+\midrule
+$4\times4$ & 24 & 93,7\% & 95 & 50 & 9 \\
+$8\times8$ & 72 & 93,7\% & 95 & 40 & 19 \\
+$16\times16$ & 264 & 93,5\% & 98 & 38 & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{So sánh với đặc trưng từ mặt nạ gốc}
+
+Nhóm huấn luyện hai mô hình random forest với cùng 24 đặc trưng trong Bảng~\ref{tab:video_feats}. Các đặc trưng phụ thuộc vào vùng được tính lần lượt trên mặt nạ nhị phân gốc và bao lồi trực giao của cùng lượt phát hiện. Cả hai dùng cùng hộp YOLO để chuẩn hoá và cùng lưới phủ $4\times4$. Khi tính đặc trưng từ mặt nạ gốc, các mảnh rời và lỗ trong mặt nạ được giữ lại.
+
+Hai mô hình dùng cùng nhãn do RT-DETR-x gán và cùng cách chia theo thời gian. Sau khi loại các xe xuất hiện ở cả hai đoạn, tập huấn luyện có 7\,597 lượt phát hiện và tập kiểm tra có 1\,512 lượt. Mỗi mô hình có 300 cây, độ sâu tối đa 8, tối thiểu 2 mẫu mỗi lá và trọng số lớp cân bằng, với hạt giống ngẫu nhiên bằng 0.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả phân loại từ mặt nạ gốc và bao lồi trực giao.}
+\label{tab:mask_hull_classification}
+\begin{tabular}{lrr}
+\toprule
+Chỉ số & Mặt nạ gốc & Bao lồi trực giao \\
+\midrule
+Độ chính xác theo lượt phát hiện & 94,18\% & 93,72\% \\
+Số lượt phân loại sai trên 1\,512 lượt & 88 & 95 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theo Bảng~\ref{tab:mask_hull_classification}, mô hình dùng mặt nạ gốc đúng thêm 7 lượt, tương ứng 0,46 điểm phần trăm. Cả hai mô hình đều phân loại sai toàn bộ các lượt thuộc lớp xe tải và xe buýt trong tập kiểm tra.
 
 % =====================================================================
 \section{Kết quả định tính}
 \label{sec:qualitative}
 
-\paragraph{Minh hoạ trên video.} Hình~\ref{fig:video} là một khung hình trong đoạn kiểm tra, hiển thị cùng lúc kết quả của YOLO và của mô hình từ đặc trưng bao.
+\paragraph{Minh hoạ trên video.} Hình~\ref{fig:video} gồm sáu khung hình trong đoạn kiểm tra, hiển thị cùng lúc kết quả của YOLO và của random forest cho từng xe.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{video_test_ml.jpg}
-\caption[Khung hình trong 20\% thời lượng cuối của video]{Một khung hình trong 20\% thời lượng cuối của video: kết quả của YOLO và random forest; chữ xanh là đúng, chữ đỏ là sai.}
+\includegraphics[width=\textwidth]{video_test_grid.jpg}
+\caption[Sáu khung hình trong 20\% thời lượng cuối của video]{Sáu khung hình trong 20\% thời lượng cuối của video. Mỗi xe ghi lớp và độ tin cậy của YOLO và random forest (RF); chữ xanh là đúng, chữ đỏ là sai.}
 \label{fig:video}
 \end{figure}
 
@@ -340,18 +409,11 @@ YOLO chủ yếu nhầm ô tô thành xe tải hoặc xe buýt; random forest s�
 
 \paragraph{Nền thừa và chồng lấn.} Khi cùng dựng từ biên nhãn chuẩn, bao lồi trực giao ít nền thừa hơn hình chữ nhật và giảm các vùng chồng lấn do cách biểu diễn (mục~\ref{sec:exp_shape}). Trên đầu ra YOLO, độ sát của bao còn phụ thuộc vào điểm biên dự đoán.
 
-\paragraph{Mặt nạ dự đoán bị phân mảnh.} Kết quả ở mục~\ref{sec:fragmented_masks} cho thấy có thể biểu diễn nhiều mảnh thuộc một mặt nạ bằng một bao liên thông nếu đầu vào đạt điều kiện duy nhất tại $90^\circ$. Miền nối giữa các mảnh do phép dựng hình học tạo ra.
+\paragraph{Gộp mảnh và theo vết.} Khi đầu vào đạt điều kiện duy nhất tại $90^\circ$, một bao liên thông có thể biểu diễn các mảnh thuộc cùng một mặt nạ (mục~\ref{sec:fragmented_masks}). Trong Hình~\ref{fig:region_tracking_example}, vùng bao ở khung 2 giao với vùng bao ở khung trước đủ để IoU đạt 0,324, vượt ngưỡng 0,30. IoU của mặt nạ gốc là 0,208 nên bộ theo vết cấp ID mới. Ca này minh hoạ cách phần nối có thể giúp ghép đúng lượt phát hiện qua hai khung liên tiếp khi xe bị che khuất.
 
-\paragraph{Giới hạn của đánh giá.}
-\begin{itemize}
-  \item Bộ 100 ảnh Việt Nam được chọn có chủ đích (70\% ảnh dễ), nhiều ảnh trích từ cùng một video nên có tương quan;
-        kết quả không đại diện ngẫu nhiên cho giao thông Việt Nam.
-  \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng chưa ghi nhận cải thiện; các kết quả trong chương này sử dụng mô hình huấn luyện sẵn.
-  \item Chưa khảo sát ảnh hưởng của kích thước đầu vào: ảnh $640\times640$ được phóng lên kích thước đầu vào 960 điểm ảnh khi inference.
-  \item Nhãn còn một số lỗi chưa sửa, được phát hiện khi xem trực quan: bộ Việt Nam có 7 xe van được gán nhãn ô tô,
-        khoảng 34 polygon nghi chỉ phủ một phần xe (22 ca là xe máy) và 4 nhãn đặt nhầm lên táp-lô hoặc gương xe. Polygon thiếu có thể ảnh hưởng đến kết quả đánh giá recall xe máy.
-        Tính theo hộp, YOLO11-l đạt 61,8\% ở ngưỡng IoU 0,5 và 68,9\% ở ngưỡng 0,3.
-\end{itemize}
+\paragraph{Phân loại từ đặc trưng hình học.} So với lớp YOLO dự đoán trực tiếp, random forest dùng bao giảm số lượt sai từ 205 xuống 95. Mô hình sửa đúng 176 lượt ô tô bị YOLO gán thành xe tải hoặc xe buýt, đồng thời dự đoán sai 66 lượt mà YOLO gán đúng. Trong 66 lượt này, 46 lượt là ô tô bị nhầm thành xe máy. Chênh lệch điểm tin cậy trung bình giữa các dự đoán đúng và sai lớn hơn với random forest trên tập kiểm tra này (Bảng~\ref{tab:video_cls}).
+
+Khi hai mô hình random forest có cùng cấu hình, thay bao bằng mặt nạ gốc làm độ chính xác tăng từ 93,72\% lên 94,18\% (Bảng~\ref{tab:mask_hull_classification}). Mặt nạ gốc giữ các chi tiết đường biên và khoảng trống giữa các mảnh, trong khi bao lấp một phần các khoảng trống đó. Thí nghiệm thay cả vùng đầu vào cùng lúc, nên chưa xác định được đặc trưng nào tạo ra chênh lệch 7 lượt. Tác dụng giữ ID khi ghép theo IoU và độ chính xác phân loại là hai kết quả đo riêng.
 
 
 % =====================================================================

@@ -298,12 +298,12 @@ Theo vết đối tượng (object tracking) là quá trình liên kết các ph
 ByteTrack dự đoán vị trí của mỗi vết ở khung hình tiếp theo, rồi liên kết vết với phát hiện dựa trên mức độ chồng lấp giữa các hình chữ nhật bao. Các phát hiện có độ tin cậy cao được liên kết trước; các phát hiện có độ tin cậy thấp hơn được xét ở bước liên kết tiếp theo để duy trì những vết chưa được ghép. Trong đồ án, ID được sử dụng để vẽ các sản phẩm trên video và để liên kết các quan sát của cùng một phương tiện qua các khung hình; theo vết không tham gia các phép đánh giá trên ảnh.
 
 % =====================================================================
-\section{Phân loại phương tiện bằng rừng ngẫu nhiên}
+\section{Phân loại phương tiện bằng random forest}
 \label{sec:rf}
 
-Rừng ngẫu nhiên (random forest)~\cite{breiman2001rf} là phương pháp phân loại kết hợp nhiều cây quyết định. Mỗi cây được huấn luyện trên một mẫu bootstrap lấy từ tập huấn luyện, và tại mỗi nút, phép tách được chọn trong một tập con đặc trưng lấy ngẫu nhiên. Với một mẫu mới, mỗi cây cho một phân bố xác suất trên các lớp; rừng lấy trung bình các phân bố này và chọn lớp có xác suất trung bình lớn nhất. Xác suất trung bình của lớp được chọn được dùng làm độ tin cậy của mô hình. Việc kết hợp nhiều cây được huấn luyện trên các mẫu khác nhau làm giảm phương sai so với một cây quyết định đơn lẻ.
+Random forest~\cite{breiman2001rf} là phương pháp phân loại kết hợp nhiều cây quyết định. Mỗi cây được huấn luyện trên một mẫu bootstrap lấy từ tập huấn luyện, và tại mỗi nút, phép tách được chọn trong một tập con đặc trưng lấy ngẫu nhiên. Với một mẫu mới, mỗi cây cho một phân bố xác suất trên các lớp; random forest lấy trung bình các phân bố này và chọn lớp có xác suất trung bình lớn nhất. Xác suất trung bình của lớp được chọn được dùng làm độ tin cậy của mô hình. Việc kết hợp nhiều cây được huấn luyện trên các mẫu khác nhau làm giảm phương sai so với một cây quyết định đơn lẻ.
 
-Trong đồ án, rừng ngẫu nhiên được sử dụng để kiểm tra khả năng phân loại bốn loại phương tiện chỉ từ các đặc trưng hình học của bao lồi trực giao. Đầu vào của mô hình là vectơ đặc trưng mô tả hình dạng bao so với hình chữ nhật bao, không bao gồm lớp và điểm độ tin cậy do YOLO trả về. Cách xây dựng đặc trưng và kết quả thí nghiệm được trình bày tại mục~\ref{sec:video_cls}.
+Trong đồ án, random forest được sử dụng để kiểm tra khả năng phân loại bốn loại phương tiện chỉ từ các đặc trưng hình học của bao lồi trực giao. Đầu vào của mô hình là vectơ đặc trưng mô tả hình dạng bao so với hình chữ nhật bao, không bao gồm lớp và điểm độ tin cậy do YOLO trả về. Cách xây dựng đặc trưng và kết quả thí nghiệm được trình bày tại mục~\ref{sec:video_cls}.
 
 % =====================================================================
 \section{Độ đo đánh giá}
