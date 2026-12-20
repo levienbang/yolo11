@@ -1,0 +1,140 @@
+{
+  "part_a": {
+    "vehicles": 540,
+    "close_pairs": 278,
+    "close_pairs_touching": 68,
+    "gap_px": 10,
+    "rho_B": 0.697841726618705,
+    "beta_grid_deg": [
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      35.0,
+      40.0,
+      45.0,
+      50.0,
+      55.0,
+      60.0,
+      65.0,
+      70.0,
+      75.0,
+      80.0,
+      85.0,
+      90.0,
+      95.0,
+      100.0,
+      105.0,
+      110.0,
+      115.0,
+      120.0,
+      125.0,
+      130.0,
+      135.0,
+      140.0,
+      145.0,
+      150.0,
+      155.0,
+      160.0,
+      165.0,
+      170.0,
+      175.0
+    ],
+    "beta_in_all_U": [
+      90.0
+    ],
+    "per_beta": {
+      "45": {
+        "tau_H": 0.03518518518518521,
+        "rho_H_pairwise": 0.3237410071942446,
+        "rho_H_pairwise_not_touching": 0.10476190476190476,
+        "rho_H": 0.9676258992805755,
+        "rho_H_not_touching": 0.9571428571428572,
+        "rho_B_not_touching": 0.6
+      },
+      "90": {
+        "tau_H": 0.0,
+        "rho_H_pairwise": 0.31654676258992803,
+        "rho_H_pairwise_not_touching": 0.09523809523809523,
+        "rho_H": 1.0,
+        "rho_H_not_touching": 1.0,
+        "rho_B_not_touching": 0.6
+      },
+      "135": {
+        "tau_H": 0.020370370370370372,
+        "rho_H_pairwise": 0.29136690647482016,
+        "rho_H_pairwise_not_touching": 0.06190476190476191,
+        "rho_H": 0.9892086330935251,
+        "rho_H_not_touching": 0.9904761904761905,
+        "rho_B_not_touching": 0.6
+      }
+    }
+  },
+  "part_b": {
+    "protocol": "YOLO11-l, conf>=0.25, imgsz=960; ghép IoU mặt nạ >= 0.5 một-đối-một; cặp gần nhau: khoảng cách mặt nạ <= 10 px. Quy tắc \"dính\": yolo_box = hộp YOLO giao nhau; box = hộp dựng từ contour giao nhau; hull_ = O_beta H(P1 u P2) liên thông; pair_ = bao riêng của hai xe giao nhau. distinct: phải tách; same: dự đoán thừa trùng một xe, phải gộp.",
+    "pairs": {
+      "distinct": 161,
+      "same": 25,
+      "distinct_box_overlap": 118,
+      "distinct_yolo_box_overlap": 127
+    },
+    "correct_rate": {
+      "yolo_box": {
+        "distinct": 0.2111801242236025,
+        "same": 1.0,
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
+      },
+      "box": {
+        "distinct": 0.2670807453416149,
+        "same": 1.0,
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.07086614173228346
+      },
+      "hull_90": {
+        "distinct": 0.0,
+        "same": 1.0,
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
+      },
+      "pair_90": {
+        "distinct": 0.515527950310559,
+        "same": 1.0,
+        "distinct_box_overlap": 0.3389830508474576,
+        "distinct_yolo_box_overlap": 0.3858267716535433
+      },
+      "hull_45": {
+        "distinct": 0.006211180124223602,
+        "same": 1.0,
+        "distinct_box_overlap": 0.0,
+        "distinct_yolo_box_overlap": 0.0
+      },
+      "pair_45": {
+        "distinct": 0.515527950310559,
+        "same": 1.0,
+        "distinct_box_overlap": 0.3389830508474576,
+        "distinct_yolo_box_overlap": 0.3858267716535433
+      }
+    },
+    "count_mae": {
+      "yolo": 1.1,
+      "yolo_box": 2.62,
+      "box": 2.56,
+      "hull_90": 2.91,
+      "pair_90": 2.2,
+      "hull_45": 2.9,
+      "pair_45": 2.22
+    },
+    "count_exact_rate": {
+      "yolo": 0.39,
+      "yolo_box": 0.25,
+      "box": 0.25,
+      "hull_90": 0.23,
+      "pair_90": 0.29,
+      "hull_45": 0.23,
+      "pair_45": 0.29
+    }
+  }
+}
