@@ -1,0 +1,36 @@
+\chapter{Kết luận}
+\label{chap:conclusion}
+
+\section{Kết quả đạt được}
+
+Đồ án đánh giá bao lồi trực giao để giảm nền thừa và chồng lấn giữa các phương tiện, đồng thời khảo sát cách biểu diễn liên thông cho mặt nạ phân đoạn bị phân mảnh.
+
+\paragraph{Về lý thuyết.} Đồ án trình bày các khái niệm tập lồi trực giao, bao lồi trực giao liên thông, điểm cực biên và thuật toán O-Quickhull theo đúng bài báo~\cite{nguyen2022quickhull}, cùng quan hệ bao hàm của bao với hình chữ nhật bao (Nhận xét~\ref{rem:inclusion}).
+Đồ án cũng trình bày beta hull, cách đưa nó về bao trực giao bằng phép biến đổi xiên, và tập góc $U(P)$ bảo đảm tính duy nhất của bao liên thông.
+
+\paragraph{Về sản phẩm.} Đồ án cài đặt O-Quickhull theo bài báo và kiểm tra đầu ra với định nghĩa, với Bổ đề~5 của bài báo và trên toàn bộ dữ liệu thật; xây dựng được chuỗi xử lý nhận dạng và dựng bao trên ảnh và video, kèm bộ kiểm thử tự động và bộ đánh giá có thể tái lập. Trên video, hệ thống dùng ByteTrack có sẵn trong Ultralytics để gắn ID trước khi dựng và hiển thị bao. Bước nhận dạng trên video cho hai sản phẩm: vẽ xe bằng hình chữ nhật và vẽ xe bằng bao lồi trực giao.
+
+\paragraph{Về thực nghiệm.}
+\begin{itemize}
+  \item \textbf{Chọn mô hình.} So sánh sơ bộ cho thấy YOLO11-l cho kết quả phân đoạn tốt hơn YOLO11-n ở mọi chỉ số đã đo: recall chung 71,7\% so với 57,8\%, recall tăng ở cả bốn loại xe và nhiều nhất ở xe máy (65,3\% so với 41,3\%), nên được chọn cho các thí nghiệm.
+  \item \textbf{CH1.} Vùng nhãn chuẩn nằm trong bao dựng từ tập điểm biên của nhãn chuẩn, và bao nằm trong hình chữ nhật, nên chiều so sánh đã biết; thực nghiệm đo mức chênh:
+  \begin{itemize}
+    \item \textbf{Độ khớp:} So với vùng nhãn chuẩn, IoU là 94,8\% với bao trực giao và 70,1\% với hình chữ nhật.
+    \item \textbf{Chồng lấn:} Điểm ảnh bị hai xe cùng phủ giảm từ 4,59\% xuống 1,26\%, số cặp xe có vùng giao nhau giảm từ 10,5\% xuống 4,4\%.
+  \end{itemize}
+  \item \textbf{CH2.} Trong các góc đã khảo sát, $90^\circ$ là góc duy nhất cho bao liên thông duy nhất trên cả 540 tập điểm biên nhãn chuẩn. Trong 467 mặt nạ YOLO, 91 mặt nạ bị phân mảnh đều được gộp thành bao liên thông chứa mọi mảnh đầu vào. Trong ví dụ theo vết qua ba khung liên tiếp, vùng bao giúp giữ cùng ID khi mặt nạ gốc bị phân mảnh (Hình~\ref{fig:region_tracking_example}).
+  \item \textbf{CH3.} Trên 1\,512 lượt phát hiện ở đoạn kiểm tra, lớp YOLO dự đoán trực tiếp đạt 86,44\% theo nhãn đối chiếu RT-DETR-x. Hai random forest cùng cấu hình lần lượt đạt 93,72\% với đặc trưng của bao và 94,18\% với đặc trưng của mặt nạ gốc. Khi $\beta$ lệch khỏi $90^\circ$ từ $10^\circ$ đến $15^\circ$, số lượt sai trung bình tăng từ 94,2 lên khoảng 101--111 trên 1\,500 lượt; lấy trung bình vector đặc trưng của ba góc cho 95,6 và 98,5 lượt sai, không ít hơn bao $90^\circ$.
+\end{itemize}
+
+\section{Hạn chế}
+\begin{itemize}
+  \item Nhóm đã thử fine-tune trên dữ liệu Việt Nam nhưng kết quả chưa cải thiện. Lượng dữ liệu còn ít so với số lượng tham số của mô hình; xe máy vẫn bị bỏ sót nhiều.
+  \item Bộ đánh giá còn nhỏ (100 ảnh) và được chọn có chủ đích.
+  \item Kết quả quét góc áp dụng cho các điểm biên nhãn chuẩn đã khảo sát. Bao dựng từ mặt nạ phân mảnh biểu diễn tập điểm dự đoán và chưa được đánh giá về độ khớp với phần xe bị che.
+  \item Thí nghiệm phân loại dùng một video ban đêm và lấy lớp do RT-DETR-x gán làm nhãn đối chiếu. Hai lớp xe tải và xe buýt có ít mẫu huấn luyện, và cả hai random forest đều phân loại sai các lượt kiểm tra thuộc hai lớp này.
+  \item Ví dụ theo vết dùng ID ByteTrack để đối chiếu ba lượt phát hiện của cùng một xe. Độ chính xác theo vết toàn video cần được đánh giá trên dữ liệu có ID gán tay.
+  \item Khi bao liên thông không duy nhất, cách nối các chuỗi biên thành một đa giác để hiển thị trên video có thể tạo đường biên tự cắt. Miền beta hull khi đó gồm các thành phần rời rạc.
+  \item Chưa đánh giá tốc độ toàn chuỗi xử lý sau khi tích hợp ByteTrack.
+  \item Thuật toán viết bằng Python thuần, chưa tối ưu.
+\end{itemize}
+

@@ -1,0 +1,43 @@
+\chapter{Mã nguồn và hướng dẫn chạy}
+\label{app:run}
+\begingroup
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.05}
+
+\section{Mã nguồn và dữ liệu}
+
+\begin{itemize}
+  \item Mã nguồn: \url{https://github.com/levienbang/yolo11}.
+  \item Video gốc và video kết quả: thư mục Google Drive của nhóm, \url{https://drive.google.com/drive/folders/1CjUl9a-p3tbMNJWYn6L_yz9xegSC3brM}.
+  \item 100 ảnh đánh giá có nhãn chuẩn dạng polygon nằm sẵn trong thư mục \path{datasets/vietnam-seg-review-100} của mã nguồn.
+\end{itemize}
+
+\section{Hướng dẫn chạy}
+
+Hướng dẫn cài đặt, chạy trên ảnh và video, cùng cách tái lập các thí nghiệm được trình bày trong README của kho mã nguồn: \url{https://github.com/levienbang/yolo11}.
+
+\section{Thư viện chính và giấy phép}
+
+\begin{table}[H]
+\centering
+\small
+\caption[Thư viện sử dụng]{Thư viện chính được sử dụng}
+\begin{tabular}{llll}
+\toprule
+Thư viện & Phiên bản & Dùng để & Giấy phép \\
+\midrule
+Ultralytics & 8.4.37 & YOLO11-seg, ByteTrack & AGPL-3.0 (GNU) \\
+PyTorch & 2.10.0 & chạy mô hình & BSD-3-Clause \\
+torchvision & 0.25.0 & hỗ trợ PyTorch & BSD-3-Clause \\
+NumPy & 2.4.3 & tính toán mảng & BSD-3-Clause \\
+OpenCV & 4.13.0 & đọc ảnh, video, đường biên & Apache-2.0 \\
+PyYAML & 6.0.3 & đọc cấu hình dữ liệu & MIT \\
+Matplotlib & 3.10.8 & vẽ biểu đồ & giấy phép Matplotlib (kiểu BSD) \\
+lap & 0.5.13 & ghép cặp trong ByteTrack & BSD-2-Clause \\
+SciPy & (theo Ultralytics) & ghép cặp trong ByteTrack & BSD-3-Clause \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mã do nhóm viết phát hành theo AGPL-3.0. Nhóm cài đặt O-Quickhull từ giả mã trong bài báo~\cite{nguyen2022quickhull}. Bản cài đặt beta hull do giảng viên hướng dẫn cung cấp~\cite{obeta2026}.
+\endgroup
