@@ -87,7 +87,7 @@ python scripts/make_region_tracking_figure.py outputs/region-tracking-dump-924/d
 python scripts/coch_classification.py --output-dir outputs/coch-classification
 
 # Phân loại bằng đặc trưng của beta hull 75, 80, 90, 100, 105 độ và trung bình vector đặc trưng
-# (cần video 1 647 khung của báo cáo; nhãn lấy từ results/video-classification/per_detection.csv)
+# Cần video 1 647 khung và per_detection.csv do scripts/video_hull_classification.py tạo trên máy
 python scripts/video_beta_classification.py --video videos/video1.mp4
 
 # Kiểm thử phần dựng bao (O-Quickhull, bao O_beta)
@@ -98,9 +98,7 @@ Số liệu tham chiếu nằm trong `results/` (xem [`results/README.md`](resul
 - `results/beta/`: thí nghiệm bao beta (`summary.json` và `per_vehicle.csv` cho từng xe);
 - `results/two-criteria/`: hai tiêu chí so sánh ba loại vùng (`per_vehicle.csv`, `pairs.csv`, `summary.json`, hình minh hoạ);
 - `results/two-criteria_2/`: lần chạy sau của cùng script, thêm chồng lấn trong toàn ảnh (`overlap_all_pairs` trong `summary.json`); các số còn lại giống hệt `two-criteria/`;
-- `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao;
-- `results/tracking-fragments/`: độ ổn định của vùng xe qua các khung video khi gộp mặt nạ phân mảnh;
-- `results/region-tracking/`: số lần đổi ID khi theo vết bằng vùng, mặt nạ gốc so với bao đã gộp.
+- `results/coch-classification/`: phân loại bằng đặc trưng hộp và bao.
 
 `two_criteria.py` không ghi đè kết quả cũ: nếu `results/two-criteria/` đã có, kết quả mới được ghi sang `results/two-criteria_2/`, `_3`, ... Các script khác nên chạy với `--output-dir` trong `outputs/` để không ghi đè số liệu tham chiếu.
 

@@ -1,4 +1,0 @@
-grid,n_features,acc,n_wrong,conf_correct,conf_wrong,cm_car_car,cm_car_truck,cm_car_bus,cm_car_motorcycle,cm_truck_car,cm_truck_truck,cm_truck_bus,cm_truck_motorcycle,cm_bus_car,cm_bus_truck,cm_bus_bus,cm_bus_motorcycle,cm_motorcycle_car,cm_motorcycle_truck,cm_motorcycle_bus,cm_motorcycle_motorcycle
-4,24,0.9371693121693122,95,0.8958560562501414,0.7252849881389533,701,0,0,50,11,0,0,0,25,0,0,0,9,0,0,716
-8,72,0.9371693121693122,95,0.899018113430508,0.7345604146797733,711,0,0,40,11,0,0,0,25,0,0,0,19,0,0,706
-16,264,0.9351851851851852,98,0.8970902558262631,0.7390389732787048,713,0,0,38,11,0,0,0,25,0,0,0,24,0,0,701
