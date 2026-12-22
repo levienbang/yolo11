@@ -30,6 +30,21 @@ Conf YOLO trung bình: đúng 0.70, sai 0.66 (conf gần như không phân biệ
 Biến thể chia theo thời gian (80% khung đầu / 20% cuối, bỏ 5 track cắt ngang ranh giới): train 167 track, test 46 track.
 Acc phát hiện: YOLO 0.864, hull-only 0.929, hull+YOLO 0.976. Acc track: 0.891 / 0.870 / 0.891 (hull-only thấp hơn YOLO ở mức track).
 
+## Beta hull quanh 90 độ (`beta_comparison.json`)
+Chạy: `scripts/video_beta_classification.py --video videos/video1.mp4`. Cùng 24 đặc trưng, nhãn, cách chia theo thời gian
+và random forest của `mask_hull_comparison.json`, chỉ đổi góc của bao. Ghép lại được 9021/9109 lượt (kiểm tra 1500/1512);
+bao 90 độ được huấn luyện lại trên cùng tập này. YOLO sai 201/1500 lượt.
+
+| Góc | Số lượt sai (hạt giống 0) | Trung bình ± độ lệch chuẩn, 10 hạt giống |
+|---|---|---|
+| 75 | 116 | 110,9 ± 4,5 |
+| 80 | 99 | 102,0 ± 3,7 |
+| 90 | 96 | 94,2 ± 2,6 |
+| 100 | 108 | 101,1 ± 8,2 |
+| 105 | 101 | 110,0 ± 6,6 |
+| trung bình 80, 90, 100 | 99 | 95,6 ± 3,8 |
+| trung bình 75, 90, 105 | 96 | 98,5 ± 3,2 |
+
 ## Hạn chế
 - Chỉ một video đêm; xe tải (4 track) và xe buýt (3 track) quá ít: mô hình ML gần như không đoán xe tải/buýt
   (recall 0), macro-F1 thấp (~0.47-0.49), kết luận chỉ đáng tin cho ô tô và xe máy.

@@ -1,0 +1,68 @@
+\chapter{Thiết kế và cài đặt hệ thống}
+\label{chap:design}
+
+\section{Kiến trúc tổng thể}
+
+Hệ thống được tổ chức thành một chuỗi xử lý tuần tự cho từng ảnh hoặc từng khung hình video
+(Hình~\ref{fig:pipeline}). Trên video, thư viện Ultralytics kết hợp YOLO11-seg với ByteTrack để trả về hộp, lớp, độ tin cậy, ID và kết quả phân đoạn của từng xe. Tập điểm biên dự đoán được trích từ kết quả phân đoạn rồi đưa vào bước dựng bao; bước này có thể dùng với mô hình khác nếu cũng trích được tập điểm biên của từng đối tượng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[grp/.style={draw, dashed, rounded corners, inner sep=5pt}]
+  \node (in)   [blk] at (0,0)      {Ảnh / khung hình video};
+  \node (yolo) [bb]  at (0,-1.3)   {YOLO11-seg (large)\\ lọc 4 lớp, NMS};
+  \node (det)  [bb]  at (0,-2.6)   {Hộp, lớp, độ tin cậy\\ + kết quả phân đoạn};
+  % Chế độ video
+  \node (trk)  [nk]  at (-3.2,-4.5) {ByteTrack có sẵn:\\ chỉ giữ xe có ID};
+  \node (pv)   [nk]  at (-3.2,-5.9) {Trích tập điểm biên\\ dự đoán $P$\\ (thiếu: vẽ hộp)};
+  \node (hv)   [nk]  at (-3.2,-7.4) {Dựng bao bằng O-Quickhull\\ hoặc beta hull};
+  \node (ov)   [hd]  at (-3.2,-8.8) {Video có ID và bao;\\ đặc trưng hình học};
+  % Chế độ đánh giá
+  \node (pe)   [nk]  at (3.2,-4.5)  {Nhãn chuẩn và phân đoạn\\ dự đoán (không theo vết)};
+  \node (he)   [nk]  at (3.2,-5.9)  {Tập điểm biên $\rightarrow$ hộp\\ và bao của từng xe};
+  \node (ge)   [nk]  at (3.2,-7.4)  {So sánh các dạng bao\\ Kiểm tra tính liên thông};
+  \node (oe)   [hd]  at (3.2,-8.8)  {IoU, nền thừa, chồng lấn\\ và kết quả trên mask rời};
+  \draw [arrow] (in) -- (yolo);
+  \draw [arrow] (yolo) -- (det);
+  \draw [arrow] (det.south) -- (trk.north);
+  \draw [arrow] (det.south) -- (pe.north);
+  \draw [arrow] (trk) -- (pv);
+  \draw [arrow] (pv) -- (hv);
+  \draw [arrow] (hv) -- (ov);
+  \draw [arrow] (pe) -- (he);
+  \draw [arrow] (he) -- (ge);
+  \draw [arrow] (ge) -- (oe);
+  \begin{scope}[on background layer]
+    \node [grp, fit=(trk)(ov), label={[font=\small\bfseries]below:Chế độ video}] {};
+    \node [grp, fit=(pe)(oe), label={[font=\small\bfseries]below:Chế độ đánh giá}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption[Hai chế độ chạy của hệ thống]{Sơ đồ hai chế độ chạy của hệ thống}
+\label{fig:pipeline}
+\end{figure}
+
+Hệ thống có hai chế độ chạy:
+\begin{enumerate}
+  \item \textbf{Chế độ video}: kết hợp YOLO11-seg với ByteTrack, rồi chỉ dựng bao cho các đối tượng
+        đã có ID. Đối tượng thiếu kết quả phân đoạn được vẽ bằng hộp. Từ tập điểm biên dự đoán, hệ thống dựng bao trực giao hoặc beta hull để biểu diễn vùng xe.
+  \item \textbf{Chế độ đánh giá}: dùng nhãn polygon chuẩn để so sánh các dạng bao và khảo sát góc $\beta$. Trên mặt nạ dự đoán, trích điểm biên của mọi mảnh thuộc cùng một đối tượng, kiểm tra tính duy nhất ở $90^\circ$ rồi dựng bao bằng O-Quickhull khi đủ điều kiện.
+\end{enumerate}
+Do chế độ video chỉ dựng bao cho các đối tượng có ID, số liệu trên ảnh không xác nhận trực tiếp chất lượng của toàn bộ đầu ra video.
+
+\section{Biểu diễn dữ liệu và dựng bao}
+
+Mỗi xe được biểu diễn bằng tập điểm biên $P$. Từ $P$, hệ thống dựng hộp và các bao, rồi tính diện tích, chu vi, tỉ lệ diện tích bao trên hộp và số đỉnh. Trên video, tập điểm biên dự đoán được ghép với đúng ID của xe để dựng và hiển thị bao.
+
+Nhãn chuẩn là đa giác được gán sẵn trong bộ dữ liệu. Khi đánh giá trên nhãn chuẩn, nhóm trích tập điểm biên từ vùng đa giác để dựng các bao; khi đánh giá trên đầu ra YOLO, đầu vào là tập điểm biên dự đoán của mô hình.
+
+\section{Hai sản phẩm trên video và mở rộng beta hull}
+\label{sec:products}
+
+Bước nhận dạng trên video được tách thành hai sản phẩm dùng chung một lần chạy YOLO11-seg và ByteTrack:
+\begin{enumerate}
+  \item \textbf{Sản phẩm 1:} Mỗi xe được vẽ bằng hình chữ nhật bao do YOLO trả về.
+  \item \textbf{Sản phẩm 2:} Mỗi xe được vẽ bằng bao lồi trực giao dựng từ tập điểm biên dự đoán của YOLO. Kết quả phân đoạn chỉ dùng để trích tập điểm, không được vẽ trực tiếp.
+\end{enumerate}
+Phần mở rộng khảo sát beta hull với $\beta=\pi/4$, bên cạnh bao trực giao ở $\beta=\pi/2$. Hai cách dựng dùng cùng tập điểm biên dự đoán để quan sát ảnh hưởng của hướng cạnh đến hình dạng bao.
+
+Với $\beta=\pi/4$, một số tập điểm cho beta hull không duy nhất và các chuỗi bậc thang có thể cắt nhau. Ảnh hưởng này được khảo sát ở mục~\ref{sec:exp_beta}.

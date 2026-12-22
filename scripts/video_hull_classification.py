@@ -79,10 +79,12 @@ def poly_area(p):
 G = 64  # raster resolution of box
 
 
-def features(d, W, H):
+def features(d, W, H, beta=90):
+    """Đặc trưng của bao so với hộp; beta=90 là bao lồi trực giao (O-Quickhull), góc khác là beta hull."""
     x1, y1, x2, y2 = d['box']
     bw, bh = max(1.0, x2 - x1), max(1.0, y2 - y1)
-    hull = compute_hull(np.asarray(d['pts'], np.int32), 'oquickhull').astype(np.float64)
+    algorithm = 'oquickhull' if beta == 90 else 'obeta'
+    hull = compute_hull(np.asarray(d['pts'], np.int32), algorithm, beta).astype(np.float64)
     hull = hull.reshape(-1, 2)
     nv = len(hull) - 1 if len(hull) > 1 and np.array_equal(hull[0], hull[-1]) else len(hull)
     ha = poly_area(hull)

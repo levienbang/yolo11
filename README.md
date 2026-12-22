@@ -86,6 +86,10 @@ python scripts/make_region_tracking_figure.py outputs/region-tracking-dump-924/d
 # Phân loại lại xe YOLO đã tìm thấy bằng đặc trưng hộp/bao (rừng ngẫu nhiên, cần scikit-learn)
 python scripts/coch_classification.py --output-dir outputs/coch-classification
 
+# Phân loại bằng đặc trưng của beta hull 75, 80, 90, 100, 105 độ và trung bình vector đặc trưng
+# (cần video 1 647 khung của báo cáo; nhãn lấy từ results/video-classification/per_detection.csv)
+python scripts/video_beta_classification.py --video videos/video1.mp4
+
 # Kiểm thử phần dựng bao (O-Quickhull, bao O_beta)
 python -m unittest discover -s tests
 ```

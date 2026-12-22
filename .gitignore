@@ -6,7 +6,6 @@ __pycache__/
 datasets/*
 !datasets/vietnam-seg-review-100/
 outputs/
-!datasets/pickup_relabel.csv
 
 # Local tooling, caches and LaTeX build products
 .serena/
@@ -27,3 +26,4 @@ results/evaluation/concavity-evidence/candidates/
 
 # Cache tạo lại được của video_hull_classification.py
 results/video-classification/cache_*.pkl
+results/evaluation/model-selection-pickup-car.json
